@@ -41,7 +41,10 @@
 					"type": "portableText",
 					"searchable": true
 				}
-			]
+			],
+			"sortOrder": 30,
+			"icon": "article",
+			"group": "Blog"
 		}
 	],
 	"taxonomies": [

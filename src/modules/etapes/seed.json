@@ -119,7 +119,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 25,
+			"icon": "list-numbers",
+			"group": "Présentation"
 		}
 	],
 	"content": {

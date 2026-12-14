@@ -203,7 +203,9 @@
 					"label": "Hébergeur (nom, adresse, contact)",
 					"type": "text"
 				}
-			]
+			],
+			"sortOrder": 1,
+			"icon": "buildings"
 		}
 	],
 	"content": {

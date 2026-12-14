@@ -268,6 +268,16 @@ Rubrique **Réseaux sociaux** de l'admin : une fiche par publication (légende, 
 - Pas de récupération automatique de toutes les publications : l'API Instagram demande un compte professionnel et une application Meta, celle de TikTok une validation développeur, et Snapchat n'en a pas pour ça.
 - Le design se refait dans `src/components/Reseaux.astro` (taille des cartes, grille au lieu du carrousel, etc.).
 
+## Menu de l'admin
+
+Le menu de gauche est rangé par dossiers : Informations de l'entreprise, Apparence du site, **Pages du site** (en-têtes, textes, sections), **Présentation** (services, chiffres, avis, FAQ, équipe, étapes, galerie, partenaires, réseaux), **Blog**, **Agenda** (événements, inscriptions), **Newsletter** (bloc, abonnés), Offre à durée limitée, Media.
+
+Réglé dans chaque `seed.json`, pour chaque rubrique : `sortOrder` (position, le plus petit en haut), `group` (dossier), `icon` (icône [Phosphor](https://phosphoricons.com), ex. `calendar-blank`). Un module retiré emporte sa rubrique ; un dossier vide disparaît.
+
+Menus d'EmDash masqués (inutiles aux clients) : `hiddenNavItems` dans `astro.config.mjs` (Calendar, Comments, Redirects, Widgets, Sections, Bylines, Import). Toujours accessibles par leur adresse, ex. `/_emdash/admin/redirects`.
+
+Ces réglages sont appliqués au `forge init`. Sur un site déjà en ligne : admin › Content Types. Les pages de plugins (Forms, Submissions, Demander une maintenance) restent dans la section Plugins, en bas.
+
 ## Le module maintenance (demandes du client à La Forge)
 
 Module **obligatoire** (ne se retire pas). Dans l'admin du client :

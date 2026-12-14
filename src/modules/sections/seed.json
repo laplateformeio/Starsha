@@ -65,7 +65,10 @@
 					},
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 10,
+			"icon": "browser",
+			"group": "Pages du site"
 		},
 		{
 			"slug": "services",
@@ -245,7 +248,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 20,
+			"icon": "wrench",
+			"group": "Présentation"
 		},
 		{
 			"slug": "chiffres",
@@ -280,7 +286,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 21,
+			"icon": "chart-bar",
+			"group": "Présentation"
 		},
 		{
 			"slug": "temoignages",
@@ -336,7 +345,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 22,
+			"icon": "quotes",
+			"group": "Présentation"
 		},
 		{
 			"slug": "faq",
@@ -373,7 +385,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 23,
+			"icon": "question",
+			"group": "Présentation"
 		},
 		{
 			"slug": "equipe",
@@ -413,7 +428,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 24,
+			"icon": "users-three",
+			"group": "Présentation"
 		}
 	],
 	"content": {

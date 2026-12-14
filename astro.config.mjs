@@ -103,7 +103,13 @@ export default defineConfig({
 			storage,
 			plugins,
 			// Administration aux couleurs de La Forge, en français
-			admin: { siteName: forge.client, footerLabel: "La Forge", locales: ["fr"] },
+			admin: {
+				siteName: forge.client,
+				footerLabel: "La Forge",
+				locales: ["fr"],
+				// Menus d'EmDash inutiles pour nos clients (toujours accessibles par leur adresse, ex. /_emdash/admin/redirects)
+				hiddenNavItems: ["calendar", "comments", "redirects", "widgets", "sections", "bylines", "import"],
+			},
 		}),
 	],
 	devToolbar: { enabled: false },
