@@ -13,6 +13,11 @@ import { getSection } from "../lib/sections";
 import Section from "./ui/Section.astro";
 import { formulaireLangue, t } from "../lib/langue";
 import SectionHeader from "./ui/SectionHeader.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « devis » éteint (forge.config.json › actifs, ou MODULE_DEVIS=false dans .env) : rien n'est affiché
+if (!moduleActif("devis")) return;
+
 interface Props { titre?: string; intro?: string; formulaire?: string; fond?: string; id?: string; section?: string }
 const { titre, intro, formulaire = "devis", fond, id = "devis", section } = Astro.props;
 const r = await getSection(section);

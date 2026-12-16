@@ -14,6 +14,11 @@ import { getEtapes } from "../modules/etapes/data";
 import Section from "./ui/Section.astro";
 import SectionHeader from "./ui/SectionHeader.astro";
 import IconeChoisie from "./ui/IconeChoisie.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « etapes » éteint (forge.config.json › actifs, ou MODULE_ETAPES=false dans .env) : rien n'est affiché
+if (!moduleActif("etapes")) return;
+
 interface Props { titre?: string; intro?: string; parcours?: string; numeros?: boolean; fond?: string; id?: string; section?: string }
 const { titre, intro, parcours = "principal", numeros = true, fond, id, section } = Astro.props;
 const [etapes, r] = await Promise.all([getEtapes(parcours), getSection(section)]);

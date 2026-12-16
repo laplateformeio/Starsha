@@ -17,6 +17,28 @@ import emdash, { local } from "emdash/astro";
 
 const forge = JSON.parse(readFileSync(new URL("./forge.config.json", import.meta.url), "utf8"));
 const hasModule = (/** @type {string} */ id) => forge.modules.includes(id);
+
+/** Variables du .env (lues ici à la main : la config Astro est chargée avant le .env) */
+const env = (() => {
+	/** @type {Record<string, string>} */
+	const vars = {};
+	try {
+		for (const ligne of readFileSync(new URL("./.env", import.meta.url), "utf8").split("\n")) {
+			const m = ligne.match(/^\s*([A-Z0-9_]+)\s*=\s*"?([^"#\r]*)"?/);
+			if (m) vars[m[1]] = m[2].trim();
+		}
+	} catch {
+		// pas de .env (ex. construction de l'image Docker)
+	}
+	return { ...vars, ...process.env };
+})();
+/** Interrupteur d'un module : MODULE_<ID> du .env, sinon forge.config.json › actifs, sinon allumé (voir src/lib/modules.ts) */
+const moduleActif = (/** @type {string} */ id) => {
+	if (!hasModule(id)) return false;
+	const v = env[`MODULE_${id.toUpperCase()}`];
+	if (v) return !/^(false|0|non|no|off)$/i.test(v);
+	return forge.actifs?.[id] ?? true;
+};
 const target = process.env.FORGE_TARGET ?? "node";
 
 /** Langues du site (module multilingue) : la première est la langue par défaut */
@@ -95,7 +117,7 @@ export default defineConfig({
 	adapter,
 	site: process.env.SITE_URL,
 	// Plusieurs langues : EmDash propose les traductions dans l'admin ; les adresses /en/… sont gérées par src/middleware.ts
-	...(langues.length > 1 ? { i18n: { defaultLocale: langues[0], locales: langues, routing: "manual" } } : {}),
+	...(langues.length > 1 && moduleActif("multilingue") ? { i18n: { defaultLocale: langues[0], locales: langues, routing: "manual" } } : {}),
 	image: { layout: "constrained", responsiveStyles: true },
 	vite: { plugins: [tailwindcss()] },
 	integrations: [

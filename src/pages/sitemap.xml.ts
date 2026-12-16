@@ -7,6 +7,7 @@
  */
 import type { APIRoute } from "astro";
 import { avecContexte, LANGUES, lien } from "../lib/langue";
+import { cheminActif, moduleActif } from "../lib/modules";
 
 const pages = Object.keys(import.meta.glob("./*.astro"))
 	.map((p) => p.replace(/^\.\//, "").replace(/\.astro$/, ""))
@@ -20,8 +21,10 @@ export const GET: APIRoute = async ({ url }) => {
 	const entries: { loc: string; lastmod?: Date | null }[] = [];
 	for (const code of LANGUES) {
 		await avecContexte({ langue: code, chemin: "/sitemap.xml" }, async () => {
-			entries.push(...pages.map((loc) => ({ loc: lien(loc) })));
-			for (const mod of Object.values(moduleSitemaps)) entries.push(...(await mod.sitemapUrls()));
+			// Pages et modules éteints exclus (src/lib/modules.ts)
+			entries.push(...pages.filter((loc) => cheminActif(loc)).map((loc) => ({ loc: lien(loc) })));
+			for (const [chemin, mod] of Object.entries(moduleSitemaps))
+				if (moduleActif(chemin.split("/").at(-2) ?? "")) entries.push(...(await mod.sitemapUrls()));
 		});
 	}
 

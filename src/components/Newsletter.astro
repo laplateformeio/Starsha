@@ -13,6 +13,11 @@ import { getSection } from "../lib/sections";
 import { getBlocNewsletter } from "../modules/newsletter/data";
 import Section from "./ui/Section.astro";
 import IconeChoisie from "./ui/IconeChoisie.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « newsletter » éteint (forge.config.json › actifs, ou MODULE_NEWSLETTER=false dans .env) : rien n'est affiché
+if (!moduleActif("newsletter")) return;
+
 interface Props { fond?: string; id?: string; section?: string }
 const { fond, id = "newsletter", section } = Astro.props;
 const [bloc, r] = await Promise.all([getBlocNewsletter(), getSection(section)]);
