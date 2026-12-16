@@ -4,6 +4,7 @@
  * Ajouter / retirer / réordonner les composants ci-dessous selon le client.
  * Le contenu de chaque composant est modifiable par le client dans l'admin.
  */
+import { descriptionHero } from "../lib/seo";
 import { t } from "../lib/langue";
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
@@ -23,7 +24,7 @@ import Newsletter from "../components/Newsletter.astro";
 import CompteARebours from "../components/CompteARebours.astro";
 ---
 
-<Layout>
+<Layout description={await descriptionHero("accueil")}>
 	<Hero page="accueil" />
 	<Services section="accueil-services" titre={t("Ce que nous faisons")} intro={t("Du premier croquis à la pose, un seul interlocuteur.")} accueil lienTout="/services" />
 	<CompteARebours section="accueil-offre" />

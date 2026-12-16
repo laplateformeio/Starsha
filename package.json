@@ -15,7 +15,9 @@
     "seed:build": "node scripts/forge.mjs build-seed",
     "seed:apply": "emdash seed seed/seed.json --database ./data/data.db --uploads-dir ./data/uploads",
     "deploy:cf": "FORGE_TARGET=cloudflare astro build && wrangler deploy",
-    "typecheck": "astro check"
+    "typecheck": "astro check",
+    "check": "astro check",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
@@ -34,7 +36,8 @@
     "@astrojs/cloudflare": "^14.4.10",
     "@cloudflare/workers-types": "^5.20261207.1",
     "@emdash-cms/cloudflare": "^1.7.1",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "wrangler": "^4.172.1"
   },
   "packageManager": "pnpm@11.29.0",

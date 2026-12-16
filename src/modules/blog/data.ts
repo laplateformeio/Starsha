@@ -2,6 +2,7 @@
  * Module blog — lecture des articles, catégories et étiquettes.
  * Les noms de taxonomies « category » et « tag » doivent correspondre au seed.json.
  */
+import type { ImageValue } from "emdash";
 import { getEntryTerms, getTaxonomyTerms, getTerm } from "emdash";
 import { getCollectionTraduite, getEntreeTraduite } from "../../lib/contenus";
 import { langue, lien, locale, MULTILINGUE } from "../../lib/langue";
@@ -20,7 +21,7 @@ export type ArticleResume = {
 	url: string;
 	titre: string;
 	extrait: string;
-	image: Data | null;
+	image: ImageValue | null;
 	date: Date | null;
 	categories: Terme[];
 };

@@ -21,6 +21,11 @@
 					"translatable": false
 				},
 				{
+					"slug": "slogan",
+					"label": "Slogan (titre de l'accueil dans Google et description par défaut des pages)",
+					"type": "string"
+				},
+				{
 					"slug": "type_activite",
 					"label": "Type d'activité (pour Google — réglé par La Forge)",
 					"type": "select",
@@ -203,7 +208,9 @@
 					"label": "Hébergeur (nom, adresse, contact)",
 					"type": "text"
 				}
-			]
+			],
+			"sortOrder": 1,
+			"icon": "buildings"
 		}
 	],
 	"content": {
@@ -269,7 +276,8 @@
 					"tva": "",
 					"directeur_publication": "Paul Martin",
 					"hebergeur": "Site hébergé par La Forge pour le compte du client, sur l'infrastructure de Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, États-Unis.",
-					"type_activite": "Artisan, bâtiment, rénovation"
+					"type_activite": "Artisan, bâtiment, rénovation",
+					"slogan": "Menuiserie sur mesure à Lyon et alentours"
 				}
 			}
 		]

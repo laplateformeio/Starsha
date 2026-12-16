@@ -11,6 +11,7 @@
  * Événement récurrent (« tous les mois ») : debut / fin sont ceux de la PROCHAINE date,
  * `occurrences` contient toutes les dates et `prochaines` celles à venir (voir recurrence.ts).
  */
+import type { ImageValue } from "emdash";
 import { getCollectionTraduite, getEntreeTraduite } from "../../lib/contenus";
 import { estDefaut, lien, locale, t } from "../../lib/langue";
 import { prixNombre, prixTexte } from "../../lib/format";
@@ -28,7 +29,7 @@ export type Evenement = {
 	url: string;
 	titre: string;
 	resume: string;
-	image: Data | null;
+	image: ImageValue | null;
 	debut: Date;
 	fin: Date | null;
 	journee: boolean;

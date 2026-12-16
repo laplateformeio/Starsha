@@ -95,7 +95,9 @@
 					"defaultValue": true,
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 60,
+			"icon": "timer"
 		}
 	],
 	"content": {

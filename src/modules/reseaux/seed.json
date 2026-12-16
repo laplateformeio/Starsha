@@ -62,7 +62,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 28,
+			"icon": "share-network",
+			"group": "Présentation"
 		}
 	],
 	"content": {

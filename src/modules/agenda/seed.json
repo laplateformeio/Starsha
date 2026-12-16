@@ -2,7 +2,7 @@
 	"collections": [
 		{
 			"slug": "evenements",
-			"label": "Agenda",
+			"label": "Événements",
 			"labelSingular": "Événement",
 			"urlPattern": "/agenda/{slug}",
 			"supports": [
@@ -161,7 +161,10 @@
 					"type": "portableText",
 					"searchable": true
 				}
-			]
+			],
+			"sortOrder": 40,
+			"icon": "calendar-blank",
+			"group": "Agenda"
 		},
 		{
 			"slug": "inscriptions",
@@ -224,7 +227,10 @@
 					"type": "string",
 					"required": true
 				}
-			]
+			],
+			"sortOrder": 41,
+			"icon": "user-list",
+			"group": "Agenda"
 		}
 	],
 	"menus": [

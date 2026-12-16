@@ -1,4 +1,5 @@
 ---
+import type { ImageValue } from "emdash";
 /**
  * Icône choisie par le client : une icône de la liste (src/lib/icones.ts) ou son image personnalisée.
  *   <IconeChoisie nom={s.icone} image={s.icone_image} class="size-7" />
@@ -6,7 +7,7 @@
  */
 import { Image } from "emdash/ui";
 import { ICONES } from "../../lib/icones";
-interface Props { nom?: string | null; image?: Record<string, any> | null; class?: string }
+interface Props { nom?: string | null; image?: ImageValue | null; class?: string }
 const { nom, image, class: className = "size-6" } = Astro.props;
 const dessin = nom ? ICONES[nom] : undefined;
 ---

@@ -27,7 +27,8 @@ const r = await getSection(section);
 					<li>
 						<figure class="flex h-full flex-col rounded-carte border border-bordure carte p-7">
 							{Number(t.note) > 0 && (
-								<p class="mb-4 flex gap-1 text-primaire" aria-label={traduire("Note : {note} sur 5", { note: t.note })}>
+								<p class="mb-4 flex gap-1 text-primaire">
+									<span class="sr-only">{traduire("Note : {note} sur 5", { note: t.note })}</span>
 									{Array.from({ length: 5 }, (_, i) => (
 										<Icon name="star" class={i < Number(t.note) ? "size-5 fill-current" : "size-5 opacity-30"} />
 									))}

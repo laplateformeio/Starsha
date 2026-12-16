@@ -14,11 +14,11 @@ const { lieu } = await lieuComplet(e);
 const etat = e.annule ? t("Annulé") : e.complet && !e.passe ? t("Complet") : null;
 ---
 
-<article class:list={["group flex h-full flex-col overflow-hidden rounded-carte border border-bordure carte", e.passe && "opacity-80"]}>
+<article class:list={["group flex h-full flex-col overflow-hidden rounded-carte border border-bordure carte", e.passe && "evenement-passe"]}>
 	<a href={e.url} class="relative block overflow-hidden" tabindex="-1" aria-hidden="true">
 		{
 			e.image ? (
-				<Image image={e.image} class="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+				<Image width={800} height={450} formats={["webp"]} image={e.image} class="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
 			) : (
 				<div class="aspect-[16/9] w-full bg-surface" />
 			)
