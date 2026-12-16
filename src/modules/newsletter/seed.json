@@ -2,7 +2,7 @@
 	"collections": [
 		{
 			"slug": "newsletter",
-			"label": "Newsletter",
+			"label": "Bloc newsletter",
 			"labelSingular": "Bloc newsletter",
 			"supports": [
 				"revisions"
@@ -122,7 +122,10 @@
 					"defaultValue": true,
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 50,
+			"icon": "envelope-simple",
+			"group": "Newsletter"
 		},
 		{
 			"slug": "abonnes",
@@ -159,7 +162,10 @@
 					"label": "Envoi vers l'outil de newsletter (Brevo, Resend…)",
 					"type": "string"
 				}
-			]
+			],
+			"sortOrder": 51,
+			"icon": "address-book",
+			"group": "Newsletter"
 		}
 	],
 	"content": {

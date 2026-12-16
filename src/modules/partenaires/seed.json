@@ -38,7 +38,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 27,
+			"icon": "handshake",
+			"group": "Présentation"
 		}
 	],
 	"content": {

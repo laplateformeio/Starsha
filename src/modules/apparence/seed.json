@@ -70,7 +70,9 @@
 					},
 					"defaultValue": "#ffffff"
 				}
-			]
+			],
+			"sortOrder": 2,
+			"icon": "palette"
 		}
 	],
 	"content": {

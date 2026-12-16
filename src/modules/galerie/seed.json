@@ -34,7 +34,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 26,
+			"icon": "images",
+			"group": "Présentation"
 		}
 	],
 	"content": {
