@@ -29,6 +29,7 @@ const langues = (() => {
 })();
 
 /** Plugins EmDash requis par les modules actifs */
+/** @type {import("emdash").PluginDescriptor<any>[]} */
 const plugins = [];
 /** Plugins déclarés dans les module.json des modules actifs (ex. contact, devis → plugin-forms) */
 const pluginsDemandes = new Set(
@@ -78,7 +79,8 @@ if (target === "cloudflare") {
 	// E-mails via Cloudflare Email Sending (binding "EMAIL" dans wrangler.jsonc)
 	if (process.env.FORGE_CF_EMAIL === "1") {
 		const { cloudflareEmail } = await import("@emdash-cms/cloudflare/plugins");
-		plugins.push(cloudflareEmail());
+		// Expéditeur obligatoire (adresse vérifiée chez Cloudflare) : EMAIL_SMTP_FROM_EMAIL / EMAIL_SMTP_FROM_NAME du .env
+		plugins.push(cloudflareEmail({ from: { email: process.env.EMAIL_SMTP_FROM_EMAIL ?? "", name: process.env.EMAIL_SMTP_FROM_NAME } }));
 	}
 } else {
 	const { default: node } = await import("@astrojs/node");

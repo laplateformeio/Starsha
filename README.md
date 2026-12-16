@@ -392,6 +392,43 @@ Conseil : créez le compte du client avec le rôle **Éditeur**, pas Administrat
 
 ---
 
+## Sécurité, tests et vérifications
+
+**Formulaires publics** (newsletter, inscriptions aux événements, annulation, désinscription), dans `src/middleware.ts` et `src/lib/securite.ts` :
+- un formulaire envoyé depuis un autre site est refusé (en-têtes `Origin` et `Sec-Fetch-Site` ; `SITE_URL` est accepté derrière un reverse proxy) ;
+- au plus **8 envois en 10 minutes par adresse IP et par formulaire** (au-delà : page « Trop de demandes », code 429). L'adresse IP est lue dans `X-Forwarded-For` : le reverse proxy doit la transmettre ;
+- les chemins de retour (`retour`) sont limités aux pages du site ;
+- les exports Excel (`inscrits.csv`, `abonnes.csv`) désactivent les formules (`=`, `+`, `-`, `@`), sauf les numéros de téléphone.
+
+**À régler sur le reverse proxy de chaque site** (Caddy, Traefik ou Nginx) :
+- HTTPS avec HSTS ;
+- compression gzip ou brotli (50 à 70 Ko gagnés par page) ;
+- retirer l'en-tête `Server-Timing` (ajouté par EmDash, il montre des temps internes) ;
+- transmettre l'adresse du visiteur (`X-Forwarded-For`) et le domaine (`Host`) ;
+- facultatif : une Content-Security-Policy qui autorise les services utilisés (Google Maps, YouTube, TikTok, Instagram, Facebook).
+
+Exemple Caddy :
+```
+client.fr {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server-Timing
+	}
+	reverse_proxy localhost:4321
+}
+```
+
+**Vérifications** :
+
+| Commande | Rôle |
+|---|---|
+| `pnpm test` | Tests des fonctions du template (`tests/` : sécurité, prix, durées) |
+| `pnpm check` | Vérification des types (TypeScript + Astro) : doit afficher 0 erreur |
+| `pnpm build` | Construction du site |
+
+Les trois tournent automatiquement sur GitHub à chaque push (`.github/workflows/verification.yml`, onglet **Actions** du dépôt).
+
 ## Nouveau client : la marche à suivre
 
 1. Copier le template dans un nouveau dépôt, puis mettre le nom du client dans `forge.config.json`.

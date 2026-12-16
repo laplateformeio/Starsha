@@ -3,7 +3,8 @@
  * Layout commun à toutes les pages : <head> SEO, en-tête, pied de page,
  * bouton d'appel mobile et bandeau cookies.
  */
-import { alternatives, cheminFrCourant, contexte, langue, LANGUE_DEFAUT, MULTILINGUE, t } from "../lib/langue";
+import { alternatives, cheminFrCourant, contexte, infoLangue, langue, LANGUE_DEFAUT, MULTILINGUE, t } from "../lib/langue";
+import { imageParDefaut, resume } from "../lib/seo";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import DonneesEntreprise from "../components/DonneesEntreprise.astro";
 import { createPublicPageContext } from "emdash/page";
@@ -37,13 +38,18 @@ interface Props {
 
 const { title, description, image, canonical, robots, content, article } = Astro.props;
 const [site, infos] = await Promise.all([getSite(), getInfos()]);
-const fullTitle = title ? `${title} ${site.separator} ${site.title}` : site.tagline ? `${site.title} ${site.separator} ${site.tagline}` : site.title;
+// Slogan : celui des « Informations de l'entreprise » (traduit), sinon celui des Paramètres
+const slogan = infos.slogan || site.tagline;
+const fullTitle = title ? `${title} ${site.separator} ${site.title}` : slogan ? `${site.title} ${site.separator} ${slogan}` : site.title;
 // Logo et favicon : ceux saisis par le client dans « Informations de l'entreprise », sinon ceux des Paramètres
 const logo = infos.logo ?? site.logo?.url ?? null;
 const favicon = mediaUrl(infos.favicon) ?? site.favicon;
 const themeVars = (await Object.values(apparence)[0]?.getThemeVariables()) ?? null;
 const themeStyle = themeVars ? enStyle(themeVars) : undefined;
-const metaDescription = description || site.tagline || undefined;
+const metaDescription = resume(description) || slogan || undefined;
+// Image de partage : celle de la page, sinon la photo de l'accueil, sinon le logo
+const imagePartage = image ?? (await imageParDefaut()) ?? (typeof logo === "string" ? logo : mediaUrl(logo));
+const localeOg = (infoLangue(langue())?.intl ?? "fr-FR").replace("-", "_");
 
 // Adresse vue par le visiteur (/en/about), pas celle de la page française qui l'affiche
 const cheminVisiteur = contexte()?.chemin ?? Astro.url.pathname;
@@ -59,7 +65,7 @@ const pageCtx = createPublicPageContext({
 	pageTitle: title ?? site.title,
 	description: metaDescription,
 	canonical: canonique,
-	image: image ?? undefined,
+	image: imagePartage ? new URL(imagePartage, Astro.url.origin).href : undefined,
 	content,
 	siteName: site.title,
 });
@@ -75,7 +81,7 @@ const cheminFr = cheminFrCourant().replace(/\/$/, "") || "/";
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{fullTitle}</title>
 		{robots && <meta name="robots" content={robots} />}
-		<meta property="og:locale" content="fr_FR" />
+		<meta property="og:locale" content={localeOg} />
 		<!-- description, canonical, Open Graph, Twitter et JSON-LD : générés par <EmDashHead> -->
 		{favicon ? <link rel="icon" href={favicon} /> : <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
 		<EmDashHead page={pageCtx} />

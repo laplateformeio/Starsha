@@ -9,7 +9,7 @@ import ArticleCarte from "./ArticleCarte.astro";
 interface Props { articles: ArticleResume[]; suite: string | null; vide?: string }
 const { articles, suite, vide = t("Aucun article pour le moment.") } = Astro.props;
 const enPagination = Astro.url.searchParams.has("suite");
-const lien = (cursor: string) => {
+const pageSuivante = (cursor: string) => {
 	const url = new URL(Astro.url);
 	url.searchParams.set("suite", cursor);
 	return url.pathname + url.search;
@@ -33,7 +33,7 @@ const lien = (cursor: string) => {
 	(suite || enPagination) && (
 		<nav class="mt-12 flex flex-wrap justify-between gap-4" aria-label={t("Pagination des articles")}>
 			{enPagination ? <a href={lien(Astro.url.pathname)} class="font-semibold text-primaire">← {t("Articles les plus récents")}</a> : <span />}
-			{suite && <a href={lien(suite)} class="font-semibold text-primaire">{t("Articles plus anciens")} →</a>}
+			{suite && <a href={lien(pageSuivante(suite))} class="font-semibold text-primaire">{t("Articles plus anciens")} →</a>}
 		</nav>
 	)
 }

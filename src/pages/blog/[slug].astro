@@ -50,7 +50,7 @@ const imageUrl = mediaUrl(a.image);
 
 		{a.image && (
 			<div class="conteneur mt-10 max-w-5xl">
-				<Image image={a.image} class="aspect-[16/9] w-full rounded-carte object-cover" loading="eager" fetchpriority="high" />
+				<Image width={1200} height={675} formats={["webp"]} image={a.image} class="aspect-[16/9] w-full rounded-carte object-cover" loading="eager" fetchpriority="high" />
 			</div>
 		)}
 

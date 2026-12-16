@@ -3,6 +3,7 @@
  * Réservé aux personnes connectées à l'admin (rôle Éditeur ou plus).
  */
 import type { APIRoute } from "astro";
+import { celluleCsv } from "../../../lib/securite";
 import { decodeSlug } from "emdash";
 import { getEvenement } from "../../../modules/agenda/data";
 import { getInscriptions } from "../../../modules/agenda/inscriptions";
@@ -18,7 +19,6 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 	if (!e) return new Response("Événement introuvable", { status: 404 });
 	const cle = url.searchParams.get("date");
 	const liste = (await getInscriptions(e.slug)).filter((i) => !cle || i.cle === cle);
-	const cellule = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 	const lignes = [
 		["Date", "Nom", "E-mail", "Téléphone", "Personnes", "Statut", "Inscrit le"],
 		...liste.map((i) => [
@@ -32,7 +32,7 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 		]),
 	];
 	// « ; » et BOM : Excel en français ouvre le fichier directement avec les bons accents
-	const csv = "﻿" + lignes.map((l) => l.map(cellule).join(";")).join("\r\n");
+	const csv = "﻿" + lignes.map((l) => l.map(celluleCsv).join(";")).join("\r\n");
 	return new Response(csv, {
 		headers: {
 			"Content-Type": "text/csv; charset=utf-8",

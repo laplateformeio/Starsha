@@ -96,15 +96,15 @@ const jsonLd = datesLd.map((o) => ({
 			</div>
 			{etat && <p class="mt-6 rounded-carte bg-surface px-5 py-3 font-semibold" role="status">{etat}</p>}
 
-			<dl class="carte mt-8 grid gap-5 rounded-carte border border-bordure p-6 sm:grid-cols-2">
+			<div class="carte mt-8 grid gap-5 rounded-carte border border-bordure p-6 sm:grid-cols-2">
 				<div class="flex gap-3">
 					<Icon name="calendar" class="mt-0.5 size-5 shrink-0 text-primaire" />
 					<div>
-						<dt class="sr-only">{t("Date")}</dt>
-						<dd>{e.recurrence && e.prochaines.length > 0 && <span class="text-sm text-attenue">{t("Prochaine date :")} </span>}<time datetime={e.debut.toISOString()}>{quandTexte(e)}</time></dd>
-						{e.recurrence && <dd class="mt-1 text-sm font-semibold">{e.recurrence}</dd>}
+						<h2 class="sr-only">{t("Date")}</h2>
+						<p>{e.recurrence && e.prochaines.length > 0 && <span class="text-sm text-attenue">{t("Prochaine date :")} </span>}<time datetime={e.debut.toISOString()}>{quandTexte(e)}</time></p>
+						{e.recurrence && <p class="mt-1 text-sm font-semibold">{e.recurrence}</p>}
 						{!e.passe && !e.annule && (
-							<dd class="mt-1"><a href={`${e.url}.ics?date=${e.prochaines[0]?.cle ?? ""}`} class="text-sm font-semibold text-primaire hover:underline" download>{t("Ajouter à mon calendrier")}</a></dd>
+							<p class="mt-1"><a href={`${e.url}.ics?date=${e.prochaines[0]?.cle ?? ""}`} class="text-sm font-semibold text-primaire hover:underline" download>{t("Ajouter à mon calendrier")}</a></p>
 						)}
 					</div>
 				</div>
@@ -112,11 +112,11 @@ const jsonLd = datesLd.map((o) => ({
 					<div class="flex gap-3">
 						<Icon name="pin" class="mt-0.5 size-5 shrink-0 text-primaire" />
 						<div>
-							<dt class="sr-only">{t("Lieu")}</dt>
-							{lieu && <dd class="font-semibold">{lieu}</dd>}
-							{adresse && <dd class="text-attenue">{adresse}</dd>}
+							<h2 class="sr-only">{t("Lieu")}</h2>
+							{lieu && <p class="font-semibold">{lieu}</p>}
+							{adresse && <p class="text-attenue">{adresse}</p>}
 							{itineraire && !e.passe && (
-								<dd class="mt-1"><a href={itineraire} target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-primaire hover:underline">{t("Itinéraire")}</a></dd>
+								<p class="mt-1"><a href={itineraire} target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-primaire hover:underline">{t("Itinéraire")}</a></p>
 							)}
 						</div>
 					</div>
@@ -125,8 +125,8 @@ const jsonLd = datesLd.map((o) => ({
 					<div class="flex gap-3">
 						<span class="mt-0.5 w-5 shrink-0 text-center font-bold text-primaire" aria-hidden="true">€</span>
 						<div>
-							<dt class="sr-only">{t("Prix")}</dt>
-							<dd>{e.prix}</dd>
+							<h2 class="sr-only">{t("Prix")}</h2>
+							<p>{e.prix}</p>
 						</div>
 					</div>
 				)}
@@ -142,13 +142,13 @@ const jsonLd = datesLd.map((o) => ({
 						</a>
 					</div>
 				)}
-			</dl>
+			</div>
 		</header>
 
 		{
 			e.image && (
 				<div class="conteneur mt-10 max-w-5xl">
-					<Image image={e.image} class="aspect-[16/9] w-full rounded-carte object-cover" loading="eager" fetchpriority="high" />
+					<Image width={1200} height={675} formats={["webp"]} image={e.image} class="aspect-[16/9] w-full rounded-carte object-cover" loading="eager" fetchpriority="high" />
 				</div>
 			)
 		}

@@ -1,6 +1,7 @@
 /** POST /newsletter/inscription — formulaire du bloc <Newsletter /> (module newsletter). */
 import type { APIRoute } from "astro";
 import { abonner } from "../../modules/newsletter/data";
+import { cheminSur } from "../../lib/securite";
 
 export const prerender = false;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -8,8 +9,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const POST: APIRoute = async ({ request, locals, redirect, url }) => {
 	const f = await request.formData();
 	// Retour sur la page d'origine (chemin du site seulement)
-	const brut = String(f.get("retour") ?? "/");
-	const [chemin, ancre = "newsletter"] = (brut.startsWith("/") && !brut.startsWith("//") ? brut : "/").split("#");
+	const [chemin, ancre = "newsletter"] = cheminSur(f.get("retour")).split("#");
 	const retour = (etat: string) => redirect(`${chemin}?newsletter=${etat}#${ancre}`, 303);
 
 	if (String(f.get("site_web") ?? "").trim()) return retour("ok"); // robot

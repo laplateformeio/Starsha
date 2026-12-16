@@ -14,7 +14,7 @@ const { article: a, titreNiveau: Titre = "h3" } = Astro.props;
 	<a href={a.url} class="block overflow-hidden" tabindex="-1" aria-hidden="true">
 		{
 			a.image ? (
-				<Image image={a.image} class="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+				<Image width={800} height={450} formats={["webp"]} image={a.image} class="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
 			) : (
 				<div class="aspect-[16/9] w-full bg-surface" />
 			)
