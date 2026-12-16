@@ -11,7 +11,9 @@ services:
     image: la-forge/site-vitrine:latest
     restart: unless-stopped
     ports:
-      - "4321:4321"
+      # Joignable seulement depuis le serveur lui-même : le reverse proxy (Caddy, Nginx…) fait le lien
+      # avec Internet en HTTPS. Plusieurs clients sur le même VPS : changer le premier port (4322, 4323…).
+      - "127.0.0.1:4321:4321"
     env_file: .env
     volumes:
       - ./data:/app/data

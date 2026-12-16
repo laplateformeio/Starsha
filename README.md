@@ -396,7 +396,7 @@ Conseil : créez le compte du client avec le rôle **Éditeur**, pas Administrat
 
 **Formulaires publics** (newsletter, inscriptions aux événements, annulation, désinscription), dans `src/middleware.ts` et `src/lib/securite.ts` :
 - un formulaire envoyé depuis un autre site est refusé (en-têtes `Origin` et `Sec-Fetch-Site` ; `SITE_URL` est accepté derrière un reverse proxy) ;
-- au plus **8 envois en 10 minutes par adresse IP et par formulaire** (au-delà : page « Trop de demandes », code 429). L'adresse IP est lue dans `X-Forwarded-For` : le reverse proxy doit la transmettre ;
+- au plus **8 envois en 10 minutes par adresse IP et par formulaire** (au-delà : page « Trop de demandes », code 429). L'adresse IP est la **dernière** de `X-Forwarded-For`, celle ajoutée par le reverse proxy (les précédentes peuvent être inventées par le visiteur). Le site ne doit donc être joignable que par le reverse proxy : `docker-compose.yml` lie le port à `127.0.0.1` ;
 - les chemins de retour (`retour`) sont limités aux pages du site ;
 - les exports Excel (`inscrits.csv`, `abonnes.csv`) désactivent les formules (`=`, `+`, `-`, `@`), sauf les numéros de téléphone.
 

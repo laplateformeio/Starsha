@@ -39,9 +39,14 @@ const hoteDe = (adresse?: string) => {
 	}
 };
 
-/** Adresse IP du visiteur (première adresse transmise par le reverse proxy, sinon la connexion) */
+/**
+ * Adresse IP du visiteur, pour la limite d'envois.
+ * On prend la DERNIÈRE adresse de X-Forwarded-For : c'est celle ajoutée par notre reverse proxy.
+ * Les premières peuvent être écrites par le visiteur lui-même (un robot changerait d'adresse à chaque envoi).
+ * Le site doit donc être joignable uniquement par le reverse proxy (port lié à 127.0.0.1, voir docker-compose.yml).
+ */
 export function adresseIp(request: Request, clientAddress: () => string): string {
-	const transmise = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip");
+	const transmise = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
 	if (transmise) return transmise;
 	try {
 		return clientAddress();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { celluleCsv, cheminSur, limiteAtteinte } from "../src/lib/securite";
+import { adresseIp, celluleCsv, cheminSur, limiteAtteinte } from "../src/lib/securite";
 
 describe("cheminSur : retour limité aux pages du site", () => {
 	it("garde un chemin du site avec son ancre", () => {
@@ -28,5 +28,16 @@ describe("limiteAtteinte : 8 envois par adresse IP et par formulaire en 10 minut
 		expect(limiteAtteinte("1.2.3.4", "/agenda/autre/inscription", t0 + 10)).toBe(true);
 		expect(limiteAtteinte("5.6.7.8", "/agenda/autre/inscription", t0 + 10)).toBe(false);
 		expect(limiteAtteinte("1.2.3.4", "/agenda/autre/inscription", t0 + 11 * 60 * 1000)).toBe(false);
+	});
+});
+
+describe("adresseIp : adresse ajoutée par le reverse proxy", () => {
+	const requete = (xff?: string) => new Request("http://site.local/", { headers: xff ? { "x-forwarded-for": xff } : {} });
+	it("prend la dernière adresse (celle du proxy), pas celle écrite par le visiteur", () => {
+		expect(adresseIp(requete("6.6.6.6, 203.0.113.7"), () => "127.0.0.1")).toBe("203.0.113.7");
+		expect(adresseIp(requete("203.0.113.7"), () => "127.0.0.1")).toBe("203.0.113.7");
+	});
+	it("sans proxy, prend l'adresse de la connexion", () => {
+		expect(adresseIp(requete(), () => "198.51.100.2")).toBe("198.51.100.2");
 	});
 });
