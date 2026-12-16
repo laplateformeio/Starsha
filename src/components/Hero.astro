@@ -9,6 +9,11 @@ import { Image } from "emdash/ui";
 import { toParagraphs } from "../lib/text";
 import { getHero } from "../modules/sections/data";
 import Button from "./ui/Button.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « sections » éteint (forge.config.json › actifs, ou MODULE_SECTIONS=false dans .env) : rien n'est affiché
+if (!moduleActif("sections")) return;
+
 interface Props { page: string; id?: string }
 const { page, id } = Astro.props;
 const h = await getHero(page);

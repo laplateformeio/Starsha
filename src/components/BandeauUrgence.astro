@@ -11,6 +11,11 @@ import { lien, t } from "../lib/langue";
 import { sanitizeHref } from "emdash";
 import { enStyle } from "../lib/couleurs";
 import { getOffre } from "../modules/bandeau/data";
+import { cheminActif, moduleActif } from "../lib/modules";
+
+// Module « bandeau » éteint (forge.config.json › actifs, ou MODULE_BANDEAU=false dans .env) : rien n'est affiché
+if (!moduleActif("bandeau")) return;
+
 const o = await getOffre();
 const b = o?.bandeauHaut
 	? {
@@ -36,7 +41,7 @@ const b = o?.bandeauHaut
 						</span>
 					</p>
 				)}
-				{b.texteLien && b.lien && (
+				{b.texteLien && b.lien && cheminActif(b.lien) && (
 					<a href={lien(sanitizeHref(b.lien))} class="font-semibold underline underline-offset-2 hover:no-underline">
 						{b.texteLien} →
 					</a>

@@ -17,6 +17,7 @@
  * src/modules/multilingue/textes/<code>.ts. Une phrase non traduite reste en français.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
+import { moduleActif } from "./modules";
 
 type InfoLangue = { nom: string; court: string; intl: string };
 type Config = { ordre: string[]; langues: Record<string, InfoLangue>; adresses: Record<string, Record<string, string>> };
@@ -28,8 +29,9 @@ const CONFIG: Config = Object.values(fichiers)[0]?.default ?? {
 	adresses: {},
 };
 
-export const LANGUES = CONFIG.ordre;
 export const LANGUE_DEFAUT = CONFIG.ordre[0] ?? "fr";
+// Module multilingue éteint (MODULE_MULTILINGUE=false) : site dans la langue principale seulement
+export const LANGUES = moduleActif("multilingue") ? CONFIG.ordre : [LANGUE_DEFAUT];
 export const MULTILINGUE = LANGUES.length > 1;
 export const infoLangue = (code: string): InfoLangue => CONFIG.langues[code] ?? { nom: code, court: code.toUpperCase(), intl: code };
 

@@ -5,6 +5,11 @@
  */
 import { quandTexte, type Evenement } from "../modules/agenda/data";
 import { STATUTS, type Inscription } from "../modules/agenda/inscriptions";
+import { moduleActif } from "../lib/modules";
+
+// Module « agenda » éteint (forge.config.json › actifs, ou MODULE_AGENDA=false dans .env) : rien n'est affiché
+if (!moduleActif("agenda")) return;
+
 interface Props { evenement: Evenement; inscriptions: Inscription[] }
 const { evenement: e, inscriptions } = Astro.props;
 // Dates qui ont des inscriptions + la prochaine date, de la plus proche à la plus lointaine

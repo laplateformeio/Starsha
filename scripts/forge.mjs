@@ -251,13 +251,25 @@ function sectionsDesPages() {
 	return fiches;
 }
 
+/** Interrupteur d'un module (même règle que src/lib/modules.ts) : MODULE_<ID> du .env, sinon forge.config.json › actifs */
+function actif(id) {
+	let v = process.env[`MODULE_${id.toUpperCase()}`];
+	if (v === undefined && existsSync(join(ROOT, ".env"))) {
+		v = readFileSync(join(ROOT, ".env"), "utf8").match(new RegExp(`^\\s*MODULE_${id.toUpperCase()}\\s*=\\s*"?([^"#\\r\\n]*)`, "m"))?.[1]?.trim();
+	}
+	if (v) return !/^(false|0|non|no|off)$/i.test(v);
+	return loadConfig().actifs?.[id] ?? true;
+}
+
 // ─── list ──────────────────────────────────────────────────────────
 function list() {
 	const modules = loadModules();
-	console.log(`\nClient : ${loadConfig().client}\n`);
+	console.log(`\nClient : ${loadConfig().client}`);
+	console.log("● allumé  ○ éteint (forge.config.json › actifs, ou MODULE_<ID>=false dans .env)\n");
 	for (const m of modules) {
 		const comps = (m.meta.components ?? []).map((c) => c.replace(".astro", ""));
-		console.log(`  ${m.meta.required ? "■" : "□"} ${m.id.padEnd(13)} ${m.meta.label}${m.meta.required ? " (obligatoire)" : ""}`);
+		const etat = m.meta.required ? " (obligatoire)" : actif(m.id) ? "" : " — ÉTEINT";
+		console.log(`  ${m.meta.required ? "■" : actif(m.id) ? "●" : "○"} ${m.id.padEnd(13)} ${m.meta.label}${etat}`);
 		console.log(`      ${m.meta.description}`);
 		if (comps.length) console.log(`      composants : ${comps.map((c) => `<${c} />`).join(" ")}`);
 		if (m.meta.pages?.length) console.log(`      pages : ${m.meta.pages.map((p) => `src/pages/${p}`).join(", ")}`);
@@ -303,6 +315,7 @@ function remove(ids) {
 
 	const config = loadConfig();
 	config.modules = config.modules.filter((m) => !ids.includes(m));
+	if (config.actifs) for (const id of ids) delete config.actifs[id];
 	writeJson(CONFIG_PATH, config);
 	buildSeed();
 	console.log("\nLe schéma n'est appliqué qu'à la création de la base : lancez `pnpm forge init` pour repartir d'une base propre.");

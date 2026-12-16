@@ -23,6 +23,11 @@ import Icon from "./ui/Icon.astro";
 import IconeChoisie from "./ui/IconeChoisie.astro";
 import Onglets from "./ui/Onglets.astro";
 import { dureeTexte, prixTexte } from "../lib/format";
+import { moduleActif } from "../lib/modules";
+
+// Module « sections » éteint (forge.config.json › actifs, ou MODULE_SECTIONS=false dans .env) : rien n'est affiché
+if (!moduleActif("sections")) return;
+
 interface Props { titre?: string; intro?: string; accueil?: boolean; prix?: boolean; duree?: boolean; onglets?: boolean; tous?: string | false; lienTout?: string; fond?: string; id?: string; section?: string }
 const { titre, intro, accueil, prix: avecPrix = true, duree: avecDuree = true, onglets: avecOnglets = true, tous = false, lienTout, fond, id, section } = Astro.props;
 const services = await getServices({ accueil });

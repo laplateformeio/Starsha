@@ -18,6 +18,10 @@ import Section from "./ui/Section.astro";
 import Icon from "./ui/Icon.astro";
 import Carte from "./Carte.astro";
 import "@emdash-cms/plugin-forms/styles";
+import { moduleActif } from "../lib/modules";
+
+// Module « contact » éteint (forge.config.json › actifs, ou MODULE_CONTACT=false dans .env) : rien n'est affiché
+if (!moduleActif("contact")) return;
 
 interface Props { texte?: string; formulaire?: string; coordonnees?: boolean; carte?: boolean; fond?: string; id?: string; section?: string }
 const { texte = "contact-intro", formulaire = "contact", coordonnees = true, carte = true, fond, id, section } = Astro.props;

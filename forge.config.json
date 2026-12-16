@@ -19,6 +19,22 @@
 		"bandeau",
 		"cookies"
 	],
+	"actifs": {
+		"multilingue": true,
+		"sections": true,
+		"etapes": true,
+		"galerie": true,
+		"partenaires": true,
+		"contact": true,
+		"devis": true,
+		"blog": true,
+		"apparence": true,
+		"reseaux": true,
+		"agenda": true,
+		"newsletter": true,
+		"bandeau": true,
+		"cookies": true
+	},
 	"maintenance": {
 		"email": ""
 	}

@@ -7,6 +7,11 @@
 import { langue, lien, t } from "../lib/langue";
 import { quandTexte, type Evenement } from "../modules/agenda/data";
 import { MAX_PERSONNES, type EtatDate } from "../modules/agenda/inscriptions";
+import { moduleActif } from "../lib/modules";
+
+// Module « agenda » éteint (forge.config.json › actifs, ou MODULE_AGENDA=false dans .env) : rien n'est affiché
+if (!moduleActif("agenda")) return;
+
 interface Props { evenement: Evenement; dates: EtatDate[]; ouvertes: boolean; retour?: string | null }
 const { evenement: e, dates, ouvertes, retour } = Astro.props;
 

@@ -14,6 +14,11 @@ import { getPublications } from "../modules/reseaux/data";
 import Section from "./ui/Section.astro";
 import SectionHeader from "./ui/SectionHeader.astro";
 import Icon from "./ui/Icon.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « reseaux » éteint (forge.config.json › actifs, ou MODULE_RESEAUX=false dans .env) : rien n'est affiché
+if (!moduleActif("reseaux")) return;
+
 interface Props { titre?: string; intro?: string; limite?: number; filtres?: boolean; fond?: string; id?: string; section?: string }
 const { titre, intro, limite, filtres = true, fond, id, section } = Astro.props;
 const r = await getSection(section);
