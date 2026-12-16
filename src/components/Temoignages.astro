@@ -11,6 +11,11 @@ import { getTemoignages } from "../modules/sections/data";
 import Section from "./ui/Section.astro";
 import SectionHeader from "./ui/SectionHeader.astro";
 import Icon from "./ui/Icon.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « sections » éteint (forge.config.json › actifs, ou MODULE_SECTIONS=false dans .env) : rien n'est affiché
+if (!moduleActif("sections")) return;
+
 interface Props { titre?: string; intro?: string; fond?: string; id?: string; section?: string }
 const { titre, intro, fond = "alterne", id, section } = Astro.props;
 const items = await getTemoignages();

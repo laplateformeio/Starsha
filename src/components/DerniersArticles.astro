@@ -13,6 +13,11 @@ import Section from "./ui/Section.astro";
 import SectionHeader from "./ui/SectionHeader.astro";
 import Button from "./ui/Button.astro";
 import ArticleCarte from "./ArticleCarte.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « blog » éteint (forge.config.json › actifs, ou MODULE_BLOG=false dans .env) : rien n'est affiché
+if (!moduleActif("blog")) return;
+
 interface Props { titre?: string; intro?: string; nombre?: number; categorie?: string; lienTout?: string | false; fond?: string; id?: string; section?: string }
 const { titre, intro, nombre = 3, categorie, lienTout = BLOG_URL, fond, id, section } = Astro.props;
 const { articles } = await getArticles({ limite: nombre, categorie });

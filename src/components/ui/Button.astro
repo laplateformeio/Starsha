@@ -1,6 +1,7 @@
 ---
 import { lien } from "../../lib/langue";
 import { sanitizeHref } from "emdash";
+import { cheminActif } from "../../lib/modules";
 interface Props {
 	href?: string | null;
 	label?: string | null;
@@ -16,10 +17,12 @@ const styles = {
 const external = href ? /^https?:\/\//.test(href) : false;
 // Liens internes : dans la langue de la page (« /contact » → « /en/contact »)
 const cible = href && !external ? lien(href) : href;
+// Bouton vers une page d'un module éteint (ex. « Demander un devis » sans le module devis) : masqué
+const visible = external || cheminActif(href);
 ---
 
 {
-	href && label && (
+	href && label && visible && (
 		<a
 			href={sanitizeHref(cible!)}
 			class:list={["inline-flex items-center justify-center gap-2 rounded-bouton px-6 py-3 font-semibold transition-colors", styles, className]}

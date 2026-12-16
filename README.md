@@ -432,22 +432,42 @@ Les trois tournent automatiquement sur GitHub à chaque push (`.github/workflows
 ## Nouveau client : la marche à suivre
 
 1. Copier le template dans un nouveau dépôt, puis mettre le nom du client dans `forge.config.json`.
-2. **Retirer les modules non vendus :**
-   ```bash
-   pnpm forge list
-   pnpm forge remove galerie partenaires
-   pnpm forge init
-   ```
-   La commande supprime les composants du module, ses rubriques dans l'admin et son contenu de démo, **et retire automatiquement les composants des pages** (imports et balises).
+2. **Éteindre les modules non vendus** dans `forge.config.json` › `"actifs"` (`"blog": false`), puis relancer le site. Voir « Allumer et éteindre un module » ci-dessous. Rien n'est supprimé : un module vendu plus tard se rallume en remettant `true`.
 3. **Composer les pages** dans `src/pages/` : ajouter, retirer ou réordonner les composants.
 4. **Redessiner** : d'abord `src/styles/global.css` (couleurs, polices, arrondis), puis chaque composant de `src/components/`, librement.
    Règle à garder : les images EmDash s'affichent avec `<Image image={…} />` de `emdash/ui` (ce sont des objets, pas des URL).
 5. Saisir le contenu réel du client dans l'admin, ou dans les `seed.json` avant `forge init`.
 6. Déployer (voir plus bas).
 
+### Allumer et éteindre un module (interrupteurs)
+
+La méthode habituelle : chaque module optionnel a un interrupteur. On ne supprime aucun fichier, ce qui permet de récupérer les mises à jour du template sans conflit.
+
+| Où | Exemple | Quand l'utiliser |
+|---|---|---|
+| `forge.config.json` › `"actifs"` | `"blog": false` | **Le réglage du client**, enregistré dans Git avec son site |
+| `.env` du site | `MODULE_BLOG=false` | Pour changer sur un seul serveur, sans toucher au code. Prioritaire sur `forge.config.json` |
+
+- Sans réglage, un module est **allumé**. `core`, `infos` et `maintenance` sont toujours allumés.
+- `pnpm forge list` affiche l'état de chaque module (● allumé, ○ éteint).
+- Après un changement : redémarrer le site (`pnpm dev`, ou `docker compose up -d` en ligne).
+
+**Un module éteint :**
+- ses pages répondent « page introuvable » (404), en français et en anglais ;
+- ses blocs n'affichent rien (`<DerniersArticles />`, `<Agenda />`…) ;
+- ses liens disparaissent du menu, des boutons et de l'offre à durée limitée ;
+- il sort du plan du site (`sitemap.xml`) ;
+- ses rubriques sont masquées dans l'admin, au démarrage du site ;
+- le plugin Forms est coupé si ni `contact` ni `devis` ne sont allumés ;
+- **ses données restent** : le rallumer fait tout revenir.
+
+`MODULE_MULTILINGUE=false` dans le `.env` remet le site en français seulement. Pour que l'admin d'EmDash ne propose plus du tout les langues, mettre aussi `"multilingue": false` dans `forge.config.json` : c'est lu à la construction du site, avant le `.env` du serveur.
+
+Code : `src/lib/modules.ts` (règle des interrupteurs), `src/lib/modules-admin.ts` (rubriques de l'admin), `src/middleware.ts` (pages). Un nouveau composant de module commence par `if (!moduleActif("mon-module")) return;`.
+
 ### Retirer un module : les commandes
 
-Les modules se retirent dans le dépôt **du client** : le template d'origine garde tout. Plusieurs modules d'un coup : `pnpm forge remove blog galerie newsletter`. Toujours finir par `pnpm forge init` (repart d'une base propre, à faire avant de saisir le contenu réel du client).
+Pour la plupart des cas, **éteindre** un module suffit (ci-dessus). Le retirer supprime ses fichiers : seulement si l'on veut vraiment alléger le code d'un site, sachant que les mises à jour du template seront plus difficiles à récupérer. Les modules se retirent dans le dépôt **du client** : le template d'origine garde tout. Plusieurs modules d'un coup : `pnpm forge remove blog galerie newsletter`. Toujours finir par `pnpm forge init` (repart d'une base propre, à faire avant de saisir le contenu réel du client).
 
 | Module | Commande | Ce qui disparaît du site | Ce qui disparaît de l'admin |
 |---|---|---|---|
@@ -504,6 +524,8 @@ Pour un module agenda, réservation, devis…
 6. Ajouter le module dans `forge.config.json`, puis lancer `pnpm forge init`.
 
 ---
+
+Pour qu'il ait un interrupteur : ajouter `"mon-module": true` dans `forge.config.json` › `actifs`, commencer chaque composant du module par `if (!moduleActif("mon-module")) return;` (import depuis `src/lib/modules`), et déclarer ses pages dans `module.json` › `pages` (elles répondront 404 quand il est éteint).
 
 ## Docker (mise en ligne sur VPS)
 

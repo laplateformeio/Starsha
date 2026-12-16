@@ -12,6 +12,11 @@ import { getPhotos } from "../modules/galerie/data";
 import Section from "./ui/Section.astro";
 import SectionHeader from "./ui/SectionHeader.astro";
 import Icon from "./ui/Icon.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « galerie » éteint (forge.config.json › actifs, ou MODULE_GALERIE=false dans .env) : rien n'est affiché
+if (!moduleActif("galerie")) return;
+
 interface Props { titre?: string; intro?: string; album?: string; limite?: number; fond?: string; id?: string; section?: string }
 const { titre, intro, album, limite, fond, id, section } = Astro.props;
 const photos = (await getPhotos(album)).slice(0, limite ?? 200);

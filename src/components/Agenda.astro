@@ -13,6 +13,11 @@ import Section from "./ui/Section.astro";
 import SectionHeader from "./ui/SectionHeader.astro";
 import Button from "./ui/Button.astro";
 import EvenementCarte from "./EvenementCarte.astro";
+import { moduleActif } from "../lib/modules";
+
+// Module « agenda » éteint (forge.config.json › actifs, ou MODULE_AGENDA=false dans .env) : rien n'est affiché
+if (!moduleActif("agenda")) return;
+
 interface Props { titre?: string; intro?: string; nombre?: number; lienTout?: string | false; fond?: string; id?: string; section?: string }
 const { titre, intro, nombre = 3, lienTout = AGENDA_URL, fond, id, section } = Astro.props;
 const [{ evenements }, r] = await Promise.all([getEvenements({ quand: "a-venir", limite: nombre }), getSection(section)]);

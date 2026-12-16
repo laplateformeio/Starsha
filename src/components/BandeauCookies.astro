@@ -9,6 +9,11 @@
  * il ne sera chargé qu'après accord.
  */
 import { lien, t } from "../lib/langue";
+import { moduleActif } from "../lib/modules";
+
+// Module « cookies » éteint (forge.config.json › actifs, ou MODULE_COOKIES=false dans .env) : rien n'est affiché
+if (!moduleActif("cookies")) return;
+
 ---
 
 <div id="forge-consent" class="fixed inset-x-0 bottom-0 z-50 hidden p-4 md:p-6" role="dialog" aria-modal="false" aria-labelledby="forge-consent-titre">
