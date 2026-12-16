@@ -7,6 +7,7 @@
  *  - Miniature automatique pour TikTok et YouTube si aucune image n'est fournie ;
  *    pour Instagram, Facebook et Snapchat, la cliente fournit l'image.
  */
+import type { ImageValue } from "emdash";
 import { getListe } from "../../lib/contenus";
 
 export type Reseau = "Instagram" | "TikTok" | "Snapchat" | "Facebook" | "YouTube";
@@ -18,7 +19,7 @@ export type Publication = {
 	reseau: Reseau;
 	lien: string;
 	/** Image EmDash (objet) fournie par la cliente */
-	image: Record<string, any> | null;
+	image: ImageValue | null;
 	/** Miniature distante récupérée automatiquement (TikTok, YouTube) */
 	miniature: string | null;
 	/** Adresse du lecteur intégré, si la vidéo peut se lire sur le site */

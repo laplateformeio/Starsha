@@ -6,7 +6,7 @@ import Contact from "../components/Contact.astro";
 import Horaires from "../components/Horaires.astro";
 ---
 
-<Layout title={t("Contact")}>
+<Layout title={t("Contact")} description={t("Téléphone, adresse, horaires et formulaire de contact : écrivez-nous ou passez nous voir, nous vous répondons rapidement.")}>
 	<TitrePage titre={t("Contact")} />
 	<Contact section="contact-formulaire" />
 	<Horaires section="contact-horaires" titre={t("Horaires d'ouverture")} fond="alterne" />

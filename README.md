@@ -268,6 +268,16 @@ Rubrique **Réseaux sociaux** de l'admin : une fiche par publication (légende, 
 - Pas de récupération automatique de toutes les publications : l'API Instagram demande un compte professionnel et une application Meta, celle de TikTok une validation développeur, et Snapchat n'en a pas pour ça.
 - Le design se refait dans `src/components/Reseaux.astro` (taille des cartes, grille au lieu du carrousel, etc.).
 
+## Menu de l'admin
+
+Le menu de gauche est rangé par dossiers : Informations de l'entreprise, Apparence du site, **Pages du site** (en-têtes, textes, sections), **Présentation** (services, chiffres, avis, FAQ, équipe, étapes, galerie, partenaires, réseaux), **Blog**, **Agenda** (événements, inscriptions), **Newsletter** (bloc, abonnés), Offre à durée limitée, Media.
+
+Réglé dans chaque `seed.json`, pour chaque rubrique : `sortOrder` (position, le plus petit en haut), `group` (dossier), `icon` (icône [Phosphor](https://phosphoricons.com), ex. `calendar-blank`). Un module retiré emporte sa rubrique ; un dossier vide disparaît.
+
+Menus d'EmDash masqués (inutiles aux clients) : `hiddenNavItems` dans `astro.config.mjs` (Calendar, Comments, Redirects, Widgets, Sections, Bylines, Import). Toujours accessibles par leur adresse, ex. `/_emdash/admin/redirects`.
+
+Ces réglages sont appliqués au `forge init`. Sur un site déjà en ligne : admin › Content Types. Les pages de plugins (Forms, Submissions, Demander une maintenance) restent dans la section Plugins, en bas.
+
 ## Le module maintenance (demandes du client à La Forge)
 
 Module **obligatoire** (ne se retire pas). Dans l'admin du client :
@@ -381,6 +391,43 @@ Réservé à La Forge : pages, ordre et choix des sections, design, menu, liens 
 Conseil : créez le compte du client avec le rôle **Éditeur**, pas Administrateur.
 
 ---
+
+## Sécurité, tests et vérifications
+
+**Formulaires publics** (newsletter, inscriptions aux événements, annulation, désinscription), dans `src/middleware.ts` et `src/lib/securite.ts` :
+- un formulaire envoyé depuis un autre site est refusé (en-têtes `Origin` et `Sec-Fetch-Site` ; `SITE_URL` est accepté derrière un reverse proxy) ;
+- au plus **8 envois en 10 minutes par adresse IP et par formulaire** (au-delà : page « Trop de demandes », code 429). L'adresse IP est la **dernière** de `X-Forwarded-For`, celle ajoutée par le reverse proxy (les précédentes peuvent être inventées par le visiteur). Le site ne doit donc être joignable que par le reverse proxy : `docker-compose.yml` lie le port à `127.0.0.1` ;
+- les chemins de retour (`retour`) sont limités aux pages du site ;
+- les exports Excel (`inscrits.csv`, `abonnes.csv`) désactivent les formules (`=`, `+`, `-`, `@`), sauf les numéros de téléphone.
+
+**À régler sur le reverse proxy de chaque site** (Caddy, Traefik ou Nginx) :
+- HTTPS avec HSTS ;
+- compression gzip ou brotli (50 à 70 Ko gagnés par page) ;
+- retirer l'en-tête `Server-Timing` (ajouté par EmDash, il montre des temps internes) ;
+- transmettre l'adresse du visiteur (`X-Forwarded-For`) et le domaine (`Host`) ;
+- facultatif : une Content-Security-Policy qui autorise les services utilisés (Google Maps, YouTube, TikTok, Instagram, Facebook).
+
+Exemple Caddy :
+```
+client.fr {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server-Timing
+	}
+	reverse_proxy localhost:4321
+}
+```
+
+**Vérifications** :
+
+| Commande | Rôle |
+|---|---|
+| `pnpm test` | Tests des fonctions du template (`tests/` : sécurité, prix, durées) |
+| `pnpm check` | Vérification des types (TypeScript + Astro) : doit afficher 0 erreur |
+| `pnpm build` | Construction du site |
+
+Les trois tournent automatiquement sur GitHub à chaque push (`.github/workflows/verification.yml`, onglet **Actions** du dépôt).
 
 ## Nouveau client : la marche à suivre
 

@@ -27,6 +27,8 @@ interface Props { titre?: string; intro?: string; accueil?: boolean; prix?: bool
 const { titre, intro, accueil, prix: avecPrix = true, duree: avecDuree = true, onglets: avecOnglets = true, tous = false, lienTout, fond, id, section } = Astro.props;
 const services = await getServices({ accueil });
 const r = await getSection(section);
+// Titre de chaque service : h3 sous le titre de la section, h2 si la section n'a pas de titre
+const Titre = r.titre || titre ? "h3" : "h2";
 const categorie = (s: Record<string, any>) => String(s.categorie ?? "").trim();
 const categories = avecOnglets ? [...new Set(services.map(categorie).filter(Boolean))] : [];
 
@@ -47,7 +49,7 @@ const categories = avecOnglets ? [...new Set(services.map(categorie).filter(Bool
 									<IconeChoisie nom={s.icone} image={s.icone_image} class="size-7" />
 								</span>
 							)}
-							<h3 class="text-xl">{s.title}</h3>
+							<Titre class="text-xl">{s.title}</Titre>
 							{toParagraphs(s.description).map((p) => <p class="mt-3 text-attenue">{p}</p>)}
 							{((avecPrix && prixTexte(s.prix_type, s.prix_montant)) || (avecDuree && dureeTexte(s.duree_valeur, s.duree_max, s.duree_unite))) && (
 								<div class="mt-auto pt-6"><p class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-bordure pt-4">

@@ -82,7 +82,7 @@ const uid = `reseaux-${Math.random().toString(36).slice(2, 7)}`;
 						<div class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center" data-consentement>
 							<p class="font-semibold">{t("Lire cette vidéo charge un contenu du réseau social, qui peut déposer des cookies.")}</p>
 							<button type="button" class="rounded-bouton bg-primaire px-5 py-2.5 font-semibold text-primaire-texte" data-accepter>{t("Lire la vidéo")}</button>
-							<a class="text-sm underline" target="_blank" rel="noopener noreferrer" data-ouvrir>{t("Ou l'ouvrir sur le réseau")}</a>
+							<a class="text-sm underline" href={publications[0].lien} target="_blank" rel="noopener noreferrer" data-ouvrir>{t("Ou l'ouvrir sur le réseau")}</a>
 						</div>
 					</div>
 					<button type="button" class="absolute top-4 right-4 rounded-full bg-white/10 p-3 text-white hover:bg-white/20" aria-label={t("Fermer")} data-fermer><Icon name="close" class="size-6" /></button>

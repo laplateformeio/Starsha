@@ -55,6 +55,8 @@ export async function getInfos() {
 		edit: (entry?.edit ?? {}) as Record<string, Record<string, string>>,
 		id: (entry?.data as Raw)?.id as string | undefined,
 		nomCommercial: str(d.nom_commercial),
+		/** Slogan, traduit dans chaque langue (titre de l'accueil et description par défaut) */
+		slogan: str(d.slogan),
 		/** Type schema.org (LocalBusiness, HealthAndBeautyBusiness…) choisi dans « Type d'activité » */
 		typeActivite: TYPES_ACTIVITE[str(d.type_activite)] ?? "LocalBusiness",
 		/** Logo et favicon : objets image EmDash (afficher avec <Image image={…} /> ou mediaUrl()) */

@@ -73,7 +73,10 @@
 					},
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 11,
+			"icon": "text-align-left",
+			"group": "Pages du site"
 		},
 		{
 			"slug": "reglages_sections",
@@ -135,7 +138,10 @@
 					"defaultValue": "#ffffff",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 12,
+			"icon": "sliders-horizontal",
+			"group": "Pages du site"
 		}
 	],
 	"menus": [

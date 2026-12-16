@@ -10,6 +10,7 @@
  *
  * Le slug d'un abonné est un code secret : il sert dans le lien de désinscription.
  */
+import type { ImageValue } from "emdash";
 import { getCollectionSysteme, getEntreeSysteme, getEntreeTraduite } from "../../lib/contenus";
 import { emdashServeur } from "../../lib/emdash-serveur";
 import { getInfos } from "../infos/data";
@@ -25,7 +26,7 @@ export type BlocNewsletter = {
 	titre: string;
 	description: string;
 	icone: string;
-	image: Data | null;
+	image: ImageValue | null;
 	texteBouton: string;
 	texteAccord: string;
 	bienvenue: boolean;

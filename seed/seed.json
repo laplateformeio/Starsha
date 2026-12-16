@@ -81,7 +81,10 @@
 					},
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 11,
+			"icon": "text-align-left",
+			"group": "Pages du site"
 		},
 		{
 			"slug": "reglages_sections",
@@ -143,7 +146,10 @@
 					"defaultValue": "#ffffff",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 12,
+			"icon": "sliders-horizontal",
+			"group": "Pages du site"
 		},
 		{
 			"slug": "infos",
@@ -164,6 +170,11 @@
 					"label": "Nom commercial · commun à toutes les langues",
 					"type": "string",
 					"translatable": false
+				},
+				{
+					"slug": "slogan",
+					"label": "Slogan (titre de l'accueil dans Google et description par défaut des pages)",
+					"type": "string"
 				},
 				{
 					"slug": "type_activite",
@@ -348,7 +359,9 @@
 					"label": "Hébergeur (nom, adresse, contact)",
 					"type": "text"
 				}
-			]
+			],
+			"sortOrder": 1,
+			"icon": "buildings"
 		},
 		{
 			"slug": "heros",
@@ -415,7 +428,10 @@
 					},
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 10,
+			"icon": "browser",
+			"group": "Pages du site"
 		},
 		{
 			"slug": "services",
@@ -595,7 +611,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 20,
+			"icon": "wrench",
+			"group": "Présentation"
 		},
 		{
 			"slug": "chiffres",
@@ -630,7 +649,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 21,
+			"icon": "chart-bar",
+			"group": "Présentation"
 		},
 		{
 			"slug": "temoignages",
@@ -686,7 +708,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 22,
+			"icon": "quotes",
+			"group": "Présentation"
 		},
 		{
 			"slug": "faq",
@@ -723,7 +748,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 23,
+			"icon": "question",
+			"group": "Présentation"
 		},
 		{
 			"slug": "equipe",
@@ -763,7 +791,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 24,
+			"icon": "users-three",
+			"group": "Présentation"
 		},
 		{
 			"slug": "etapes",
@@ -884,7 +915,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 25,
+			"icon": "list-numbers",
+			"group": "Présentation"
 		},
 		{
 			"slug": "photos",
@@ -920,7 +954,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 26,
+			"icon": "images",
+			"group": "Présentation"
 		},
 		{
 			"slug": "partenaires",
@@ -960,7 +997,10 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 27,
+			"icon": "handshake",
+			"group": "Présentation"
 		},
 		{
 			"slug": "articles",
@@ -1003,7 +1043,10 @@
 					"type": "portableText",
 					"searchable": true
 				}
-			]
+			],
+			"sortOrder": 30,
+			"icon": "article",
+			"group": "Blog"
 		},
 		{
 			"slug": "apparence",
@@ -1075,7 +1118,9 @@
 					},
 					"defaultValue": "#ffffff"
 				}
-			]
+			],
+			"sortOrder": 2,
+			"icon": "palette"
 		},
 		{
 			"slug": "publications",
@@ -1139,11 +1184,14 @@
 					"type": "integer",
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 28,
+			"icon": "share-network",
+			"group": "Présentation"
 		},
 		{
 			"slug": "evenements",
-			"label": "Agenda",
+			"label": "Événements",
 			"labelSingular": "Événement",
 			"urlPattern": "/agenda/{slug}",
 			"supports": [
@@ -1302,7 +1350,10 @@
 					"type": "portableText",
 					"searchable": true
 				}
-			]
+			],
+			"sortOrder": 40,
+			"icon": "calendar-blank",
+			"group": "Agenda"
 		},
 		{
 			"slug": "inscriptions",
@@ -1365,11 +1416,14 @@
 					"type": "string",
 					"required": true
 				}
-			]
+			],
+			"sortOrder": 41,
+			"icon": "user-list",
+			"group": "Agenda"
 		},
 		{
 			"slug": "newsletter",
-			"label": "Newsletter",
+			"label": "Bloc newsletter",
 			"labelSingular": "Bloc newsletter",
 			"supports": [
 				"revisions"
@@ -1489,7 +1543,10 @@
 					"defaultValue": true,
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 50,
+			"icon": "envelope-simple",
+			"group": "Newsletter"
 		},
 		{
 			"slug": "abonnes",
@@ -1526,7 +1583,10 @@
 					"label": "Envoi vers l'outil de newsletter (Brevo, Resend…)",
 					"type": "string"
 				}
-			]
+			],
+			"sortOrder": 51,
+			"icon": "address-book",
+			"group": "Newsletter"
 		},
 		{
 			"slug": "bandeau",
@@ -1623,7 +1683,9 @@
 					"defaultValue": true,
 					"translatable": false
 				}
-			]
+			],
+			"sortOrder": 60,
+			"icon": "timer"
 		}
 	],
 	"taxonomies": [
@@ -2429,7 +2491,8 @@
 					"tva": "",
 					"directeur_publication": "Paul Martin",
 					"hebergeur": "Site hébergé par La Forge pour le compte du client, sur l'infrastructure de Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, États-Unis.",
-					"type_activite": "Artisan, bâtiment, rénovation"
+					"type_activite": "Artisan, bâtiment, rénovation",
+					"slogan": "Menuiserie sur mesure à Lyon et alentours"
 				}
 			},
 			{
@@ -2493,7 +2556,8 @@
 					"tva": "",
 					"directeur_publication": "Paul Martin",
 					"hebergeur": "Website hosted by La Forge on behalf of the client, on the infrastructure of Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, United States.",
-					"type_activite": "Artisan, bâtiment, rénovation"
+					"type_activite": "Artisan, bâtiment, rénovation",
+					"slogan": "Bespoke joinery in Lyon and the surrounding area"
 				},
 				"locale": "en",
 				"translationOf": "infos-coordonnees"

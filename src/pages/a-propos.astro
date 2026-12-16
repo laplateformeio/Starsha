@@ -1,4 +1,5 @@
 ---
+import { descriptionHero } from "../lib/seo";
 import { t } from "../lib/langue";
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
@@ -7,7 +8,7 @@ import Equipe from "../components/Equipe.astro";
 import AppelAction from "../components/AppelAction.astro";
 ---
 
-<Layout title={t("À propos")}>
+<Layout title={t("À propos")} description={await descriptionHero("a-propos")}>
 	<Hero page="a-propos" />
 	<Texte texte="a-propos-histoire" section="a-propos-histoire" />
 	<Equipe section="a-propos-equipe" titre={t("L'équipe")} fond="alterne" />
