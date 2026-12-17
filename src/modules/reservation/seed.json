@@ -269,6 +269,20 @@
 					"translatable": false
 				},
 				{
+					"slug": "mode",
+					"label": "Mode de réservation — Agenda du site : le site montre les créneaux libres et bloque les places · Demande : le visiteur propose un créneau, vous confirmez (votre agenda est tenu ailleurs) · Cal.com : votre agenda Cal.com s'affiche",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Agenda du site",
+							"Demande",
+							"Cal.com"
+						]
+					},
+					"defaultValue": "Agenda du site",
+					"translatable": false
+				},
+				{
 					"slug": "titre_formulaire",
 					"label": "Titre du formulaire (ex. « Prendre rendez-vous »)",
 					"type": "string"
@@ -405,6 +419,36 @@
 					"label": "E-mail qui reçoit les nouvelles réservations (vide = e-mail de l'entreprise)",
 					"type": "string",
 					"translatable": false
+				},
+				{
+					"slug": "webhook_demande",
+					"label": "Mode Demande : envoyer aussi chaque demande à cette adresse (webhook Zapier, Make, CRM… — facultatif, https://)",
+					"type": "url",
+					"translatable": false
+				},
+				{
+					"slug": "calcom_lien",
+					"label": "Mode Cal.com : lien de votre page de réservation Cal.com (ex. https://cal.com/atelier/30min)",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "calcom_affichage",
+					"label": "Mode Cal.com : affichage du calendrier",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Dans la page",
+							"Dans une fenêtre (bouton)"
+						]
+					},
+					"defaultValue": "Dans la page",
+					"translatable": false
+				},
+				{
+					"slug": "calcom_bouton",
+					"label": "Mode Cal.com, dans une fenêtre : texte du bouton (ex. « Choisir un créneau »)",
+					"type": "string"
 				}
 			]
 		}
@@ -530,7 +574,9 @@
 					"delai_min": 1,
 					"delai_max": 90,
 					"message_confirmee": "Votre réservation est confirmée. Vous allez recevoir un e-mail récapitulatif.",
-					"message_attente": "Votre demande est bien reçue. Nous la confirmons au plus vite par e-mail."
+					"message_attente": "Votre demande est bien reçue. Nous la confirmons au plus vite par e-mail.",
+					"mode": "Agenda du site",
+					"calcom_affichage": "Dans la page"
 				}
 			}
 		]

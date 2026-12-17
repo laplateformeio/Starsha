@@ -8,9 +8,12 @@
  *   GET  /reservation/api/booking-availability?where[service][equals]=<id>   horaires { docs: [...] }
  *   GET  /reservation/api/booking/slots?service=<id>&date=AAAA-MM-JJ       créneaux libres + jeton
  *   POST /reservation/api/booking                          réservation
+ * Mode Demande (son formulaire RequestProvider) :
+ *   GET  /reservation/api/demande/slots?publicService=<id>&date=AAAA-MM-JJ   créneaux des horaires d'ouverture
+ *   POST /reservation/api/demande                          demande (contenu identique à celui envoyé au webhook)
  */
 import type { APIRoute } from "astro";
-import { getCreneaux, getPrestations, getReglages, reserver } from "../../../modules/reservation/data";
+import { demander, getCreneaux, getCreneauxDemande, getPrestations, getReglages, reserver } from "../../../modules/reservation/data";
 import { lien, t } from "../../../lib/langue";
 
 export const prerender = false;
@@ -63,6 +66,10 @@ export const GET: APIRoute = async ({ params, url }) => {
 				const res = await getCreneaux(url.searchParams.get("service") ?? "", url.searchParams.get("date") ?? "");
 				return "erreur" in res ? json({ error: res.erreur }, res.statut) : json(res);
 			}
+			case "demande/slots": {
+				const res = await getCreneauxDemande(url.searchParams.get("publicService") ?? "", url.searchParams.get("date") ?? "");
+				return "erreur" in res ? json({ error: res.erreur }, res.statut) : json(res);
+			}
 		}
 		return json({ error: t("Page introuvable.") }, 404);
 	} catch (err) {
@@ -72,7 +79,7 @@ export const GET: APIRoute = async ({ params, url }) => {
 };
 
 export const POST: APIRoute = async ({ params, request, locals, url }) => {
-	if (params.chemin !== "booking") return json({ error: t("Page introuvable.") }, 404);
+	if (params.chemin !== "booking" && params.chemin !== "demande") return json({ error: t("Page introuvable.") }, 404);
 	let corps: unknown;
 	try {
 		corps = await request.json();
@@ -81,7 +88,8 @@ export const POST: APIRoute = async ({ params, request, locals, url }) => {
 	}
 	if (!corps || typeof corps !== "object" || Array.isArray(corps)) return json({ error: t("Demande invalide.") }, 400);
 	try {
-		const { statut, corps: reponse } = await reserver(locals as any, corps as Record<string, unknown>, url.origin);
+		const traiter = params.chemin === "demande" ? demander : reserver;
+		const { statut, corps: reponse } = await traiter(locals as any, corps as Record<string, unknown>, url.origin);
 		return json(reponse, statut);
 	} catch (err) {
 		console.error("[reservation] erreur :", err);

@@ -2,7 +2,9 @@
 
 import { useId, useState, type CSSProperties } from "react";
 import "./booking.css";
-import type { BookingConfig } from "./types";
+import type { BookingConfig, RequestConfig } from "./types";
+import RequestProvider from "./providers/RequestProvider";
+import CalcomProvider from "./providers/CalcomProvider";
 import PayloadProvider from "./providers/PayloadProvider";
 import type { PayloadBookingSettings } from "../../modules/reservation/logique/types";
 
@@ -75,7 +77,15 @@ export default function Booking({ config }: { config: BookingConfig }) {
           </h2>
 
           <div className="booking__body">
-            {config.provider === "payload" && config.payload ? (
+            {config.provider === "request" && config.request ? (
+              <RequestProvider config={config as BookingConfig & { request: RequestConfig }} />
+            ) : config.provider === "calcom" && config.calcom ? (
+              <CalcomProvider
+                config={config.calcom}
+                privacyUrl={config.privacyUrl}
+                onEvent={config.onEvent}
+              />
+            ) : config.provider === "payload" && config.payload ? (
               <PayloadProvider
                 config={config}
                 onEvent={config.onEvent}

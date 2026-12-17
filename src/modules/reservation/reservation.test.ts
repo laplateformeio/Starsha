@@ -12,7 +12,7 @@ import { toBookingSchedule } from "./logique/schedule";
 import type { PayloadBookingAvailability, PayloadBookingReservation } from "./logique/types";
 import { isOpenDay } from "../../components/reservation/lib/dates";
 import { validate, type FormValues } from "../../components/reservation/lib/validation";
-import { dateIso, fusionnerExceptions, heure, versDisponibilites, versExceptions } from "./saisie";
+import { dateIso, fusionnerExceptions, heure, lienCalcom, versDisponibilites, versExceptions } from "./saisie";
 
 function futureDate() {
 	const now = new Date();
@@ -159,5 +159,17 @@ describe("réservation — saisies de l'admin", () => {
 			{ date: "2026-12-24", type: "open", startTime: "09:00", endTime: "12:00" },
 			{ date: "2026-12-25", type: "closed" },
 		]);
+	});
+
+	it("comprend le lien Cal.com saisi par le client", () => {
+		const attendu = { calLink: "atelier/30min", origin: "https://app.cal.com" };
+		expect(lienCalcom("https://cal.com/atelier/30min")).toEqual(attendu);
+		expect(lienCalcom("https://app.cal.com/atelier/30min/")).toEqual(attendu);
+		expect(lienCalcom("atelier/30min")).toEqual(attendu);
+		expect(lienCalcom("https://cal.eu/atelier")).toEqual({ calLink: "atelier", origin: "https://app.cal.eu" });
+		expect(lienCalcom("https://rdv.monsite.fr/atelier/30min")).toEqual({ calLink: "atelier/30min", origin: "https://rdv.monsite.fr" });
+		expect(lienCalcom("http://cal.com/atelier")).toBeNull();
+		expect(lienCalcom("https://cal.com/")).toBeNull();
+		expect(lienCalcom("")).toBeNull();
 	});
 });

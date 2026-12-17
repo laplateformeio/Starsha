@@ -59,3 +59,26 @@ export function fusionnerExceptions(propres: PayloadBookingException[], generale
 	const dates = new Set(propres.map((e) => e.date));
 	return [...propres, ...generales.filter((e) => !dates.has(e.date))];
 }
+
+/**
+ * Lien Cal.com saisi par le client → lien et adresse attendus par le calendrier Cal.com.
+ *   « https://cal.com/atelier/30min » → { calLink: "atelier/30min", origin: "https://app.cal.com" }
+ *   « atelier/30min »                 → idem
+ *   « https://rdv.monsite.fr/atelier/30min » (Cal.com installé ailleurs) → origin « https://rdv.monsite.fr »
+ */
+export function lienCalcom(saisie: unknown): { calLink: string; origin: string } | null {
+	let texte = str(saisie);
+	if (!texte) return null;
+	if (!/^https?:\/\//i.test(texte)) texte = `https://cal.com/${texte.replace(/^\/+/, "")}`;
+	let url: URL;
+	try {
+		url = new URL(texte);
+	} catch {
+		return null;
+	}
+	const calLink = url.pathname.replace(/^\/+|\/+$/g, "");
+	if (url.protocol !== "https:" || !/^[\w.-]+(\/[\w.-]+)*$/.test(calLink)) return null;
+	const hote = url.hostname.replace(/^www\./, "");
+	const origin = hote === "cal.com" || hote === "app.cal.com" ? "https://app.cal.com" : hote === "cal.eu" || hote === "app.cal.eu" ? "https://app.cal.eu" : url.origin;
+	return { calLink, origin };
+}

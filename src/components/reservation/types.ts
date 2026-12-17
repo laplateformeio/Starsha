@@ -30,6 +30,8 @@ export type ExtraField = {
 
 export type RequestConfig = {
   endpoint: string;
+  /** Lieux de rendez-vous proposés (défaut : les trois ; vide = pas de question) — ajout template La Forge */
+  appointmentModes?: ("salon" | "domicile" | "visio")[];
   paymentEndpoint?: string;
   slots: string[];
   /** Route renvoyant les créneaux libres d'une prestation et d'une date ; remplace alors `slots`. */
@@ -43,6 +45,8 @@ export type RequestConfig = {
 
 export type CalcomConfig = {
   calLink: string;
+  /** Lieux de rendez-vous proposés avant le calendrier (vide = pas de question) — ajout template La Forge */
+  appointmentModes?: ("salon" | "domicile" | "visio")[];
   origin?: string;
   display: "inline" | "popup";
   buttonLabel?: string;
@@ -107,7 +111,7 @@ export type BookingPayload = {
   email: string;
   phone: string;
   message: string;
-  appointmentMode: "salon" | "domicile" | "visio";
+  appointmentMode: "salon" | "domicile" | "visio" | "";
   appointmentAddress: string;
   extra: Record<string, string | number>;
   consent: boolean;

@@ -1,16 +1,21 @@
 ---
 /**
  * Formulaire de prise de rendez-vous (module reservation) — formulaire React repris
- * du projet laforge-booking : prestation → jour et créneau → coordonnées → confirmation.
+ * du projet laforge-booking, dans le mode choisi par le client (Réglages des réservations › Mode) :
+ *   - Agenda du site : prestation → jour et créneau libre → coordonnées → confirmation ;
+ *   - Demande : mêmes étapes, le visiteur propose un créneau que l'entreprise confirme ;
+ *   - Cal.com : l'agenda Cal.com du client (dans la page ou dans une fenêtre).
  *   <Reservation />
  *   <Reservation fond="alterne" id="rendez-vous" />
- * Contenu : admin › Réservations (prestations, réglages) ; réservations reçues : admin › Réservations.
  * Couleurs et arrondis : ceux du thème du site (module apparence).
  */
-import { lien } from "../lib/langue";
+import { lien, t } from "../lib/langue";
 import { getInfos } from "../modules/infos/data";
+import { getPrestations, getReglages } from "../modules/reservation/data";
+import { toBookingSchedule } from "../modules/reservation/logique/schedule";
 import Section from "./ui/Section.astro";
 import Booking from "./reservation/Booking";
+import type { BookingConfig } from "./reservation/types";
 import { moduleActif } from "../lib/modules";
 
 // Module « reservation » éteint (forge.config.json › actifs, ou MODULE_RESERVATION=false dans .env) : rien n'est affiché
@@ -18,16 +23,73 @@ if (!moduleActif("reservation")) return;
 
 interface Props { fond?: string; id?: string }
 const { fond, id = "reservation" } = Astro.props;
-const infos = await getInfos();
-const config = {
-	provider: "payload" as const,
-	payload: { apiBase: "/reservation/api/booking" },
+const [infos, reglages] = await Promise.all([getInfos(), getReglages()]);
+const titre = reglages.titre || t("Prendre rendez-vous");
+const commun = {
+	enabled: reglages.ouvert,
+	title: titre,
 	privacyUrl: lien("/politique-de-confidentialite"),
 	fallback: { phone: infos.telephone || undefined, email: infos.email || undefined },
 };
+
+let config: BookingConfig | null = null;
+if (reglages.mode === "agenda") {
+	config = { ...commun, provider: "payload", payload: { apiBase: "/reservation/api/booking" } };
+} else if (reglages.mode === "demande") {
+	const prestations = await getPrestations(reglages);
+	config = {
+		...commun,
+		provider: "request",
+		footnote: t("Il s'agit d'une demande : nous vous confirmons le rendez-vous par e-mail."),
+		services: prestations.map((p) => ({
+			id: p.id,
+			label: p.titre,
+			description: p.description || undefined,
+			duration: p.duree,
+			price: p.prix || undefined,
+			schedule: toBookingSchedule(p.disponibilites, p.exceptions),
+		})),
+		request: {
+			endpoint: "/reservation/api/demande",
+			slotsEndpoint: "/reservation/api/demande/slots",
+			slots: [],
+			minDelayDays: reglages.delaiMin,
+			maxDelayDays: reglages.delaiMax,
+			appointmentModes: reglages.lieux,
+			successMessage: reglages.messageAttente,
+		},
+	};
+	if (!prestations.length) config = null;
+} else if (reglages.calcom) {
+	config = {
+		...commun,
+		provider: "calcom",
+		calcom: {
+			...reglages.calcom,
+			display: reglages.calcomDansLaPage ? "inline" : "popup",
+			buttonLabel: reglages.calcomBouton || undefined,
+			namespace: "reservation",
+			layout: "month_view",
+			useSlotsViewOnSmallScreen: true,
+			collectAppointmentDetails: reglages.lieux.length > 0,
+			appointmentModes: reglages.lieux,
+		},
+	};
+}
+const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.telephone }) : t("Contactez-nous.");
 ---
 
-<Section fond={fond} anchor={id} largeur="etroit">
-	<Booking client:visible config={config} />
-	<noscript><p>Le formulaire de réservation a besoin de JavaScript. Vous pouvez aussi nous contacter{infos.telephone ? ` au ${infos.telephone}` : ""}.</p></noscript>
+<Section fond={fond} anchor={id} largeur={reglages.mode === "calcom" && reglages.calcomDansLaPage ? "normal" : "etroit"}>
+	{
+		!reglages.ouvert ? (
+			<p class="text-center text-lg">{t("Les réservations en ligne sont fermées pour le moment.")} {contact}</p>
+		) : config ? (
+			<>
+				<Booking client:visible config={config} />
+				<noscript><p>{t("Le formulaire de réservation a besoin de JavaScript.")} {contact}</p></noscript>
+			</>
+		) : (
+			<p class="text-center text-lg">{t("Les réservations en ligne ne sont pas encore disponibles.")} {contact}</p>
+		)
+	}
 </Section>

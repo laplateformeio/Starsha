@@ -8,6 +8,12 @@
  *   - « Réservations » (reservations) : une fiche par rendez-vous ;
  *   - « Réglages des réservations » (reglages_resa) : horaires généraux, fermetures, délais, messages.
  *
+ * Trois modes (Réglages des réservations › Mode), comme dans son projet :
+ *   - Agenda du site : le site calcule les créneaux libres et attribue les places (`reserver`) ;
+ *   - Demande : le visiteur propose un créneau des horaires d'ouverture, sans contrôle des places ;
+ *     la demande est rangée dans Réservations et peut partir vers un webhook (`demander`) ;
+ *   - Cal.com : le site affiche l'agenda Cal.com du client (`calcom`) ; rien n'est enregistré ici.
+ *
  * Deux réservations ne peuvent pas prendre la même place : les enregistrements passent
  * l'un après l'autre (file d'attente dans le serveur Node, voir `enFile`).
  */
@@ -37,12 +43,17 @@ import type {
 	PayloadBookingException,
 	PayloadBookingReservation,
 } from "./logique/types";
-import { fusionnerExceptions, versDisponibilites, versExceptions } from "./saisie";
+import { fusionnerExceptions, lienCalcom, versDisponibilites, versExceptions } from "./saisie";
 
 /** Fuseau horaire des rendez-vous */
 export const FUSEAU = "Europe/Paris";
 
 export const STATUTS = { attente: "En attente", confirmee: "Confirmée", annulee: "Annulée" } as const;
+
+export type Mode = "agenda" | "demande" | "calcom";
+const MODES: Record<string, Mode> = { "Agenda du site": "agenda", Demande: "demande", "Cal.com": "calcom" };
+
+
 
 /** Lieux de l'admin → valeurs du formulaire */
 const LIEUX: Record<string, AppointmentMode> = { "Sur place": "salon", "À domicile": "domicile", "En visio": "visio" };
@@ -78,6 +89,11 @@ export async function getReglages() {
 		messageConfirmee: str(d.message_confirmee) || t("Votre réservation est confirmée."),
 		messageAttente: str(d.message_attente) || t("Votre demande a bien été reçue. Nous vous confirmons le rendez-vous par e-mail au plus vite."),
 		emailNotification: str(d.email_notification),
+		mode: MODES[str(d.mode)] ?? "agenda",
+		webhook: str(d.webhook_demande),
+		calcom: lienCalcom(d.calcom_lien),
+		calcomDansLaPage: !str(d.calcom_affichage).startsWith("Dans une fenêtre"),
+		calcomBouton: str(d.calcom_bouton),
 	};
 }
 export type Reglages = Awaited<ReturnType<typeof getReglages>>;
@@ -142,7 +158,8 @@ async function getReservationsDuJour(prestation: string, date: string): Promise<
 			serviceName: str(d.prestation_nom),
 			date: str(d.date),
 			startTime: str(d.heure),
-			seatNumber: Number(d.place) || 1,
+			// Une demande (mode Demande) n'a pas de place : elle ne bloque pas le créneau
+			seatNumber: Number(d.place) || null,
 			name: str(d.nom),
 			email: str(d.email),
 			phone: str(d.telephone),
@@ -155,7 +172,7 @@ async function getReservationsDuJour(prestation: string, date: string): Promise<
 /** Créneaux libres d'une prestation à une date + jeton à renvoyer avec la réservation */
 export async function getCreneaux(prestationId: string, date: string) {
 	const reglages = await getReglages();
-	if (!reglages.ouvert) return { erreur: t("Les réservations en ligne sont fermées pour le moment."), statut: 503 } as const;
+	if (!reglages.ouvert || reglages.mode !== "agenda") return { erreur: t("Les réservations en ligne sont fermées pour le moment."), statut: 503 } as const;
 	if (!isValidISODate(date) || !isWithinBookingRange({ date, timeZone: FUSEAU, minDelayDays: reglages.delaiMin, maxAdvanceDays: reglages.delaiMax }))
 		return { erreur: t("Cette date est hors de la période de réservation."), statut: 400 } as const;
 	const prestation = (await getPrestations(reglages)).find((p) => p.id === prestationId);
@@ -195,6 +212,7 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 	const erreur = (statut: number, message: string, plus: Data = {}): Reponse => ({ statut, corps: { error: message, ...plus } });
 	const reglages = await getReglages();
 	if (!reglages.ouvert) return erreur(503, t("Les réservations en ligne sont fermées pour le moment."));
+	if (reglages.mode !== "agenda") return erreur(404, t("Page introuvable."));
 
 	// Champ piège rempli : on répond comme si tout allait bien, sans rien enregistrer
 	if (str(corps.honeypot)) return { statut: 201, corps: { status: "pending", message: reglages.messageAttente } };
@@ -278,6 +296,135 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 	return { statut: 201, corps: { id: requestToken, status: statut === STATUTS.confirmee ? "confirmed" : "pending", message } };
 }
 
+// ── Mode Demande ─────────────────────────────────────────────────────────────
+
+/** Mode Demande : tous les créneaux des horaires d'ouverture de ce jour (les places ne sont pas comptées) */
+export async function getCreneauxDemande(prestationId: string, date: string) {
+	const reglages = await getReglages();
+	if (!reglages.ouvert || reglages.mode !== "demande") return { erreur: t("Les réservations en ligne sont fermées pour le moment."), statut: 503 } as const;
+	if (!isValidISODate(date) || !isWithinBookingRange({ date, timeZone: FUSEAU, minDelayDays: reglages.delaiMin, maxAdvanceDays: reglages.delaiMax }))
+		return { erreur: t("Cette date est hors de la période de réservation."), statut: 400 } as const;
+	const prestation = (await getPrestations(reglages)).find((p) => p.id === prestationId);
+	if (!prestation) return { erreur: t("Prestation indisponible."), statut: 404 } as const;
+	return { slots: creneauxLibres(prestation, date, []).map(({ startTime }) => ({ startTime })) } as const;
+}
+
+/** POST du formulaire en mode Demande (même contenu que la demande envoyée au webhook dans son projet) */
+export async function demander(locals: { emdash?: any }, corps: Data, origine: string): Promise<Reponse> {
+	const erreur = (statut: number, message: string): Reponse => ({ statut, corps: { error: message } });
+	const reglages = await getReglages();
+	if (!reglages.ouvert || reglages.mode !== "demande") return erreur(503, t("Les réservations en ligne sont fermées pour le moment."));
+
+	const requestToken = str(corps.requestToken);
+	const date = str(corps.date);
+	const heureChoisie = str(corps.slot);
+	if (!UUID.test(requestToken)) return erreur(400, t("Demande invalide. Rechargez la page."));
+	const valeurs: FormValues = {
+		name: str(corps.name).slice(0, 120),
+		email: str(corps.email).toLowerCase().slice(0, 200),
+		phone: str(corps.phone).slice(0, 40),
+		message: str(corps.message).slice(0, 2000),
+		consent: corps.consent === true,
+		extra: {},
+		appointmentMode: reglages.lieux.length === 1 ? reglages.lieux[0] : (str(corps.appointmentMode) as AppointmentMode),
+		appointmentAddress: str(corps.appointmentAddress).slice(0, 500),
+	};
+	const fautes = validate(valeurs, [], reglages.lieux);
+	if (Object.keys(fautes).length) return erreur(400, Object.values(fautes)[0]);
+	const prestation = (await getPrestations(reglages)).find((p) => p.id === str(corps.service));
+	if (!prestation) return erreur(404, t("Prestation indisponible."));
+	if (!isWithinBookingRange({ date, timeZone: FUSEAU, minDelayDays: reglages.delaiMin, maxAdvanceDays: reglages.delaiMax }))
+		return erreur(400, t("Cette date est hors de la période de réservation."));
+	if (!creneauxLibres(prestation, date, []).some((c) => c.startTime === heureChoisie))
+		return erreur(409, t("Ce créneau n'est pas proposé ce jour-là. Choisissez-en un autre."));
+
+	const lieu = reglages.lieux.length ? (valeurs.appointmentMode as AppointmentMode) : null;
+	const resultat = await enFile(async (): Promise<Reponse | "creee"> => {
+		const { entry: existante } = await getEntreeSysteme("reservations", requestToken);
+		if (existante) return { statut: 200, corps: { ok: true } };
+		const res = await emdashServeur(locals).handleContentCreate("reservations", {
+			slug: requestToken,
+			status: "published",
+			data: {
+				title: `Demande · ${date.split("-").reverse().join("/")} ${heureChoisie} · ${valeurs.name} · ${prestation.titre}`,
+				statut: STATUTS.attente,
+				nom: valeurs.name,
+				email: valeurs.email,
+				telephone: valeurs.phone,
+				prestation_nom: prestation.titre,
+				date,
+				heure: heureChoisie,
+				lieu: lieu ? LIBELLES_LIEUX[lieu] : "",
+				adresse: lieu === "domicile" ? valeurs.appointmentAddress : "",
+				message: valeurs.message,
+				prestation: prestation.id,
+			},
+		});
+		if (!res?.success) {
+			console.error("[reservation] demande non enregistrée :", res?.error);
+			return erreur(500, t("La demande n'a pas pu être enregistrée."));
+		}
+		return "creee";
+	});
+	if (resultat !== "creee") return resultat;
+
+	if (reglages.webhook) {
+		await envoyerWebhook(reglages.webhook, requestToken, {
+			site: new URL(origine).hostname,
+			service: prestation.id,
+			serviceName: prestation.titre,
+			date,
+			slot: heureChoisie,
+			name: valeurs.name,
+			email: valeurs.email,
+			phone: valeurs.phone,
+			message: valeurs.message,
+			appointmentMode: lieu ?? "",
+			appointmentAddress: lieu === "domicile" ? valeurs.appointmentAddress : "",
+			extra: {},
+			consent: true,
+			submittedAt: new Date().toISOString(),
+		});
+	}
+	await prevenir(locals, {
+		prestation,
+		date,
+		heure: heureChoisie,
+		valeurs,
+		lieu,
+		statut: STATUTS.attente,
+		message: reglages.messageAttente,
+		reglages,
+		origine,
+		demande: true,
+	});
+	return { statut: 201, corps: { ok: true } };
+}
+
+/**
+ * Envoie la demande à l'outil du client (Zapier, Make, CRM…) — repris de son projet :
+ * HTTPS obligatoire (sauf localhost en développement), en-tête Idempotency-Key, 10 s maximum.
+ * Un échec n'empêche pas la demande : elle est dans l'admin et l'entreprise reçoit l'e-mail.
+ */
+export async function envoyerWebhook(adresse: string, cle: string, contenu: Record<string, unknown>) {
+	try {
+		const url = new URL(adresse);
+		const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+		if (url.protocol !== "https:" && !(local && url.protocol === "http:")) throw new Error("l'adresse du webhook doit commencer par https://");
+		const reponse = await fetch(url, {
+			method: "POST",
+			headers: { "Content-Type": "application/json", "Idempotency-Key": cle },
+			body: JSON.stringify(contenu),
+			signal: AbortSignal.timeout(10_000),
+		});
+		if (!reponse.ok) throw new Error(`le webhook a répondu HTTP ${reponse.status}`);
+		return true;
+	} catch (err) {
+		console.error("[reservation] demande non transmise au webhook :", (err as Error)?.message ?? err);
+		return false;
+	}
+}
+
 // ── E-mails ──────────────────────────────────────────────────────────────────
 
 export function dateLongue(date: string) {
@@ -313,6 +460,8 @@ async function prevenir(
 		message: string;
 		reglages: Reglages;
 		origine: string;
+		/** mode Demande : le créneau n'est pas bloqué, l'entreprise doit vérifier son agenda */
+		demande?: boolean;
 	},
 ) {
 	const infos = await getInfos();
@@ -345,9 +494,11 @@ async function prevenir(
 	await envoyer(locals, {
 		to: destinataire,
 		replyTo: r.valeurs.email,
-		subject: `${confirmee ? "Nouvelle réservation" : "Réservation à confirmer"} : ${r.prestation.titre}, ${quand}`,
+		subject: `${confirmee ? "Nouvelle réservation" : r.demande ? "Demande de rendez-vous" : "Réservation à confirmer"} : ${r.prestation.titre}, ${quand}`,
 		text: [
-			confirmee
+			r.demande
+				? "Nouvelle demande de rendez-vous : le créneau n'est pas bloqué, vérifiez qu'il est libre dans votre agenda. Puis, dans admin › Réservations, passez le statut à « Confirmée » ou « Annulée » (le client reçoit un e-mail)."
+				: confirmee
 				? "Nouvelle réservation, confirmée automatiquement."
 				: "Nouvelle demande de réservation, en attente de votre réponse : admin › Réservations, passez le statut à « Confirmée » ou « Annulée » (le client reçoit un e-mail).",
 			"",
