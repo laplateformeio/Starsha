@@ -258,6 +258,28 @@ Cocher **« Inscription sur le site »** et indiquer un **nombre de places par d
 - Pour un événement **payant**, utiliser plutôt « Lien d'inscription externe » (HelloAsso, Billetweb…).
 - Technique : `src/modules/agenda/inscriptions.ts` (règles, e-mails), `recurrence.ts` (calcul des dates), `src/lib/emdash-serveur.ts` (écriture en base depuis une page publique — détail interne d'EmDash, **à revérifier après une mise à jour d'EmDash**).
 
+## Le module réservation (prise de rendez-vous)
+
+Repris du projet **laforge-booking** de Mourtalla Sall (Next.js + Payload) : son formulaire React et ses règles de calcul (créneaux, places, jours particuliers, jeton anti-robots) sont gardés tels quels ; Payload est remplacé par les rubriques EmDash. Étape 1 : mode **« Agenda du site »** (les créneaux sont calculés par le site). À venir : mode **Demande** (créneaux fixes, envoi à un webhook), mode **Cal.com**, et **paiement Stripe** en option (sur le compte Stripe du client).
+
+Dossier **Réservations** de l'admin :
+
+| Rubrique | Contenu |
+|---|---|
+| **Prestations réservables** | Une fiche par prestation : nom, description courte, **durée**, **personnes en même temps** sur un créneau (1 = rendez-vous individuel, 6 = atelier de 6), prix, ordre, horaires propres (vide = horaires généraux), jours particuliers. Brouillon = pas proposée. |
+| **Réservations** | Une fiche par rendez-vous. Le client change le **statut** (En attente → Confirmée ou Annulée) : **le visiteur reçoit un e-mail**. Une réservation annulée libère sa place. |
+| **Réglages des réservations** | Réservations ouvertes ou fermées, titre du formulaire, **confirmation automatique** ou à la main, **lieux proposés** (sur place, à domicile, en visio ; aucun = pas de question), **horaires généraux**, **jours de fermeture** et ouvertures exceptionnelles, délais (au plus tard … jours avant, au plus tôt … jours à l'avance), messages, e-mail qui reçoit les réservations (vide = e-mail de l'entreprise). |
+
+- Page **`/reservation`**, ou le bloc ailleurs : `<Reservation />` (`fond`, `id` en option). Couleurs et arrondis : ceux du thème du site.
+- Le visiteur choisit la prestation, un **jour** (jours fermés et hors délai grisés), un **créneau libre**, puis donne nom, e-mail, téléphone, lieu, message. Créneaux = la durée de la prestation, les uns après les autres dans chaque plage horaire (9h–12h, 30 min → 9h, 9h30… 11h30).
+- Horaires et dates se tapent comme on veut : `9h`, `9h30`, `09:30` ; `24/12/2026`. Une ligne illisible est ignorée.
+- **E-mails** : au visiteur (demande reçue, ou confirmée) et à l'entreprise (« Réservation à confirmer », avec le lien vers l'admin) ; au visiteur encore quand le statut change dans l'admin. Il faut un envoi d'e-mails configuré (comme l'agenda).
+- **Pas de double réservation** : les réservations sont enregistrées l'une après l'autre, chaque place n'est donnée qu'une fois (testé avec 5 demandes simultanées sur la dernière place). Une même demande envoyée deux fois (double clic) n'est enregistrée qu'une fois.
+- **Anti-robots** : jeton signé (valable 30 min, au moins 3 secondes pour remplir), champ piège, contrôle d'origine et limite de 8 envois / 10 min par adresse IP. Secret du jeton : `RESERVATION_SECRET` dans `.env` (facultatif, voir `.env.example`).
+- **Pas de JavaScript** : le formulaire en a besoin ; un message avec le téléphone de l'entreprise s'affiche à la place.
+- Le formulaire n'existe qu'en français pour l'instant (traduction : étape suivante).
+- Technique : `src/modules/reservation/` — `data.ts` (lecture, réservation, e-mails), `saisie.ts` (horaires et dates de l'admin), `logique/` (code du stagiaire : `slot-utils.ts`, `schedule.ts`, `types.ts`), `plugin.ts` (e-mail au changement de statut), tests dans `reservation.test.ts`. Formulaire : `src/components/reservation/` (ses composants ; changements : identifiants texte, lieux réglables, couleurs du site). API (mêmes adresses et réponses que son API Payload) : `src/pages/reservation/api/[...chemin].ts`. L'enregistrement « l'un après l'autre » vaut pour un serveur Node (VPS) ; sur Cloudflare (plusieurs serveurs), une double réservation reste possible en cas de clics exactement simultanés.
+
 ## Le module réseaux sociaux
 
 Rubrique **Réseaux sociaux** de l'admin : une fiche par publication (légende, Vidéo ou Photo, réseau, lien, image, ordre). Composant `<Reseaux />` : carrousel avec flèches et filtres « Tous / Instagram / TikTok… » (seulement les réseaux présents).

@@ -1,0 +1,33 @@
+---
+/**
+ * Formulaire de prise de rendez-vous (module reservation) — formulaire React repris
+ * du projet laforge-booking : prestation → jour et créneau → coordonnées → confirmation.
+ *   <Reservation />
+ *   <Reservation fond="alterne" id="rendez-vous" />
+ * Contenu : admin › Réservations (prestations, réglages) ; réservations reçues : admin › Réservations.
+ * Couleurs et arrondis : ceux du thème du site (module apparence).
+ */
+import { lien } from "../lib/langue";
+import { getInfos } from "../modules/infos/data";
+import Section from "./ui/Section.astro";
+import Booking from "./reservation/Booking";
+import { moduleActif } from "../lib/modules";
+
+// Module « reservation » éteint (forge.config.json › actifs, ou MODULE_RESERVATION=false dans .env) : rien n'est affiché
+if (!moduleActif("reservation")) return;
+
+interface Props { fond?: string; id?: string }
+const { fond, id = "reservation" } = Astro.props;
+const infos = await getInfos();
+const config = {
+	provider: "payload" as const,
+	payload: { apiBase: "/reservation/api/booking" },
+	privacyUrl: lien("/politique-de-confidentialite"),
+	fallback: { phone: infos.telephone || undefined, email: infos.email || undefined },
+};
+---
+
+<Section fond={fond} anchor={id} largeur="etroit">
+	<Booking client:visible config={config} />
+	<noscript><p>Le formulaire de réservation a besoin de JavaScript. Vous pouvez aussi nous contacter{infos.telephone ? ` au ${infos.telephone}` : ""}.</p></noscript>
+</Section>

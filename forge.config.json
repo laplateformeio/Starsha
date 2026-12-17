@@ -17,7 +17,8 @@
 		"agenda",
 		"newsletter",
 		"bandeau",
-		"cookies"
+		"cookies",
+		"reservation"
 	],
 	"actifs": {
 		"multilingue": true,
@@ -33,7 +34,8 @@
 		"agenda": true,
 		"newsletter": true,
 		"bandeau": true,
-		"cookies": true
+		"cookies": true,
+		"reservation": true
 	},
 	"maintenance": {
 		"email": ""

@@ -1,0 +1,16 @@
+{
+	"id": "reservation",
+	"label": "Réservation en ligne",
+	"description": "Prise de rendez-vous sur le site (repris du projet laforge-booking) : le client crée ses prestations (durée, places par créneau, prix), ses horaires et ses jours de fermeture ; le visiteur choisit une prestation, un jour et un créneau libre. Réservations rangées dans l'admin, confirmées automatiquement ou à la main (e-mail au visiteur à chaque changement de statut). Page /reservation et composant <Reservation />.",
+	"dependsOn": [
+		"core",
+		"infos"
+	],
+	"components": [
+		"Reservation.astro",
+		"reservation"
+	],
+	"pages": [
+		"reservation"
+	]
+}

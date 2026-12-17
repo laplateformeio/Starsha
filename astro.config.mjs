@@ -82,6 +82,17 @@ if (forge.modules.includes("maintenance")) {
 	});
 }
 
+// Réservations (module reservation) : e-mail au visiteur quand le client confirme ou annule dans l'admin
+if (moduleActif("reservation")) {
+	plugins.push({
+		id: "forge-reservation",
+		version: "1.0.0",
+		entrypoint: fileURLToPath(new URL("./src/modules/reservation/plugin.ts", import.meta.url)),
+		options: {},
+		capabilities: ["email:send", "content:write"],
+	});
+}
+
 // Sélecteur de couleur dans l'admin (sections des pages, module apparence)
 {
 	const { colorPlugin } = await import("@emdash-cms/plugin-color");

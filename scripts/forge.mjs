@@ -296,7 +296,7 @@ function remove(ids) {
 		for (const file of m.meta.components ?? []) {
 			const path = join(COMPONENTS_DIR, file);
 			if (existsSync(path)) {
-				rmSync(path);
+				rmSync(path, { recursive: true, force: true }); // fichier, ou dossier (ex. components/reservation)
 				removedComponents.push(file);
 				log(`composant src/components/${file} supprimé`);
 			}

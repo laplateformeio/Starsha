@@ -1,0 +1,11 @@
+---
+import { t } from "../../lib/langue";
+import Layout from "../../layouts/Layout.astro";
+import TitrePage from "../../components/TitrePage.astro";
+import Reservation from "../../components/Reservation.astro";
+---
+
+<Layout title={t("Réservation")} description={t("Réservez votre rendez-vous en ligne : choisissez la prestation, le jour et l'heure qui vous conviennent.")}>
+	<TitrePage titre={t("Réservation en ligne")} intro={t("Choisissez la prestation, puis le jour et l'heure qui vous conviennent.")} />
+	<Reservation />
+</Layout>

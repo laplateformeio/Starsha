@@ -1,0 +1,365 @@
+/**
+ * Module réservation — côté serveur (mode « Agenda du site »).
+ *
+ * Repris du projet laforge-booking (Mourtalla Sall) : le calcul des créneaux, des places
+ * et le jeton anti-robot viennent tels quels de son code (dossier ./logique) ; ici, Payload
+ * est remplacé par les rubriques EmDash :
+ *   - « Prestations réservables » (prestations_resa) : durée, places par créneau, prix, horaires propres ;
+ *   - « Réservations » (reservations) : une fiche par rendez-vous ;
+ *   - « Réglages des réservations » (reglages_resa) : horaires généraux, fermetures, délais, messages.
+ *
+ * Deux réservations ne peuvent pas prendre la même place : les enregistrements passent
+ * l'un après l'autre (file d'attente dans le serveur Node, voir `enFile`).
+ */
+import { randomBytes } from "node:crypto";
+import { getCollectionSysteme, getEntreeSysteme } from "../../lib/contenus";
+import { emdashServeur } from "../../lib/emdash-serveur";
+import { prixNombre, prixTexte } from "../../lib/format";
+import { t } from "../../lib/langue";
+import { getInfos } from "../infos/data";
+import {
+	APPOINTMENT_MODE_LABELS,
+	validate,
+	type AppointmentMode,
+	type FormValues,
+} from "../../components/reservation/lib/validation";
+import {
+	appointmentsOverlap,
+	calculateAvailableSlots,
+	createReservationToken,
+	isValidISODate,
+	isValidReservationToken,
+	isWithinBookingRange,
+	type AvailableSlot,
+} from "./logique/slot-utils";
+import type {
+	PayloadBookingAvailability,
+	PayloadBookingException,
+	PayloadBookingReservation,
+} from "./logique/types";
+import { fusionnerExceptions, versDisponibilites, versExceptions } from "./saisie";
+
+/** Fuseau horaire des rendez-vous */
+export const FUSEAU = "Europe/Paris";
+
+export const STATUTS = { attente: "En attente", confirmee: "Confirmée", annulee: "Annulée" } as const;
+
+/** Lieux de l'admin → valeurs du formulaire */
+const LIEUX: Record<string, AppointmentMode> = { "Sur place": "salon", "À domicile": "domicile", "En visio": "visio" };
+
+/** Secret des jetons du formulaire : RESERVATION_SECRET du .env, sinon un secret tiré au démarrage du serveur */
+const SECRET = (() => {
+	const v = process.env.RESERVATION_SECRET ?? import.meta.env.RESERVATION_SECRET;
+	return typeof v === "string" && v.length >= 16 ? v : randomBytes(32).toString("hex");
+})();
+
+type Data = Record<string, any>;
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+const entier = (v: unknown, defaut: number, min: number, max: number) => {
+	const n = Number(v);
+	return Number.isInteger(n) ? Math.min(max, Math.max(min, n)) : defaut;
+};
+
+// ── Lecture ──────────────────────────────────────────────────────────────────
+
+export async function getReglages() {
+	const { entry } = await getEntreeSysteme("reglages_resa", "reglages");
+	const d: Data = (entry?.data as Data) ?? {};
+	const lieux = Array.isArray(d.lieux) ? d.lieux.map((l: unknown) => LIEUX[str(l)]).filter(Boolean) : ["salon" as const];
+	return {
+		ouvert: d.ouvert !== false,
+		titre: str(d.titre_formulaire),
+		confirmationAuto: d.confirmation_auto === true,
+		lieux: lieux as AppointmentMode[],
+		horaires: d.horaires,
+		exceptions: versExceptions(d.exceptions),
+		delaiMin: entier(d.delai_min, 0, 0, 365),
+		delaiMax: Math.max(1, entier(d.delai_max, 90, 1, 730)),
+		messageConfirmee: str(d.message_confirmee) || t("Votre réservation est confirmée."),
+		messageAttente: str(d.message_attente) || t("Votre demande a bien été reçue. Nous vous confirmons le rendez-vous par e-mail au plus vite."),
+		emailNotification: str(d.email_notification),
+	};
+}
+export type Reglages = Awaited<ReturnType<typeof getReglages>>;
+
+export type Prestation = {
+	id: string;
+	titre: string;
+	description: string;
+	duree: number;
+	places: number;
+	prix: string;
+	prixMontant: number | null;
+	disponibilites: PayloadBookingAvailability[];
+	exceptions: PayloadBookingException[];
+};
+
+/** Prestations publiées (dans l'ordre choisi), avec leurs horaires et jours particuliers */
+export async function getPrestations(reglages?: Reglages): Promise<Prestation[]> {
+	const r = reglages ?? (await getReglages());
+	const { entries } = await getCollectionSysteme("prestations_resa", { status: "published", limit: 200 });
+	return (entries as any[])
+		.map((e) => {
+			const d: Data = e.data ?? {};
+			const id = String(d.id ?? e.id);
+			const propres = versDisponibilites(id, d.horaires);
+			return {
+				ordre: Number.isFinite(Number(d.ordre)) && d.ordre !== null ? Number(d.ordre) : 999,
+				id,
+				titre: str(d.title),
+				description: str(d.description),
+				duree: entier(d.duree, 60, 5, 720),
+				places: entier(d.places, 1, 1, 500),
+				prix: prixTexte(d.prix_type, d.prix_montant),
+				prixMontant: prixNombre(d.prix_type, d.prix_montant),
+				disponibilites: propres.length ? propres : versDisponibilites(id, r.horaires),
+				exceptions: fusionnerExceptions(versExceptions(d.exceptions), r.exceptions),
+			};
+		})
+		.filter((p) => p.titre)
+		.sort((a, b) => a.ordre - b.ordre || a.titre.localeCompare(b.titre, "fr"))
+		.map(({ ordre, ...p }) => p);
+}
+
+const STATUT_VERS_CODE: Record<string, PayloadBookingReservation["status"]> = {
+	[STATUTS.attente]: "pending",
+	[STATUTS.confirmee]: "confirmed",
+	[STATUTS.annulee]: "cancelled",
+};
+
+/** Réservations d'une prestation à une date (annulées comprises : le calcul les ignore) */
+async function getReservationsDuJour(prestation: string, date: string): Promise<PayloadBookingReservation[]> {
+	const { entries } = await getCollectionSysteme("reservations", {
+		status: "published",
+		limit: 2000,
+		where: { prestation, date },
+	});
+	return (entries as any[]).map((e) => {
+		const d: Data = e.data ?? {};
+		return {
+			id: String(d.id ?? e.id),
+			service: prestation,
+			serviceName: str(d.prestation_nom),
+			date: str(d.date),
+			startTime: str(d.heure),
+			seatNumber: Number(d.place) || 1,
+			name: str(d.nom),
+			email: str(d.email),
+			phone: str(d.telephone),
+			consent: true,
+			status: STATUT_VERS_CODE[str(d.statut)] ?? "pending",
+		};
+	});
+}
+
+/** Créneaux libres d'une prestation à une date + jeton à renvoyer avec la réservation */
+export async function getCreneaux(prestationId: string, date: string) {
+	const reglages = await getReglages();
+	if (!reglages.ouvert) return { erreur: t("Les réservations en ligne sont fermées pour le moment."), statut: 503 } as const;
+	if (!isValidISODate(date) || !isWithinBookingRange({ date, timeZone: FUSEAU, minDelayDays: reglages.delaiMin, maxAdvanceDays: reglages.delaiMax }))
+		return { erreur: t("Cette date est hors de la période de réservation."), statut: 400 } as const;
+	const prestation = (await getPrestations(reglages)).find((p) => p.id === prestationId);
+	if (!prestation) return { erreur: t("Prestation indisponible."), statut: 404 } as const;
+	const slots = creneauxLibres(prestation, date, await getReservationsDuJour(prestation.id, date));
+	return { slots, reservationToken: createReservationToken(prestation.id, date, Date.now(), SECRET) } as const;
+}
+
+function creneauxLibres(p: Prestation, date: string, reservations: PayloadBookingReservation[]): AvailableSlot[] {
+	return calculateAvailableSlots({
+		date,
+		durationMinutes: p.duree,
+		capacityPerSlot: p.places,
+		availability: p.disponibilites,
+		exceptions: p.exceptions,
+		reservations,
+		timeZone: FUSEAU,
+	});
+}
+
+// ── Réservation ──────────────────────────────────────────────────────────────
+
+/** Une seule réservation enregistrée à la fois : deux visiteurs ne peuvent pas prendre la même place */
+let file: Promise<unknown> = Promise.resolve();
+function enFile<T>(travail: () => Promise<T>): Promise<T> {
+	const suite = file.then(travail, travail);
+	file = suite.catch(() => undefined);
+	return suite;
+}
+
+type Reponse = { statut: number; corps: Record<string, unknown> };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LIBELLES_LIEUX = APPOINTMENT_MODE_LABELS;
+
+/** POST du formulaire (même contrat que l'API du projet laforge-booking) */
+export async function reserver(locals: { emdash?: any }, corps: Data, origine: string): Promise<Reponse> {
+	const erreur = (statut: number, message: string, plus: Data = {}): Reponse => ({ statut, corps: { error: message, ...plus } });
+	const reglages = await getReglages();
+	if (!reglages.ouvert) return erreur(503, t("Les réservations en ligne sont fermées pour le moment."));
+
+	// Champ piège rempli : on répond comme si tout allait bien, sans rien enregistrer
+	if (str(corps.honeypot)) return { statut: 201, corps: { status: "pending", message: reglages.messageAttente } };
+
+	const prestationId = str(corps.service);
+	const date = str(corps.date);
+	const startTime = str(corps.startTime);
+	const requestToken = str(corps.requestToken);
+	if (!UUID.test(requestToken)) return erreur(400, t("Demande invalide. Rechargez la page."));
+	if (!isValidReservationToken({ token: str(corps.reservationToken), serviceId: prestationId, date, secret: SECRET }))
+		return erreur(400, t("Le formulaire a expiré. Choisissez à nouveau un créneau."), { code: "BOOKING_TOKEN_INVALID" });
+
+	const valeurs: FormValues = {
+		name: str(corps.name).slice(0, 120),
+		email: str(corps.email).toLowerCase().slice(0, 200),
+		phone: str(corps.phone).slice(0, 40),
+		message: str(corps.message).slice(0, 2000),
+		consent: corps.consent === true,
+		extra: {},
+		appointmentMode: reglages.lieux.length === 1 ? reglages.lieux[0] : (str(corps.appointmentMode) as AppointmentMode),
+		appointmentAddress: str(corps.appointmentAddress).slice(0, 500),
+	};
+	const fautes = validate(valeurs, [], reglages.lieux);
+	if (Object.keys(fautes).length) return erreur(400, Object.values(fautes)[0]);
+	if (!isWithinBookingRange({ date, timeZone: FUSEAU, minDelayDays: reglages.delaiMin, maxAdvanceDays: reglages.delaiMax }))
+		return erreur(400, t("Cette date est hors de la période de réservation."));
+	const prestation = (await getPrestations(reglages)).find((p) => p.id === prestationId);
+	if (!prestation) return erreur(404, t("Prestation indisponible."));
+
+	const lieu = reglages.lieux.length ? (valeurs.appointmentMode as AppointmentMode) : null;
+	const statut = reglages.confirmationAuto ? STATUTS.confirmee : STATUTS.attente;
+	const message = statut === STATUTS.confirmee ? reglages.messageConfirmee : reglages.messageAttente;
+
+	const resultat = await enFile(async (): Promise<Reponse | "creee"> => {
+		// Même demande envoyée deux fois (double clic, réseau coupé) : on ne crée pas de doublon
+		const { entry: existante } = await getEntreeSysteme("reservations", requestToken);
+		if (existante) {
+			const d: Data = existante.data ?? {};
+			return { statut: 200, corps: { id: requestToken, status: STATUT_VERS_CODE[str(d.statut)] ?? "pending", message } };
+		}
+		const reservations = await getReservationsDuJour(prestation.id, date);
+		if (!creneauxLibres(prestation, date, reservations).some((s) => s.startTime === startTime))
+			return erreur(409, t("Ce créneau vient d'être pris. Choisissez-en un autre."));
+		const prises = new Set(
+			reservations
+				.filter((r) => r.status !== "cancelled" && appointmentsOverlap(r.startTime, startTime, prestation.duree))
+				.map((r) => r.seatNumber),
+		);
+		let place = 1;
+		while (prises.has(place)) place += 1;
+		if (place > prestation.places) return erreur(409, t("Ce créneau vient d'être pris. Choisissez-en un autre."));
+
+		const res = await emdashServeur(locals).handleContentCreate("reservations", {
+			slug: requestToken,
+			status: "published",
+			data: {
+				title: `${date.split("-").reverse().join("/")} ${startTime} · ${valeurs.name} · ${prestation.titre}`,
+				statut,
+				nom: valeurs.name,
+				email: valeurs.email,
+				telephone: valeurs.phone,
+				prestation_nom: prestation.titre,
+				date,
+				heure: startTime,
+				lieu: lieu ? LIBELLES_LIEUX[lieu] : "",
+				adresse: lieu === "domicile" ? valeurs.appointmentAddress : "",
+				message: valeurs.message,
+				prestation: prestation.id,
+				place,
+			},
+		});
+		if (!res?.success) {
+			console.error("[reservation] réservation non enregistrée :", res?.error);
+			return erreur(500, t("La réservation n'a pas pu être enregistrée."));
+		}
+		return "creee";
+	});
+	if (resultat !== "creee") return resultat;
+
+	await prevenir(locals, { prestation, date, heure: startTime, valeurs, lieu, statut, message, reglages, origine });
+	return { statut: 201, corps: { id: requestToken, status: statut === STATUTS.confirmee ? "confirmed" : "pending", message } };
+}
+
+// ── E-mails ──────────────────────────────────────────────────────────────────
+
+export function dateLongue(date: string) {
+	return new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+		new Date(`${date}T00:00:00Z`),
+	);
+}
+
+async function envoyer(locals: { emdash?: any }, message: { to: string; subject: string; text: string; replyTo?: string }) {
+	const email = emdashServeur(locals).email;
+	if (!email || (typeof email.isAvailable === "function" && !email.isAvailable())) {
+		console.warn("[reservation] envoi d'e-mails non configuré : e-mail non envoyé à", message.to);
+		return false;
+	}
+	try {
+		await email.send(message, "reservation");
+		return true;
+	} catch (err) {
+		console.error("[reservation] e-mail non envoyé :", err);
+		return false;
+	}
+}
+
+async function prevenir(
+	locals: { emdash?: any },
+	r: {
+		prestation: Prestation;
+		date: string;
+		heure: string;
+		valeurs: FormValues;
+		lieu: AppointmentMode | null;
+		statut: string;
+		message: string;
+		reglages: Reglages;
+		origine: string;
+	},
+) {
+	const infos = await getInfos();
+	const nomSite = infos.nomCommercial || new URL(r.origine).host;
+	const quand = `${dateLongue(r.date)} à ${r.heure.replace(":", "h")}`;
+	const lieu = r.lieu ? `${LIBELLES_LIEUX[r.lieu]}${r.lieu === "domicile" ? ` : ${r.valeurs.appointmentAddress}` : ""}` : "";
+	const confirmee = r.statut === STATUTS.confirmee;
+
+	await envoyer(locals, {
+		to: r.valeurs.email,
+		replyTo: infos.email || undefined,
+		subject: confirmee ? `Réservation confirmée : ${r.prestation.titre}` : `Demande de réservation reçue : ${r.prestation.titre}`,
+		text: [
+			`Bonjour ${r.valeurs.name},`,
+			"",
+			r.message,
+			"",
+			`${r.prestation.titre} — ${quand}`,
+			...(lieu ? [`Lieu : ${lieu}`] : []),
+			...(r.prestation.prix ? [`Prix : ${r.prestation.prix}`] : []),
+			"",
+			"Pour modifier ou annuler, répondez simplement à cet e-mail" + (infos.telephone ? ` ou appelez-nous au ${infos.telephone}.` : "."),
+			"",
+			nomSite,
+		].join("\n"),
+	});
+
+	const destinataire = r.reglages.emailNotification || infos.email;
+	if (!destinataire) return;
+	await envoyer(locals, {
+		to: destinataire,
+		replyTo: r.valeurs.email,
+		subject: `${confirmee ? "Nouvelle réservation" : "Réservation à confirmer"} : ${r.prestation.titre}, ${quand}`,
+		text: [
+			confirmee
+				? "Nouvelle réservation, confirmée automatiquement."
+				: "Nouvelle demande de réservation, en attente de votre réponse : admin › Réservations, passez le statut à « Confirmée » ou « Annulée » (le client reçoit un e-mail).",
+			"",
+			`${r.prestation.titre} — ${quand}`,
+			...(lieu ? [`Lieu : ${lieu}`] : []),
+			"",
+			r.valeurs.name,
+			r.valeurs.email,
+			r.valeurs.phone,
+			...(r.valeurs.message ? ["", r.valeurs.message] : []),
+			"",
+			`Toutes les réservations : ${new URL("/_emdash/admin/content/reservations", r.origine).href}`,
+		].join("\n"),
+	});
+}

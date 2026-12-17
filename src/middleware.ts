@@ -42,9 +42,12 @@ function traiter(ctx: APIContext, next: MiddlewareNext) {
 			return new Response(introuvable.body, { status: 404, headers: introuvable.headers });
 		}
 		if (ctx.request.method === "POST") {
-			if (!origineAutorisee(ctx.request, ctx.url)) return page(t("Ce formulaire doit être envoyé depuis le site."), 403, code);
+			// Formulaire en JavaScript (réservation) : refus en JSON, affiché dans le formulaire
+			const refus = (message: string, statut: number) =>
+				chemin.startsWith("/reservation/api/") ? Response.json({ error: message }, { status: statut }) : page(message, statut, code);
+			if (!origineAutorisee(ctx.request, ctx.url)) return refus(t("Ce formulaire doit être envoyé depuis le site."), 403);
 			if (limiteAtteinte(adresseIp(ctx.request, () => ctx.clientAddress), chemin))
-				return page(t("Trop de demandes en peu de temps. Merci de réessayer dans quelques minutes."), 429, code);
+				return refus(t("Trop de demandes en peu de temps. Merci de réessayer dans quelques minutes."), 429);
 		}
 		return trouve ? next(trouve.cheminFr + ctx.url.search) : next();
 	});

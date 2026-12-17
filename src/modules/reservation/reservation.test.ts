@@ -1,0 +1,163 @@
+/**
+ * Module réservation. Les tests « créneaux », « horaires » et « jeton » viennent du projet
+ * laforge-booking (tests/int/booking-payload.int.spec.ts), adaptés aux identifiants texte d'EmDash.
+ */
+import { describe, expect, it } from "vitest";
+import {
+	calculateAvailableSlots,
+	createReservationToken,
+	isValidReservationToken,
+} from "./logique/slot-utils";
+import { toBookingSchedule } from "./logique/schedule";
+import type { PayloadBookingAvailability, PayloadBookingReservation } from "./logique/types";
+import { isOpenDay } from "../../components/reservation/lib/dates";
+import { validate, type FormValues } from "../../components/reservation/lib/validation";
+import { dateIso, fusionnerExceptions, heure, versDisponibilites, versExceptions } from "./saisie";
+
+function futureDate() {
+	const now = new Date();
+	return new Date(Date.UTC(now.getUTCFullYear() + 1, now.getUTCMonth(), now.getUTCDate())).toISOString().slice(0, 10);
+}
+
+function scheduleFor(date: string): PayloadBookingAvailability[] {
+	return [{ id: "1", service: "p1", weekday: String(new Date(`${date}T00:00:00.000Z`).getUTCDay()), startTime: "09:00", endTime: "10:00" }];
+}
+
+const formulaire: FormValues = {
+	name: "Client",
+	email: "client@example.com",
+	phone: "06 12 34 56 78",
+	message: "",
+	consent: true,
+	extra: {},
+	appointmentMode: "salon",
+	appointmentAddress: "",
+};
+
+describe("réservation — formulaire (projet laforge-booking)", () => {
+	it("demande une adresse seulement pour un rendez-vous à domicile", () => {
+		expect(validate(formulaire)).toEqual({});
+		expect(validate({ ...formulaire, appointmentMode: "visio" })).toEqual({});
+		expect(validate({ ...formulaire, appointmentMode: "domicile" })).toHaveProperty("appointmentAddress");
+		expect(validate({ ...formulaire, appointmentMode: "domicile", appointmentAddress: "10 rue des Fleurs, 75001 Paris" })).toEqual({});
+		expect(validate({ ...formulaire, appointmentMode: "" })).toHaveProperty("appointmentMode");
+	});
+
+	it("ne propose que les lieux choisis dans l'admin (aucun = pas de question)", () => {
+		expect(validate({ ...formulaire, appointmentMode: "domicile", appointmentAddress: "Lyon" }, [], ["salon", "visio"])).toHaveProperty("appointmentMode");
+		expect(validate({ ...formulaire, appointmentMode: "" }, [], [])).toEqual({});
+	});
+});
+
+describe("réservation — créneaux (projet laforge-booking)", () => {
+	it("applique les fermetures et ouvertures exceptionnelles par-dessus les horaires habituels", () => {
+		// 2030-01-05 est un samedi, 2030-01-07 un lundi.
+		const availability: PayloadBookingAvailability[] = [{ id: "1", service: "p1", weekday: "1", startTime: "09:00", endTime: "11:00" }];
+		const exceptions = [
+			{ date: "2030-01-07", type: "closed" as const, startTime: "09:00", endTime: "18:00" },
+			{ date: "2030-01-05", type: "open" as const, startTime: "14:00", endTime: "16:00" },
+			{ date: "2030-01-14", type: "open" as const, startTime: "20:00", endTime: "21:00" },
+		];
+		const slotsOn = (date: string) =>
+			calculateAvailableSlots({ date, durationMinutes: 60, capacityPerSlot: 1, availability, exceptions, reservations: [], timeZone: "Europe/Paris" }).map(
+				(slot) => slot.startTime,
+			);
+
+		expect(slotsOn("2030-01-07")).toEqual([]);
+		expect(slotsOn("2030-01-05")).toEqual(["14:00", "15:00"]);
+		expect(slotsOn("2030-01-14")).toEqual(["20:00"]);
+		expect(slotsOn("2030-01-21")).toEqual(["09:00", "10:00"]);
+		expect(slotsOn("2030-01-12")).toEqual([]);
+
+		const schedule = toBookingSchedule(availability, exceptions);
+		expect(schedule).toEqual({ openDays: [1], closedDates: ["2030-01-07"], openDates: ["2030-01-05"] });
+		expect(isOpenDay(new Date(2030, 0, 5), schedule)).toBe(true);
+		expect(isOpenDay(new Date(2030, 0, 7), schedule)).toBe(false);
+		expect(isOpenDay(new Date(2030, 0, 12), schedule)).toBe(false);
+	});
+
+	it("retire les places réservées", () => {
+		const date = futureDate();
+		const booked: PayloadBookingReservation[] = [
+			{ id: "r1", service: "p1", serviceName: "Consultation", date, startTime: "09:00", seatNumber: 1, name: "Client", email: "client@example.com", phone: "0612345678", consent: true, status: "confirmed" },
+		];
+		expect(
+			calculateAvailableSlots({ date, durationMinutes: 30, capacityPerSlot: 1, availability: scheduleFor(date), reservations: booked, timeZone: "Europe/Paris" }),
+		).toEqual([{ startTime: "09:30", remainingSeats: 1 }]);
+		// Réservation annulée : la place est libre
+		expect(
+			calculateAvailableSlots({
+				date,
+				durationMinutes: 30,
+				capacityPerSlot: 1,
+				availability: scheduleFor(date),
+				reservations: [{ ...booked[0], status: "cancelled" }],
+				timeZone: "Europe/Paris",
+			}),
+		).toHaveLength(2);
+	});
+
+	it("masque chaque créneau chevauché par une réservation hors grille", () => {
+		const date = futureDate();
+		const booking: PayloadBookingReservation = {
+			id: "r1", service: "p1", serviceName: "A", date, startTime: "09:15", seatNumber: 1,
+			name: "Client", email: "client@example.com", phone: "0612345678", consent: true, status: "pending",
+		};
+		const args = { date, durationMinutes: 30, availability: scheduleFor(date), timeZone: "Europe/Paris", reservations: [booking] };
+		expect(calculateAvailableSlots({ ...args, capacityPerSlot: 1 })).toEqual([]);
+		expect(calculateAvailableSlots({ ...args, capacityPerSlot: 2 })).toEqual([
+			{ startTime: "09:00", remainingSeats: 1 },
+			{ startTime: "09:30", remainingSeats: 1 },
+		]);
+	});
+
+	it("exige un jeton signé valide, et au moins 3 secondes pour remplir le formulaire", () => {
+		const date = futureDate();
+		const issuedAt = 10_000;
+		const secret = "secret-de-test-reservation";
+		const token = createReservationToken("01KABC", date, issuedAt, secret);
+		expect(isValidReservationToken({ token, serviceId: "01KABC", date, secret, now: issuedAt + 2_999 })).toBe(false);
+		expect(isValidReservationToken({ token, serviceId: "01KABC", date, secret, now: issuedAt + 3_000 })).toBe(true);
+		expect(isValidReservationToken({ token, serviceId: "01KXYZ", date, secret, now: issuedAt + 4_000 })).toBe(false);
+		expect(isValidReservationToken({ token, serviceId: "01KABC", date, secret: "autre-secret-de-test", now: issuedAt + 4_000 })).toBe(false);
+		// Plus de 30 minutes : expiré
+		expect(isValidReservationToken({ token, serviceId: "01KABC", date, secret, now: issuedAt + 31 * 60_000 })).toBe(false);
+	});
+});
+
+describe("réservation — saisies de l'admin", () => {
+	it("comprend les heures tapées à la main", () => {
+		expect(heure("9h")).toBe("09:00");
+		expect(heure("9h30")).toBe("09:30");
+		expect(heure("09:30")).toBe("09:30");
+		expect(heure(" 14 h ")).toBe("14:00");
+		expect(heure("25h")).toBeNull();
+		expect(heure("midi")).toBeNull();
+	});
+
+	it("comprend les dates françaises", () => {
+		expect(dateIso("24/12/2026")).toBe("2026-12-24");
+		expect(dateIso("1/5/27")).toBe("2027-05-01");
+		expect(dateIso("2026-12-24")).toBe("2026-12-24");
+		expect(dateIso("31/02/2026")).toBeNull();
+	});
+
+	it("transforme les lignes d'horaires et ignore les lignes illisibles", () => {
+		expect(
+			versDisponibilites("p1", [
+				{ jour: "Lundi", debut: "9h", fin: "12h" },
+				{ jour: "Lundi", debut: "14h", fin: "13h" },
+				{ jour: "Funday", debut: "9h", fin: "12h" },
+			]),
+		).toEqual([{ id: "0", service: "p1", weekday: "1", startTime: "09:00", endTime: "12:00" }]);
+	});
+
+	it("les jours particuliers d'une prestation l'emportent sur ceux du site", () => {
+		const site = versExceptions([{ date: "24/12/2026", type: "Fermé" }, { date: "25/12/2026", type: "Fermé" }]);
+		const propres = versExceptions([{ date: "24/12/2026", type: "Ouvert (horaires ci-dessous)", debut: "9h", fin: "12h" }]);
+		expect(fusionnerExceptions(propres, site)).toEqual([
+			{ date: "2026-12-24", type: "open", startTime: "09:00", endTime: "12:00" },
+			{ date: "2026-12-25", type: "closed" },
+		]);
+	});
+});
