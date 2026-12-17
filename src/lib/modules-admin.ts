@@ -1,6 +1,8 @@
 /**
  * Admin : masque les rubriques des modules éteints, et réaffiche celles des modules rallumés.
  * Coupe aussi le plugin Forms quand ni le contact ni le devis ne sont allumés.
+ * Un module allumé peut affiner son menu : il fournit src/modules/<id>/admin.ts avec une
+ * fonction `synchroniser()` (ex. réservation : rubriques masquées en mode Cal.com).
  *
  * Lancé une fois au démarrage du site (première requête, depuis src/middleware.ts).
  * Les rubriques restent dans la base avec leurs fiches : rien n'est supprimé.
@@ -9,6 +11,9 @@
  * à revérifier après une mise à jour d'EmDash.
  */
 import { moduleActif, rubriquesDesModules } from "./modules";
+
+/** admin.ts des modules qui en ont un (chargés seulement si le module est allumé) */
+const adminsDesModules = import.meta.glob<{ synchroniser?: () => Promise<void> }>("../modules/*/admin.ts");
 
 let enCours: Promise<void> | null = null;
 
@@ -31,6 +36,14 @@ async function synchroniser() {
 			const rubrique = await registre.getCollection(slug);
 			if (rubrique && Boolean(rubrique.hidden) !== masquer) await registre.updateCollection(slug, { hidden: masquer });
 		}
+	}
+
+	// Réglages propres à un module (après le masquage ci-dessus)
+	for (const [chemin, charger] of Object.entries(adminsDesModules)) {
+		const id = chemin.split("/").at(-2) ?? "";
+		if (!moduleActif(id)) continue;
+		const admin = await charger();
+		await admin.synchroniser?.();
 	}
 
 	// Plugin Forms (formulaires de contact et de devis)
