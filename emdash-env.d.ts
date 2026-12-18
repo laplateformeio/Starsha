@@ -369,6 +369,27 @@ export interface Newsletter {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface PrestationsResa {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  description?: string;
+  duree: number;
+  places?: number;
+  prix_type?: "Pas de prix affiché" | "Gratuit" | "Prix fixe" | "À partir de";
+  prix_montant?: number;
+  ordre?: number;
+  horaires?: { "jour": "Lundi" | "Mardi" | "Mercredi" | "Jeudi" | "Vendredi" | "Samedi" | "Dimanche"; "debut": string; "fin": string }[];
+  exceptions?: { "date": string; "type": "Fermé" | "Ouvert (horaires ci-dessous)"; "debut"?: string | null; "fin"?: string | null }[];
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Abonne {
   id: string;
   slug: string | null;
@@ -377,6 +398,60 @@ export interface Abonne {
   statut?: "Inscrit" | "Désinscrit";
   source?: string;
   synchro?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Reservation {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  statut?: "En attente" | "Confirmée" | "Annulée";
+  nom: string;
+  email: string;
+  telephone?: string;
+  prestation_nom?: string;
+  date: string;
+  heure: string;
+  lieu?: string;
+  adresse?: string;
+  message?: string;
+  prestation: string;
+  place?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface ReglagesResa {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  ouvert?: boolean;
+  mode?: "Agenda du site" | "Demande" | "Cal.com";
+  titre_formulaire?: string;
+  confirmation_auto?: boolean;
+  lieux?: ("Sur place" | "À domicile" | "En visio")[];
+  horaires?: { "jour": "Lundi" | "Mardi" | "Mercredi" | "Jeudi" | "Vendredi" | "Samedi" | "Dimanche"; "debut": string; "fin": string }[];
+  exceptions?: { "date": string; "type": "Fermé" | "Ouvert (horaires ci-dessous)"; "debut"?: string | null; "fin"?: string | null }[];
+  delai_min?: number;
+  delai_max?: number;
+  message_confirmee?: string;
+  message_attente?: string;
+  email_notification?: string;
+  webhook_demande?: string;
+  calcom_lien?: string;
+  calcom_affichage?: "Dans la page" | "Dans une fenêtre (bouton)";
+  calcom_bouton?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -429,7 +504,10 @@ declare module "emdash" {
     evenements: Evenement;
     inscriptions: Inscription;
     newsletter: Newsletter;
+    prestations_resa: PrestationsResa;
     abonnes: Abonne;
+    reservations: Reservation;
+    reglages_resa: ReglagesResa;
     bandeau: Bandeau;
   }
 }

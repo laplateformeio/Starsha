@@ -1686,6 +1686,458 @@
 			],
 			"sortOrder": 60,
 			"icon": "timer"
+		},
+		{
+			"slug": "prestations_resa",
+			"label": "Prestations réservables",
+			"labelSingular": "Prestation réservable",
+			"supports": [
+				"drafts"
+			],
+			"sortOrder": 50,
+			"icon": "calendar-check",
+			"group": "Réservations",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Nom de la prestation",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "description",
+					"label": "Description courte (affichée dans le formulaire)",
+					"type": "text",
+					"validation": {
+						"maxLength": 300
+					}
+				},
+				{
+					"slug": "duree",
+					"label": "Durée d'un rendez-vous (en minutes) · commun à toutes les langues",
+					"type": "integer",
+					"required": true,
+					"defaultValue": 60,
+					"translatable": false,
+					"validation": {
+						"min": 5,
+						"max": 720
+					}
+				},
+				{
+					"slug": "places",
+					"label": "Personnes en même temps sur un créneau (1 = rendez-vous individuel) · commun à toutes les langues",
+					"type": "integer",
+					"defaultValue": 1,
+					"translatable": false,
+					"validation": {
+						"min": 1,
+						"max": 500
+					}
+				},
+				{
+					"slug": "prix_type",
+					"label": "Prix · commun à toutes les langues",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Pas de prix affiché",
+							"Gratuit",
+							"Prix fixe",
+							"À partir de"
+						]
+					},
+					"defaultValue": "Pas de prix affiché",
+					"translatable": false
+				},
+				{
+					"slug": "prix_montant",
+					"label": "Montant en euros (ex. 45 ou 39,90) · commun à toutes les langues",
+					"type": "number",
+					"translatable": false
+				},
+				{
+					"slug": "ordre",
+					"label": "Ordre d'affichage (1 = en premier) · commun à toutes les langues",
+					"type": "integer",
+					"translatable": false
+				},
+				{
+					"slug": "horaires",
+					"label": "Horaires propres à cette prestation — vide = horaires généraux (Réglages des réservations) · commun à toutes les langues",
+					"type": "repeater",
+					"translatable": false,
+					"validation": {
+						"maxItems": 28,
+						"subFields": [
+							{
+								"slug": "jour",
+								"label": "Jour",
+								"type": "select",
+								"required": true,
+								"options": [
+									"Lundi",
+									"Mardi",
+									"Mercredi",
+									"Jeudi",
+									"Vendredi",
+									"Samedi",
+									"Dimanche"
+								]
+							},
+							{
+								"slug": "debut",
+								"label": "De (ex. 9h ou 09:00)",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "fin",
+								"label": "À (ex. 12h30)",
+								"type": "string",
+								"required": true
+							}
+						]
+					}
+				},
+				{
+					"slug": "exceptions",
+					"label": "Jours particuliers pour cette prestation (fermeture ou ouverture exceptionnelle) · commun à toutes les langues",
+					"type": "repeater",
+					"translatable": false,
+					"validation": {
+						"maxItems": 100,
+						"subFields": [
+							{
+								"slug": "date",
+								"label": "Date (ex. 24/12/2026)",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "type",
+								"label": "Ce jour-là",
+								"type": "select",
+								"required": true,
+								"options": [
+									"Fermé",
+									"Ouvert (horaires ci-dessous)"
+								]
+							},
+							{
+								"slug": "debut",
+								"label": "De (si ouvert)",
+								"type": "string"
+							},
+							{
+								"slug": "fin",
+								"label": "À (si ouvert)",
+								"type": "string"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"slug": "reservations",
+			"label": "Réservations",
+			"labelSingular": "Réservation",
+			"supports": [],
+			"sortOrder": 51,
+			"icon": "user-list",
+			"group": "Réservations",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Réservation (date · heure · nom · prestation)",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "statut",
+					"label": "Statut — en le changeant, le client reçoit un e-mail",
+					"type": "select",
+					"validation": {
+						"options": [
+							"En attente",
+							"Confirmée",
+							"Annulée"
+						]
+					},
+					"defaultValue": "En attente"
+				},
+				{
+					"slug": "nom",
+					"label": "Nom",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "email",
+					"label": "E-mail",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "telephone",
+					"label": "Téléphone",
+					"type": "string"
+				},
+				{
+					"slug": "prestation_nom",
+					"label": "Prestation",
+					"type": "string"
+				},
+				{
+					"slug": "date",
+					"label": "Date (AAAA-MM-JJ — ne pas modifier)",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "heure",
+					"label": "Heure (HH:MM — ne pas modifier)",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "lieu",
+					"label": "Lieu du rendez-vous",
+					"type": "string"
+				},
+				{
+					"slug": "adresse",
+					"label": "Adresse (rendez-vous à domicile)",
+					"type": "text"
+				},
+				{
+					"slug": "message",
+					"label": "Message du client",
+					"type": "text"
+				},
+				{
+					"slug": "prestation",
+					"label": "Prestation (identifiant — ne pas modifier)",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "place",
+					"label": "Place sur le créneau (technique — ne pas modifier)",
+					"type": "integer"
+				}
+			]
+		},
+		{
+			"slug": "reglages_resa",
+			"label": "Réglages des réservations",
+			"labelSingular": "Réglages",
+			"supports": [],
+			"sortOrder": 52,
+			"icon": "gear",
+			"group": "Réservations",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Titre interne",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "ouvert",
+					"label": "Réservations en ligne ouvertes · commun à toutes les langues",
+					"type": "boolean",
+					"defaultValue": true,
+					"translatable": false
+				},
+				{
+					"slug": "mode",
+					"label": "Mode de réservation — Agenda du site : le site montre les créneaux libres et bloque les places · Demande : le visiteur propose un créneau, vous confirmez (votre agenda est tenu ailleurs) · Cal.com : votre agenda Cal.com s'affiche · commun à toutes les langues",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Agenda du site",
+							"Demande",
+							"Cal.com"
+						]
+					},
+					"defaultValue": "Agenda du site",
+					"translatable": false
+				},
+				{
+					"slug": "titre_formulaire",
+					"label": "Titre du formulaire (ex. « Prendre rendez-vous »)",
+					"type": "string"
+				},
+				{
+					"slug": "confirmation_auto",
+					"label": "Confirmer automatiquement (sinon, chaque demande attend votre validation) · commun à toutes les langues",
+					"type": "boolean",
+					"defaultValue": false,
+					"translatable": false
+				},
+				{
+					"slug": "lieux",
+					"label": "Lieux du rendez-vous proposés au client (aucun = la question n'est pas posée) · commun à toutes les langues",
+					"type": "multiSelect",
+					"validation": {
+						"options": [
+							"Sur place",
+							"À domicile",
+							"En visio"
+						]
+					},
+					"translatable": false
+				},
+				{
+					"slug": "horaires",
+					"label": "Horaires généraux (toutes les prestations sans horaires propres) · commun à toutes les langues",
+					"type": "repeater",
+					"translatable": false,
+					"validation": {
+						"maxItems": 28,
+						"subFields": [
+							{
+								"slug": "jour",
+								"label": "Jour",
+								"type": "select",
+								"required": true,
+								"options": [
+									"Lundi",
+									"Mardi",
+									"Mercredi",
+									"Jeudi",
+									"Vendredi",
+									"Samedi",
+									"Dimanche"
+								]
+							},
+							{
+								"slug": "debut",
+								"label": "De (ex. 9h ou 09:00)",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "fin",
+								"label": "À (ex. 12h30)",
+								"type": "string",
+								"required": true
+							}
+						]
+					}
+				},
+				{
+					"slug": "exceptions",
+					"label": "Jours de fermeture et ouvertures exceptionnelles (toutes les prestations) · commun à toutes les langues",
+					"type": "repeater",
+					"translatable": false,
+					"validation": {
+						"maxItems": 200,
+						"subFields": [
+							{
+								"slug": "date",
+								"label": "Date (ex. 24/12/2026)",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "type",
+								"label": "Ce jour-là",
+								"type": "select",
+								"required": true,
+								"options": [
+									"Fermé",
+									"Ouvert (horaires ci-dessous)"
+								]
+							},
+							{
+								"slug": "debut",
+								"label": "De (si ouvert)",
+								"type": "string"
+							},
+							{
+								"slug": "fin",
+								"label": "À (si ouvert)",
+								"type": "string"
+							}
+						]
+					}
+				},
+				{
+					"slug": "delai_min",
+					"label": "Réservation au plus tard … jours avant (0 = possible le jour même) · commun à toutes les langues",
+					"type": "integer",
+					"defaultValue": 0,
+					"translatable": false,
+					"validation": {
+						"min": 0,
+						"max": 365
+					}
+				},
+				{
+					"slug": "delai_max",
+					"label": "Réservation au plus tôt … jours à l'avance · commun à toutes les langues",
+					"type": "integer",
+					"defaultValue": 90,
+					"translatable": false,
+					"validation": {
+						"min": 1,
+						"max": 730
+					}
+				},
+				{
+					"slug": "message_confirmee",
+					"label": "Message affiché quand la réservation est confirmée",
+					"type": "text"
+				},
+				{
+					"slug": "message_attente",
+					"label": "Message affiché quand la demande attend votre validation",
+					"type": "text"
+				},
+				{
+					"slug": "email_notification",
+					"label": "E-mail qui reçoit les nouvelles réservations (vide = e-mail de l'entreprise) · commun à toutes les langues",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "webhook_demande",
+					"label": "Mode Demande : envoyer aussi chaque demande à cette adresse (webhook Zapier, Make, CRM… — facultatif, https://) · commun à toutes les langues",
+					"type": "url",
+					"translatable": false
+				},
+				{
+					"slug": "calcom_lien",
+					"label": "Mode Cal.com : lien de votre page de réservation Cal.com (ex. https://cal.com/atelier/30min) · commun à toutes les langues",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "calcom_affichage",
+					"label": "Mode Cal.com : affichage du calendrier · commun à toutes les langues",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Dans la page",
+							"Dans une fenêtre (bouton)"
+						]
+					},
+					"defaultValue": "Dans la page",
+					"translatable": false
+				},
+				{
+					"slug": "calcom_bouton",
+					"label": "Mode Cal.com, dans une fenêtre : texte du bouton (ex. « Choisir un créneau »)",
+					"type": "string"
+				}
+			]
 		}
 	],
 	"taxonomies": [
@@ -4753,6 +5205,132 @@
 				},
 				"locale": "en",
 				"translationOf": "bandeau"
+			}
+		],
+		"prestations_resa": [
+			{
+				"id": "resa-decouverte",
+				"slug": "rendez-vous-decouverte",
+				"status": "published",
+				"data": {
+					"title": "Rendez-vous découverte",
+					"description": "Un premier échange pour faire le point sur votre projet.",
+					"duree": 30,
+					"places": 1,
+					"prix_type": "Gratuit",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "resa-atelier",
+				"slug": "atelier-collectif",
+				"status": "published",
+				"data": {
+					"title": "Atelier collectif",
+					"description": "Deux heures pour apprendre les bases, en petit groupe.",
+					"duree": 120,
+					"places": 6,
+					"prix_type": "Prix fixe",
+					"prix_montant": 45,
+					"ordre": 2,
+					"horaires": [
+						{
+							"jour": "Samedi",
+							"debut": "10:00",
+							"fin": "12:00"
+						},
+						{
+							"jour": "Samedi",
+							"debut": "14:00",
+							"fin": "16:00"
+						}
+					]
+				}
+			}
+		],
+		"reglages_resa": [
+			{
+				"id": "resa-reglages",
+				"slug": "reglages",
+				"status": "published",
+				"data": {
+					"title": "Réglages",
+					"ouvert": true,
+					"titre_formulaire": "Prendre rendez-vous",
+					"confirmation_auto": false,
+					"lieux": [
+						"Sur place",
+						"En visio"
+					],
+					"horaires": [
+						{
+							"jour": "Lundi",
+							"debut": "09:00",
+							"fin": "12:00"
+						},
+						{
+							"jour": "Lundi",
+							"debut": "14:00",
+							"fin": "18:00"
+						},
+						{
+							"jour": "Mardi",
+							"debut": "09:00",
+							"fin": "12:00"
+						},
+						{
+							"jour": "Mardi",
+							"debut": "14:00",
+							"fin": "18:00"
+						},
+						{
+							"jour": "Mercredi",
+							"debut": "09:00",
+							"fin": "12:00"
+						},
+						{
+							"jour": "Mercredi",
+							"debut": "14:00",
+							"fin": "18:00"
+						},
+						{
+							"jour": "Jeudi",
+							"debut": "09:00",
+							"fin": "12:00"
+						},
+						{
+							"jour": "Jeudi",
+							"debut": "14:00",
+							"fin": "18:00"
+						},
+						{
+							"jour": "Vendredi",
+							"debut": "09:00",
+							"fin": "12:00"
+						},
+						{
+							"jour": "Vendredi",
+							"debut": "14:00",
+							"fin": "18:00"
+						}
+					],
+					"exceptions": [
+						{
+							"date": "25/12/2026",
+							"type": "Fermé"
+						},
+						{
+							"date": "01/01/2027",
+							"type": "Fermé"
+						}
+					],
+					"delai_min": 1,
+					"delai_max": 90,
+					"message_confirmee": "Votre réservation est confirmée. Vous allez recevoir un e-mail récapitulatif.",
+					"message_attente": "Votre demande est bien reçue. Nous la confirmons au plus vite par e-mail.",
+					"mode": "Agenda du site",
+					"calcom_affichage": "Dans la page"
+				}
 			}
 		],
 		"reglages_sections": [
