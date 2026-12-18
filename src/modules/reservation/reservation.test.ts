@@ -12,7 +12,7 @@ import { toBookingSchedule } from "./logique/schedule";
 import type { PayloadBookingAvailability, PayloadBookingReservation } from "./logique/types";
 import { isOpenDay } from "../../components/reservation/lib/dates";
 import { validate, type FormValues } from "../../components/reservation/lib/validation";
-import { dateIso, fusionnerExceptions, heure, lienCalcom, versDisponibilites, versExceptions } from "./saisie";
+import { dateIso, ecrireFermetures, ecrireHoraires, fusionnerExceptions, heure, lienCalcom, lireFermetures, lireHoraires, versDisponibilites, versExceptions } from "./saisie";
 
 function futureDate() {
 	const now = new Date();
@@ -171,5 +171,28 @@ describe("réservation — saisies de l'admin", () => {
 		expect(lienCalcom("http://cal.com/atelier")).toBeNull();
 		expect(lienCalcom("https://cal.com/")).toBeNull();
 		expect(lienCalcom("")).toBeNull();
+	});
+
+	it("lit les horaires tapés jour par jour, et les réécrit pareil", () => {
+		const { lignes, erreurs } = lireHoraires({ Lundi: "9h-12h, 14h-18h", Mardi: "9h30 à 12h", Samedi: "fermé", Dimanche: "" });
+		expect(erreurs).toEqual([]);
+		expect(lignes).toEqual([
+			{ jour: "Lundi", debut: "09:00", fin: "12:00" },
+			{ jour: "Lundi", debut: "14:00", fin: "18:00" },
+			{ jour: "Mardi", debut: "09:30", fin: "12:00" },
+		]);
+		expect(ecrireHoraires(lignes)).toMatchObject({ Lundi: "9h-12h, 14h-18h", Mardi: "9h30-12h", Samedi: "" });
+		expect(lireHoraires({ Mercredi: "midi-14h" }).erreurs).toHaveLength(1);
+		expect(lireHoraires({ Jeudi: "14h-12h" }).erreurs).toHaveLength(1);
+	});
+
+	it("lit les fermetures (jour, plage de dates, ouverture exceptionnelle) et les regroupe à l'affichage", () => {
+		const { lignes, erreurs } = lireFermetures("25/12/2026\ndu 01/08/2027 au 03/08/2027\n27/12/2026 : 10h-16h\n31/12/2026 fermé");
+		expect(erreurs).toEqual([]);
+		expect(lignes).toHaveLength(6);
+		expect(lignes).toContainEqual({ date: "2026-12-27", type: "Ouvert (horaires ci-dessous)", debut: "10:00", fin: "16:00" });
+		expect(ecrireFermetures(lignes)).toBe("25/12/2026\n27/12/2026 : 10h-16h\n31/12/2026\ndu 01/08/2027 au 03/08/2027");
+		expect(lireFermetures("Noël").erreurs).toHaveLength(1);
+		expect(lireFermetures("du 10/08/2027 au 01/08/2027").erreurs).toHaveLength(1);
 	});
 });

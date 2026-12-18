@@ -270,15 +270,25 @@ Ses **trois modes**, au choix du client (Réglages des réservations › **Mode 
 | **Demande** (`request`) | Le client tient son agenda ailleurs (papier, logiciel métier) | Le visiteur propose un créneau parmi les horaires d'ouverture (les places ne sont **pas** comptées). La demande est rangée dans Réservations (« Demande · … », En attente), l'entreprise reçoit un e-mail, et elle peut partir vers un **webhook** (Zapier, Make, CRM…) réglé dans « Mode Demande : envoyer aussi… ». |
 | **Cal.com** (`calcom`) | Le client a déjà un compte Cal.com (relié à son Google Agenda / Outlook) | Le calendrier Cal.com s'affiche dans la page ou dans une fenêtre (bouton). Tout se gère chez Cal.com ; rien n'est enregistré dans le site. Le calendrier ne se charge qu'**après l'accord du visiteur** (case à cocher : Cal.com est un service extérieur), avec le lieu du rendez-vous si des lieux sont proposés. |
 
-Dossier **Réservations** de l'admin :
+Dans l'admin, tout se fait depuis la page **Gestion des réservations** (menu Plugins) :
 
-| Rubrique | Contenu |
-|---|---|
-| **Prestations réservables** | Une fiche par prestation : nom, description courte, **durée**, **personnes en même temps** sur un créneau (1 = rendez-vous individuel, 6 = atelier de 6), prix, ordre, horaires propres (vide = horaires généraux), jours particuliers. Brouillon = pas proposée. |
-| **Réservations** | Une fiche par rendez-vous. Le client change le **statut** (En attente → Confirmée ou Annulée) : **le visiteur reçoit un e-mail**. Une réservation annulée libère sa place. |
-| **Réglages des réservations** | Réservations ouvertes ou fermées, **mode**, titre du formulaire, **confirmation automatique** ou à la main, **lieux proposés** (sur place, à domicile, en visio ; aucun = pas de question), **horaires généraux**, **jours de fermeture** et ouvertures exceptionnelles, délais (au plus tard … jours avant, au plus tôt … jours à l'avance), messages, e-mail qui reçoit les réservations (vide = e-mail de l'entreprise) ; webhook du mode Demande ; lien Cal.com (ex. `https://cal.com/atelier/30min`), affichage et texte du bouton. |
+| Onglet | Modes | Contenu |
+|---|---|---|
+| **À valider** | Agenda du site, Demande | Réservations en attente à venir : date, nom, prestation, contact, boutons **Confirmer** / **Annuler** (avec confirmation) → le visiteur reçoit un e-mail. |
+| **Planning** | Agenda du site, Demande | Semaine du lundi au dimanche, jour par jour (heure, nom, prestation, statut « Confirmé » / « À confirmer », lien vers la fiche) ; semaine précédente / suivante. |
+| **Réglages** | tous | Choix du **mode** (boutons radio), puis **seuls les réglages de ce mode** : Agenda du site → confirmation automatique, lieux, horaires par jour, fermetures, délais, messages, e-mail ; Demande → la même chose sans confirmation automatique, plus le webhook ; Cal.com → lien, affichage, texte du bouton. |
 
-- **Admin selon le mode** : une page **Réservations** (menu Plugins) et un encadré du tableau de bord. Agenda du site / Demande : nombre de réservations à confirmer et confirmées à venir, lien vers la liste. **Cal.com** : boutons « Mes rendez-vous sur Cal.com », « Mes horaires », « Mes prestations » ; les rubriques Prestations réservables et Réservations sont **masquées** (fiches gardées, elles reviennent si on change de mode). Le menu se met à jour à l'enregistrement des réglages (recharger la page) et au démarrage du site (`src/modules/reservation/admin.ts`, appelé par `src/lib/modules-admin.ts` : tout module peut fournir un `admin.ts` avec `synchroniser()`).
+En mode **Cal.com**, la page montre les boutons « Mes rendez-vous sur Cal.com », « Mes horaires », « Mes prestations » puis les réglages Cal.com, sans onglets. Astuce pour le client : l'option **« Requires confirmation »** d'un type d'événement Cal.com (réglages avancés) met chaque rendez-vous en attente jusqu'à sa validation.
+
+Saisie des horaires (un champ par jour) : `9h-12h, 14h-18h`, vide = fermé. Fermetures, une par ligne : `25/12/2026` (fermé), `du 01/08/2027 au 15/08/2027` (fermé, inclus), `27/12/2026 : 10h-16h` (ouvert exceptionnellement). Une saisie illisible est signalée et **rien n'est enregistré**.
+
+Menu de l'admin (`src/modules/reservation/admin.ts`) :
+- la fiche « Réglages des réservations » est **toujours masquée** (remplacée par l'onglet Réglages) ;
+- **Prestations réservables** (durée, personnes en même temps sur un créneau, prix, ordre, horaires propres — vide = horaires généraux —, jours particuliers ; brouillon = pas proposée) et **Réservations** (une fiche par rendez-vous, historique complet ; changer le statut dans la fiche envoie aussi l'e-mail) : visibles en Agenda du site et Demande, **masquées en mode Cal.com** (fiches gardées, elles reviennent si on change de mode) ;
+- mis à jour à l'enregistrement des réglages (recharger la page) et au démarrage (`src/lib/modules-admin.ts` appelle le `synchroniser()` de tout module qui a un `admin.ts`).
+
+Encadré du **tableau de bord** : nombre à confirmer et rendez-vous du jour, bouton « Gérer les réservations » (en mode Cal.com : bouton vers Cal.com).
+
 - Page **`/reservation`**, ou le bloc ailleurs : `<Reservation />` (`fond`, `id` en option). Couleurs et arrondis : ceux du thème du site.
 - Le visiteur choisit la prestation, un **jour** (jours fermés et hors délai grisés), un **créneau libre**, puis donne nom, e-mail, téléphone, lieu, message. Créneaux = la durée de la prestation, les uns après les autres dans chaque plage horaire (9h–12h, 30 min → 9h, 9h30… 11h30).
 - Horaires et dates se tapent comme on veut : `9h`, `9h30`, `09:30` ; `24/12/2026`. Une ligne illisible est ignorée.

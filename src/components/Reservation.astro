@@ -71,8 +71,8 @@ if (reglages.mode === "agenda") {
 			namespace: "reservation",
 			layout: "month_view",
 			useSlotsViewOnSmallScreen: true,
-			collectAppointmentDetails: reglages.lieux.length > 0,
-			appointmentModes: reglages.lieux,
+			// Lieux : réglés sur Cal.com (le site demande seulement l'accord avant de charger Cal.com)
+			collectAppointmentDetails: false,
 		},
 	};
 }

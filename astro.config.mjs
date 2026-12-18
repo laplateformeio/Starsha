@@ -82,8 +82,9 @@ if (forge.modules.includes("maintenance")) {
 	});
 }
 
-// Réservations (module reservation) : page « Réservations » de l'admin (boutons vers Cal.com en mode Cal.com),
-// encadré du tableau de bord, e-mail au visiteur quand le client confirme ou annule dans l'admin
+// Réservations (module reservation) : page « Gestion des réservations » de l'admin (à valider, planning,
+// réglages selon le mode ; boutons vers Cal.com en mode Cal.com), encadré du tableau de bord,
+// e-mail au visiteur quand le client confirme ou annule
 if (moduleActif("reservation")) {
 	plugins.push({
 		id: "forge-reservation",
@@ -91,7 +92,7 @@ if (moduleActif("reservation")) {
 		entrypoint: fileURLToPath(new URL("./src/modules/reservation/plugin.ts", import.meta.url)),
 		options: {},
 		capabilities: ["email:send", "content:write"],
-		adminPages: [{ path: "/", label: "Réservations", icon: "calendar-check" }],
+		adminPages: [{ path: "/", label: "Gestion des réservations", icon: "calendar-check" }],
 		adminWidgets: [{ id: "reservations", size: "third", title: "Réservations" }],
 	});
 }
