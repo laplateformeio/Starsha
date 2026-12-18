@@ -92,7 +92,7 @@ if (moduleActif("reservation")) {
 		entrypoint: fileURLToPath(new URL("./src/modules/reservation/plugin.ts", import.meta.url)),
 		options: {},
 		capabilities: ["email:send", "content:write"],
-		adminPages: [{ path: "/", label: "Gestion des réservations", icon: "calendar-check" }],
+		adminPages: [{ path: "/", label: "Gestion des réservations", icon: "calendar-check", group: "Réservations" }],
 		adminWidgets: [{ id: "reservations", size: "third", title: "Réservations" }],
 	});
 }

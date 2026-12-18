@@ -461,7 +461,7 @@ export function createPlugin() {
 		displayName: "Réservations",
 		capabilities: ["email:send", "content:write"],
 		admin: {
-			pages: [{ path: "/", label: "Gestion des réservations", icon: "calendar-check" }],
+			pages: [{ path: "/", label: "Gestion des réservations", icon: "calendar-check", group: "Réservations" }],
 			widgets: [{ id: "reservations", size: "third", title: "Réservations" }],
 		},
 		routes: {

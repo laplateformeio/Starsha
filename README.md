@@ -270,7 +270,7 @@ Ses **trois modes**, au choix du client (Réglages des réservations › **Mode 
 | **Demande** (`request`) | Le client tient son agenda ailleurs (papier, logiciel métier) | Le visiteur propose un créneau parmi les horaires d'ouverture (les places ne sont **pas** comptées). La demande est rangée dans Réservations (« Demande · … », En attente), l'entreprise reçoit un e-mail, et elle peut partir vers un **webhook** (Zapier, Make, CRM…) réglé dans « Mode Demande : envoyer aussi… ». |
 | **Cal.com** (`calcom`) | Le client a déjà un compte Cal.com (relié à son Google Agenda / Outlook) | Le calendrier Cal.com s'affiche dans la page ou dans une fenêtre (bouton). Tout se gère chez Cal.com ; rien n'est enregistré dans le site. Le calendrier ne se charge qu'**après l'accord du visiteur** (case à cocher : Cal.com est un service extérieur), avec le lieu du rendez-vous si des lieux sont proposés. |
 
-Dans l'admin, tout se fait depuis la page **Gestion des réservations** (menu Plugins) :
+Dans l'admin, tout se fait depuis la page **Gestion des réservations**, rangée dans le dossier **Réservations** du menu (option `group` de la page). En mode Cal.com, ce dossier n'a plus d'autre rubrique visible : EmDash met alors la page dans la section Plugins.
 
 | Onglet | Modes | Contenu |
 |---|---|---|
