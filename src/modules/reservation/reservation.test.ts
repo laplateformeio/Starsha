@@ -11,6 +11,7 @@ import {
 import { toBookingSchedule } from "./logique/schedule";
 import type { PayloadBookingAvailability, PayloadBookingReservation } from "./logique/types";
 import { isOpenDay } from "../../components/reservation/lib/dates";
+import { icsReservation, versUtc } from "./ics";
 import { validate, type FormValues } from "../../components/reservation/lib/validation";
 import { dateIso, ecrireFermetures, ecrireHoraires, fusionnerExceptions, heure, lienCalcom, lireFermetures, lireHoraires, versDisponibilites, versExceptions } from "./saisie";
 
@@ -194,5 +195,25 @@ describe("réservation — saisies de l'admin", () => {
 		expect(ecrireFermetures(lignes)).toBe("25/12/2026\n27/12/2026 : 10h-16h\n31/12/2026\ndu 01/08/2027 au 03/08/2027");
 		expect(lireFermetures("Noël").erreurs).toHaveLength(1);
 		expect(lireFermetures("du 10/08/2027 au 01/08/2027").erreurs).toHaveLength(1);
+	});
+});
+
+describe("réservation — fichier agenda (.ics)", () => {
+	it("convertit l'heure de Paris en UTC, heure d'hiver comme d'été", () => {
+		expect(versUtc("2026-12-23", "14:30").toISOString()).toBe("2026-12-23T13:30:00.000Z");
+		expect(versUtc("2027-07-01", "09:00").toISOString()).toBe("2027-07-01T07:00:00.000Z");
+		expect(versUtc("2027-03-28", "10:00").toISOString()).toBe("2027-03-28T08:00:00.000Z"); // jour du changement d'heure
+	});
+
+	it("produit un rendez-vous lisible par les agendas", () => {
+		const ics = icsReservation({
+			uid: "abc@site.fr", date: "2026-12-23", heure: "14:30", duree: 60,
+			titre: "Massage relaxant aux huiles — Star Beauty's Ritual", lieu: "12 rue Test, 13008 Marseille", organisateur: "Star Beauty's Ritual",
+		});
+		expect(ics).toContain("DTSTART:20261223T133000Z\r\n");
+		expect(ics).toContain("DTEND:20261223T143000Z\r\n");
+		expect(ics).toContain("LOCATION:12 rue Test\\, 13008 Marseille");
+		expect(ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+		expect(icsReservation({ uid: "x", date: "2026-12-23", heure: "10:00", duree: 30, titre: "A", organisateur: "B", annulee: true })).toContain("STATUS:CANCELLED");
 	});
 });

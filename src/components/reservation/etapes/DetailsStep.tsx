@@ -17,18 +17,20 @@ type FieldProps = {
   multiline?: boolean;
   autoComplete?: string;
   inputMode?: "text" | "tel" | "email" | "numeric";
+  placeholder?: string;
   onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 };
 
 function Field({
   name, label, value, error, required, type = "text",
-  multiline, autoComplete, inputMode, onChange,
+  multiline, autoComplete, inputMode, placeholder, onChange,
 }: FieldProps) {
   const id = `booking-${name.replace(/\./g, "-")}`;
   const errId = error ? `${id}-error` : undefined;
   const common = {
     id, name, value, onChange, required,
     autoComplete,
+    placeholder,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": errId,
     className: "booking__input",
@@ -66,13 +68,20 @@ type Props = {
   privacyUrl: string;
   sending: boolean;
   submitLabel: string;
+  /** Prénom et nom dans deux champs (réglage du template La Forge) */
+  splitName?: boolean;
+  /** Libellé et texte d'aide du champ message (réglages) */
+  messageLabel?: string;
+  messagePlaceholder?: string;
   onBack: () => void;
   onSubmit: (values: FormValues, meta: { spam: boolean }) => void;
 };
 
 export default function DetailsStep({
-  extraFields, appointmentModes = APPOINTMENT_MODES, privacyUrl, sending, submitLabel, onBack, onSubmit,
+  extraFields, appointmentModes = APPOINTMENT_MODES, privacyUrl, sending, submitLabel,
+  splitName = false, messageLabel, messagePlaceholder, onBack, onSubmit,
 }: Props) {
+  const [identite, setIdentite] = useState({ prenom: "", nom: "" });
   const [values, setValues] = useState<FormValues>({
     name: "",
     email: "",
@@ -85,6 +94,13 @@ export default function DetailsStep({
     appointmentAddress: "",
   });
   const [errors, setErrors] = useState<Errors>({});
+  // Template La Forge : l'erreur d'un champ disparaît dès qu'on le corrige
+  const effacer = (k: string) =>
+    setErrors((e) => {
+      if (!e[k]) return e;
+      const { [k]: _, ...reste } = e;
+      return reste;
+    });
   const [tooFast, setTooFast] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const honeypot = useRef<HTMLInputElement>(null);
@@ -96,16 +112,29 @@ export default function DetailsStep({
 
   const set =
     (k: "name" | "email" | "phone" | "message") =>
-    (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setValues((v) => ({ ...v, [k]: e.target.value }));
+      effacer(k);
+    };
 
   function handle(e: FormEvent) {
     e.preventDefault();
     setTooFast(false);
 
-    const errs = validate(values, extraFields, appointmentModes);
-    setErrors(errs);
-    const first = Object.keys(errs)[0];
+    const complet: FormValues = splitName
+      ? { ...values, name: `${identite.prenom.trim()} ${identite.nom.trim()}`.trim() }
+      : values;
+    const autres: Errors = validate(complet, extraFields, appointmentModes);
+    // Prénom et nom séparés : leurs erreurs d'abord (ordre des champs), à la place de celle du nom complet
+    const errsFinales: Errors = {};
+    if (splitName) {
+      delete autres.name;
+      if (!identite.prenom.trim()) errsFinales.prenom = "Indiquez votre prénom.";
+      if (!identite.nom.trim()) errsFinales.nom = "Indiquez votre nom.";
+    }
+    Object.assign(errsFinales, autres);
+    setErrors(errsFinales);
+    const first = Object.keys(errsFinales)[0];
     if (first) {
       formRef.current
         ?.querySelector<HTMLElement>(`[name="${first === "consent" ? "consent" : first}"]`)
@@ -115,7 +144,7 @@ export default function DetailsStep({
 
     // Champ piège rempli : on ne transmet rien (un robot ne doit rien apprendre)
     if (honeypot.current?.value) {
-      onSubmit(values, { spam: true });
+      onSubmit(complet, { spam: true });
       return;
     }
 
@@ -125,13 +154,24 @@ export default function DetailsStep({
       return;
     }
 
-    onSubmit(values, { spam: false });
+    onSubmit(complet, { spam: false });
   }
 
   return (
     <form ref={formRef} onSubmit={handle} noValidate>
-      <Field name="name" label="Nom et prénom" required autoComplete="name"
-             value={values.name} error={errors.name} onChange={set("name")} />
+      {splitName ? (
+        <div className="booking__row">
+          <Field name="prenom" label="Prénom" required autoComplete="given-name"
+                 value={identite.prenom} error={errors.prenom}
+                 onChange={(e) => { setIdentite((v) => ({ ...v, prenom: e.target.value })); effacer("prenom"); }} />
+          <Field name="nom" label="Nom" required autoComplete="family-name"
+                 value={identite.nom} error={errors.nom}
+                 onChange={(e) => { setIdentite((v) => ({ ...v, nom: e.target.value })); effacer("nom"); }} />
+        </div>
+      ) : (
+        <Field name="name" label="Nom et prénom" required autoComplete="name"
+               value={values.name} error={errors.name} onChange={set("name")} />
+      )}
       <Field name="email" label="E-mail" required type="email" inputMode="email"
              autoComplete="email" value={values.email} error={errors.email}
              onChange={set("email")} />
@@ -176,8 +216,8 @@ export default function DetailsStep({
         />
       ))}
 
-      <Field name="message" label="Message" multiline value={values.message}
-             onChange={set("message")} />
+      <Field name="message" label={messageLabel || "Message"} multiline value={values.message}
+             placeholder={messagePlaceholder} onChange={set("message")} />
 
       {/* Champ piège : invisible, hors tabulation, ignoré des lecteurs d'écran */}
       <div className="booking__hp" aria-hidden="true">
@@ -196,7 +236,7 @@ export default function DetailsStep({
             checked={values.consent}
             aria-invalid={errors.consent ? true : undefined}
             aria-describedby={errors.consent ? "booking-consent-error" : undefined}
-            onChange={(e) => setValues((v) => ({ ...v, consent: e.target.checked }))}
+            onChange={(e) => { setValues((v) => ({ ...v, consent: e.target.checked })); effacer("consent"); }}
           />
           <label htmlFor="booking-consent">
             J’accepte que mes données soient utilisées pour traiter ma demande.{" "}

@@ -23,8 +23,10 @@ export default function ServiceStep({ services, value, onChange }: Props) {
               checked={value === s.id}
               onChange={() => onChange(s.id)}
             />
+            {s.image && <img className="booking__thumb" src={s.image} alt="" width={56} height={56} loading="lazy" decoding="async" />}
             <span className="booking__choice-text">
               <span className="booking__choice-label">{s.label}</span>
+              {s.tagline && <span className="booking__choice-tagline">{s.tagline}</span>}
               {s.description && <span className="booking__choice-desc">{s.description}</span>}
             </span>
             {meta && <span className="booking__pill">{meta}</span>}

@@ -20,7 +20,7 @@ import { appliquerMode } from "./admin";
 import { JOURS_SEMAINE, ecrireFermetures, ecrireHoraires, heureCourte, lienCalcom, lireFermetures, lireHoraires } from "./saisie";
 
 type Donnees = Record<string, unknown>;
-type Fiche = { id: string; data: Donnees };
+type Fiche = { id: string; slug?: string | null; data: Donnees };
 type Bloc = Record<string, unknown>;
 type Ctx = {
 	content?: {
@@ -29,7 +29,7 @@ type Ctx = {
 		update?: (c: string, id: string, d: Donnees) => Promise<Fiche>;
 	};
 	email?: { send: (m: Record<string, unknown>) => Promise<void> };
-	site?: { name?: string };
+	site?: { name?: string; url?: string };
 	log: { warn: (m: string, d?: unknown) => void; error: (m: string, d?: unknown) => void };
 	request?: Request;
 };
@@ -72,7 +72,17 @@ const parDate = (a: Fiche, b: Fiche) =>
 
 // ── E-mail au visiteur ───────────────────────────────────────────────────────
 
-async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string) {
+/** Lieu donné au visiteur (même règle que lieuDuRendezVous de data.ts) */
+function lieuPourVisiteur(reglages: Donnees, d: Donnees, confirmee: boolean) {
+	const lieu = texte(d.lieu);
+	if (lieu === "À domicile") return `${lieu}${texte(d.adresse) ? ` : ${texte(d.adresse)}` : ""}`;
+	if (lieu === "En visio") return lieu;
+	const adresse = texte(reglages.adresse_exacte).replace(/\s*\r?\n\s*/g, ", ");
+	if (confirmee && adresse) return adresse;
+	return texte(reglages.lieu_affiche) || lieu;
+}
+
+async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: string | null, origine?: string) {
 	if (statut !== "Confirmée" && statut !== "Annulée") return;
 	const email = texte(d.email);
 	if (!email || !ctx.email) {
@@ -89,8 +99,12 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string) {
 	const telephone = texte(entreprise.telephone);
 	const quand = `${dateLongue(texte(d.date))} à ${texte(d.heure).replace(":", "h")}`;
 	const prestation = texte(d.prestation_nom);
-	const lieu = texte(d.lieu);
 	const confirmee = statut === "Confirmée";
+	const { d: reglages } = await lireReglages(ctx);
+	const lieu = lieuPourVisiteur(reglages, d, confirmee);
+	const base = origine || ctx.site?.url;
+	const agenda = cle && base && /^[0-9a-f-]{36}$/i.test(cle) ? new URL(`/reservation/api/agenda/${cle}.ics`, base).href : "";
+	const infos = texte(reglages.infos_pratiques).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 	try {
 		await ctx.email.send({
 			to: email,
@@ -102,7 +116,9 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string) {
 				confirmee ? "Bonne nouvelle : votre réservation est confirmée." : "Votre réservation a été annulée.",
 				"",
 				`${prestation} — ${quand}`,
-				...(confirmee && lieu ? [`Lieu : ${lieu}${texte(d.adresse) ? ` : ${texte(d.adresse)}` : ""}`] : []),
+				...(confirmee && lieu ? [`Lieu : ${lieu}`] : []),
+				...(confirmee ? infos : []),
+				...(confirmee && agenda ? ["", `Ajouter à mon agenda : ${agenda}`] : []),
 				"",
 				confirmee
 					? `Un empêchement ? Répondez simplement à cet e-mail${telephone ? ` ou appelez-nous au ${telephone}` : ""}.`
@@ -148,8 +164,8 @@ function ongletAValider(enAttente: Fiche[], mode: Mode): Bloc[] {
 				{ key: "nom", label: "Nom" },
 				{ key: "prestation", label: "Prestation" },
 				{ key: "contact", label: "Contact" },
-				{ key: "confirmer", label: "Confirmer", format: "element" },
-				{ key: "annuler", label: "Annuler", format: "element" },
+				{ key: "confirmer", label: "Valider", format: "element" },
+				{ key: "annuler", label: "Refuser", format: "element" },
 				{ key: "voir", label: "Fiche", format: "element" },
 			],
 			rows: enAttente.slice(0, 200).map((r) => {
@@ -294,6 +310,12 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 			},
 			{ type: "number_input", action_id: "delai_min", label: "Réservation au plus tard … jours avant (0 = le jour même)", min: 0, max: 365, initial_value: Number(d.delai_min ?? 0), condition: hors("calcom") },
 			{ type: "number_input", action_id: "delai_max", label: "Réservation au plus tôt … jours à l'avance", min: 1, max: 730, initial_value: Number(d.delai_max ?? 90), condition: hors("calcom") },
+			{ type: "toggle", action_id: "prenom_nom", label: "Demander le prénom et le nom séparément", initial_value: d.prenom_nom === true, condition: hors("calcom") },
+			{ type: "text_input", action_id: "message_libelle", label: "Libellé du champ message", placeholder: "Message", initial_value: texte(d.message_libelle), condition: hors("calcom") },
+			{ type: "text_input", action_id: "message_aide", label: "Texte d'aide du champ message", placeholder: "ex. Zones sensibles, grossesse, allergies, première fois…", initial_value: texte(d.message_aide), condition: hors("calcom") },
+			{ type: "text_input", action_id: "lieu_affiche", label: "Lieu affiché dans le récapitulatif", placeholder: "ex. Quartier Périer / Prado, Marseille", initial_value: texte(d.lieu_affiche), condition: hors("calcom") },
+			{ type: "text_input", action_id: "adresse_exacte", label: "Adresse exacte — envoyée seulement dans l'e-mail de confirmation, jamais affichée sur le site", multiline: true, initial_value: texte(d.adresse_exacte), condition: hors("calcom") },
+			{ type: "text_input", action_id: "infos_pratiques", label: "Infos pratiques du récapitulatif (une par ligne)", placeholder: "Règlement sur place", multiline: true, initial_value: texte(d.infos_pratiques), condition: hors("calcom") },
 			{ type: "text_input", action_id: "message_confirmee", label: "Message affiché quand la réservation est confirmée", multiline: true, initial_value: texte(d.message_confirmee), condition: seul("agenda") },
 			{ type: "text_input", action_id: "message_attente", label: "Message affiché quand la demande attend votre validation", multiline: true, initial_value: texte(d.message_attente), condition: hors("calcom") },
 			{ type: "text_input", action_id: "email_notification", label: "E-mail qui reçoit les nouvelles réservations (vide = e-mail de l'entreprise)", initial_value: texte(d.email_notification), condition: hors("calcom") },
@@ -393,7 +415,7 @@ async function changerStatut(ctx: Ctx, id: string, statut: "Confirmée" | "Annul
 	if (!fiche || !ctx.content?.update) return { message: "Réservation introuvable : rechargez la page.", type: "error" as const };
 	if (texte(fiche.data.statut) === statut) return { message: "C'était déjà fait.", type: "info" as const };
 	await ctx.content.update("reservations", id, { statut });
-	const envoye = await prevenirVisiteur(ctx, fiche.data, statut);
+	const envoye = await prevenirVisiteur(ctx, fiche.data, statut, fiche.slug, ctx.request?.url);
 	const qui = texte(fiche.data.nom);
 	return envoye
 		? { message: `${statut === "Confirmée" ? "Confirmée" : "Annulée"} : ${qui} a reçu un e-mail.`, type: "success" as const }
@@ -435,6 +457,12 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 			delai_max: delaiMax,
 			message_attente: texte(v.message_attente),
 			email_notification: email,
+			prenom_nom: v.prenom_nom === true,
+			message_libelle: texte(v.message_libelle).slice(0, 80),
+			message_aide: texte(v.message_aide).slice(0, 160),
+			lieu_affiche: texte(v.lieu_affiche).slice(0, 160),
+			adresse_exacte: texte(v.adresse_exacte).slice(0, 500),
+			infos_pratiques: texte(v.infos_pratiques).slice(0, 1000),
 			...(mode === "agenda" ? { confirmation_auto: v.confirmation_auto === true, message_confirmee: texte(v.message_confirmee) } : {}),
 			...(mode === "demande" ? { webhook_demande: webhook } : {}),
 		});
@@ -508,7 +536,7 @@ export function createPlugin() {
 				avant.delete(id);
 				const statut = texte(d.statut);
 				if (ancien === undefined || ancien === statut) return;
-				await prevenirVisiteur(ctx as unknown as Ctx, d, statut);
+				await prevenirVisiteur(ctx as unknown as Ctx, d, statut, (r as { slug?: string }).slug);
 			},
 		},
 	});

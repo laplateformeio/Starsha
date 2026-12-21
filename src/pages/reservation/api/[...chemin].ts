@@ -8,12 +8,15 @@
  *   GET  /reservation/api/booking-availability?where[service][equals]=<id>   horaires { docs: [...] }
  *   GET  /reservation/api/booking/slots?service=<id>&date=AAAA-MM-JJ       créneaux libres + jeton
  *   POST /reservation/api/booking                          réservation
+ *   GET  /reservation/api/agenda/<clé>.ics                 fichier « Ajouter à mon agenda » d'une réservation
  * Mode Demande (son formulaire RequestProvider) :
  *   GET  /reservation/api/demande/slots?publicService=<id>&date=AAAA-MM-JJ   créneaux des horaires d'ouverture
  *   POST /reservation/api/demande                          demande (contenu identique à celui envoyé au webhook)
  */
 import type { APIRoute } from "astro";
-import { demander, getCreneaux, getCreneauxDemande, getPrestations, getReglages, reserver } from "../../../modules/reservation/data";
+import { getImage } from "astro:assets";
+import { mediaUrl } from "../../../lib/media";
+import { agendaReservation, demander, getCreneaux, getCreneauxDemande, getPrestations, getReglages, reserver } from "../../../modules/reservation/data";
 import { lien, t } from "../../../lib/langue";
 
 export const prerender = false;
@@ -24,8 +27,32 @@ const json = (corps: unknown, status = 200) =>
 		headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
 	});
 
+/** Vignette (128 px) de la photo d'une prestation ; l'image d'origine si l'optimisation n'est pas possible */
+async function vignette(image: Record<string, any> | null, origine: string) {
+	const src = mediaUrl(image);
+	if (!src) return undefined;
+	try {
+		const petite = await getImage({ src: new URL(src, origine).href, width: 128, height: 128, fit: "cover", format: "webp", inferSize: false });
+		return petite.src;
+	} catch {
+		return src;
+	}
+}
+
 export const GET: APIRoute = async ({ params, url }) => {
 	try {
+		const agenda = params.chemin?.match(/^agenda\/([0-9a-f-]{36})\.ics$/i);
+		if (agenda) {
+			const fichier = await agendaReservation(agenda[1], url.origin);
+			if (!fichier) return json({ error: t("Réservation introuvable.") }, 404);
+			return new Response(fichier, {
+				headers: {
+					"Content-Type": "text/calendar; charset=utf-8",
+					"Content-Disposition": 'attachment; filename="rendez-vous.ics"',
+					"Cache-Control": "no-store",
+				},
+			});
+		}
 		switch (params.chemin) {
 			case "globals/booking-settings": {
 				const r = await getReglages();
@@ -35,6 +62,11 @@ export const GET: APIRoute = async ({ params, url }) => {
 					privacyUrl: lien("/politique-de-confidentialite"),
 					autoConfirm: r.confirmationAuto,
 					appointmentModes: r.lieux,
+					splitName: r.prenomNom,
+					messageLabel: r.messageLibelle || undefined,
+					messagePlaceholder: r.messageAide || undefined,
+					placeLabel: r.lieuAffiche || undefined,
+					practicalInfo: r.infosPratiques,
 					minDelayDays: r.delaiMin,
 					maxAdvanceDays: r.delaiMax,
 					timeZone: "Europe/Paris",
@@ -42,10 +74,13 @@ export const GET: APIRoute = async ({ params, url }) => {
 			}
 			case "booking-services": {
 				const prestations = await getPrestations();
+				const vignettes = await Promise.all(prestations.map((p) => vignette(p.image, url.origin)));
 				return json({
-					docs: prestations.map((p) => ({
+					docs: prestations.map((p, i) => ({
 						id: p.id,
 						title: p.titre,
+						tagline: p.accroche || undefined,
+						image: vignettes[i],
 						description: p.description || undefined,
 						durationMinutes: p.duree,
 						price: p.prix || undefined,

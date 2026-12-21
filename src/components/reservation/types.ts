@@ -14,6 +14,10 @@ export type BookingService = {
   id: string;
   label: string;
   description?: string;
+  /** Accroche courte sous le nom (ex. « Détente profonde ») — template La Forge */
+  tagline?: string;
+  /** Vignette carrée de la prestation — template La Forge */
+  image?: string;
   duration?: number; // minutes
   price?: string; // "70 €", "Gratuit"
   paymentRequired?: boolean;

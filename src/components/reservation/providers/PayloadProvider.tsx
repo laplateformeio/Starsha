@@ -29,7 +29,7 @@ type Props = {
   onSettings: (settings: PayloadBookingSettings) => void;
 };
 
-type FlowStep = "service" | "date" | "details" | "success";
+type FlowStep = "slot" | "details" | "success";
 type Slot = { startTime: string; remainingSeats: number };
 type CatalogState = {
   key: string;
@@ -74,6 +74,13 @@ function parseSettings(value: unknown): PayloadBookingSettings | undefined {
     privacyUrl: optionalString(value.privacyUrl),
     autoConfirm: value.autoConfirm === true,
     successMessage: optionalString(value.successMessage),
+    splitName: value.splitName === true,
+    messageLabel: optionalString(value.messageLabel),
+    messagePlaceholder: optionalString(value.messagePlaceholder),
+    placeLabel: optionalString(value.placeLabel),
+    practicalInfo: Array.isArray(value.practicalInfo)
+      ? value.practicalInfo.filter((l): l is string => typeof l === "string" && l.length > 0)
+      : [],
     pendingMessage: optionalString(value.pendingMessage),
     notificationEmail: optionalString(value.notificationEmail),
     minDelayDays: typeof value.minDelayDays === "number" ? value.minDelayDays : 0,
@@ -124,6 +131,8 @@ function parseServices(value: unknown): PayloadBookingService[] {
       id: item.id,
       title: item.title,
       description: optionalString(item.description),
+      tagline: optionalString(item.tagline),
+      image: optionalString(item.image),
       durationMinutes: item.durationMinutes,
       price: optionalString(item.price),
       priceAmount: typeof item.priceAmount === "number" ? item.priceAmount : null,
@@ -234,7 +243,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
     : EMPTY_AVAILABILITY;
   const availabilityError = availabilityIsCurrent ? availabilityState.error : "";
   const [error, setError] = useState("");
-  const [step, setStep] = useState<FlowStep>("service");
+  const [step, setStep] = useState<FlowStep>("slot");
   const [date, setDate] = useState<Date>();
   const [slot, setSlot] = useState("");
   const dateValue = date ? toISODate(date) : "";
@@ -259,6 +268,8 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
     message: string;
     appointmentMode: AppointmentMode | "";
     appointmentAddress: string;
+    confirmed: boolean;
+    calendar?: string;
   }>();
   const heading = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
@@ -423,14 +434,24 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
     }
   }, [step]);
 
-  const steps = ["Prestation", "Date et heure", "Vos informations", "Confirmation"];
-  const activeStep = step === "success" ? 3 : step === "details" ? 2 : step === "date" ? 1 : 0;
-  const canContinue = step === "service" ? Boolean(service) : step === "date" ? Boolean(date && slot && !slotsLoading) : false;
+  const steps = ["Créneau", "Vos informations", "Confirmation"];
+  const activeStep = step === "success" ? 2 : step === "details" ? 1 : 0;
+  const canContinue = Boolean(service && date && slot && !slotsLoading);
   const fallbackPhone = config.fallback?.phone;
   const fallbackEmail = config.fallback?.email;
 
   function goBack() {
-    setStep(step === "details" ? "date" : "service");
+    setStep("slot");
+  }
+
+  function restart() {
+    setSuccess(undefined);
+    setServiceId(services.length === 1 ? String(services[0].id) : "");
+    setDate(undefined);
+    setSlot("");
+    setError("");
+    requestToken.current = null;
+    setStep("slot");
   }
 
   async function refreshSlots() {
@@ -519,7 +540,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
       });
       const reply = await responseJson(response);
       if (isRecord(reply) && reply.code === "BOOKING_TOKEN_INVALID") {
-        setStep("date");
+        setStep("slot");
         setSlot("");
         const tokenMessage = messageFrom(reply, "Le formulaire a expiré. Choisis à nouveau un créneau.");
         await refreshSlots();
@@ -530,7 +551,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
         return;
       }
       if (response.status === 409) {
-        setStep("date");
+        setStep("slot");
         setSlot("");
         const conflictMessage = messageFrom(reply, "Ce créneau vient d’être pris. Choisis-en un autre.");
         await refreshSlots();
@@ -561,6 +582,8 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
         message: reply.message,
         appointmentMode,
         appointmentAddress,
+        confirmed: reply.status === "confirmed",
+        calendar: typeof reply.calendar === "string" && reply.calendar.startsWith("/") ? reply.calendar : undefined,
       });
       setStep("success");
       emit("success");
@@ -597,98 +620,146 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
     return <p role="status" className="booking__hint">Aucune prestation n’est actuellement proposée.</p>;
   }
 
+  const meta = (item: PayloadBookingService) =>
+    [item.durationMinutes ? `${item.durationMinutes} min` : "", item.price ?? ""].filter(Boolean).join(" · ");
+  const lieu =
+    success?.appointmentMode === "domicile"
+      ? `${APPOINTMENT_MODE_LABELS.domicile} : ${success.appointmentAddress}`
+      : success?.appointmentMode === "visio"
+        ? APPOINTMENT_MODE_LABELS.visio
+        : settings?.placeLabel ?? (success?.appointmentMode ? APPOINTMENT_MODE_LABELS[success.appointmentMode] : "");
+  const prenom = success?.name.trim().split(/\s+/)[0] ?? "";
+  const contact = (fallbackPhone || fallbackEmail) && (
+    <p>
+      Contact :{" "}
+      {fallbackPhone && <a href={`tel:${fallbackPhone}`}>{fallbackPhone}</a>}
+      {fallbackPhone && fallbackEmail && " · "}
+      {fallbackEmail && <a href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>}
+    </p>
+  );
+
   return (
     <>
       <Stepper steps={steps} current={activeStep} />
       <h3 ref={heading} tabIndex={-1} className="booking__heading">
-        {step === "service" && "Choisissez une prestation"}
-        {step === "date" && "Choisissez une date et un créneau"}
-        {step === "details" && "Vos coordonnées"}
-        {step === "success" && "Réservation enregistrée"}
+        {step === "slot" && "Choisissez votre prestation et votre créneau"}
+        {step === "details" && "Vos informations"}
+        {step === "success" && (success?.confirmed ? `C’est réservé, ${prenom} !` : `Demande envoyée, ${prenom} !`)}
       </h3>
 
-      {(step === "date" || step === "details") && service && (
-        <p className="booking__recap-line">
-          {service.title}
-          {date && slot && ` · ${formatLong(date)} · ${slot}`}
-        </p>
-      )}
-
-      {step === "service" && (
-        <ServiceStep
-          services={services.map((item) => ({
-            id: String(item.id),
-            label: item.title,
-            description: item.description ?? undefined,
-            duration: item.durationMinutes,
-            price: item.price ?? undefined,
-          }))}
-          value={serviceId}
-          onChange={(value) => {
-            setServiceId(value);
-            setDate(undefined);
-            setSlot("");
-          }}
-        />
-      )}
-
-      {step === "date" && (
+      {step === "slot" && (
         <>
-          <DateStep
-            date={date}
-            slot={slot}
-            slots={slots.map((item) => item.startTime)}
-            disabled={disabled}
-            startMonth={minDate}
-            endMonth={maxDate}
-            onDate={(nextDate) => {
-              setDate(nextDate);
-              setSlot("");
-            }}
-            onSlot={(value) => {
-              setSlot(value);
-            }}
-          />
-          {availabilityError && <p role="alert" className="booking__error">{availabilityError}</p>}
-          {slotsLoading && <p role="status" className="booking__hint">Chargement des créneaux…</p>}
-          {!slotsLoading && date && slots.length === 0 && !slotsError && (
-            <p className="booking__hint">Aucun créneau disponible à cette date.</p>
-          )}
-          {slotsError && <p role="alert" className="booking__error">{slotsError}</p>}
-        </>
-      )}
-
-      {step === "details" && (
-        <>
-          {error && (
-            <div role="alert" className="booking__banner booking__banner--error">
-              <p>{error}</p>
-              {(fallbackPhone || fallbackEmail) && (
-                <p>
-                  Contact :{" "}
-                  {fallbackPhone && <a href={`tel:${fallbackPhone}`}>{fallbackPhone}</a>}
-                  {fallbackPhone && fallbackEmail && " · "}
-                  {fallbackEmail && <a href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>}
-                </p>
+          <div className="booking__split">
+            <section aria-labelledby="booking-titre-prestation">
+              <h4 id="booking-titre-prestation" className="booking__subheading">1. Votre prestation</h4>
+              <ServiceStep
+                services={services.map((item) => ({
+                  id: String(item.id),
+                  label: item.title,
+                  tagline: item.tagline ?? undefined,
+                  image: item.image ?? undefined,
+                  description: item.tagline ? undefined : item.description ?? undefined,
+                  duration: item.durationMinutes,
+                  price: item.price ?? undefined,
+                }))}
+                value={serviceId}
+                onChange={(value) => {
+                  setServiceId(value);
+                  setDate(undefined);
+                  setSlot("");
+                }}
+              />
+            </section>
+            <section aria-labelledby="booking-titre-date">
+              <h4 id="booking-titre-date" className="booking__subheading">2. Date et heure</h4>
+              {service ? (
+                <>
+                  <DateStep
+                    date={date}
+                    slot={slot}
+                    slots={slots.map((item) => item.startTime)}
+                    disabled={disabled}
+                    startMonth={minDate}
+                    endMonth={maxDate}
+                    onDate={(nextDate) => {
+                      setDate(nextDate);
+                      setSlot("");
+                    }}
+                    onSlot={(value) => {
+                      setSlot(value);
+                    }}
+                  />
+                  {availabilityError && <p role="alert" className="booking__error">{availabilityError}</p>}
+                  {slotsLoading && <p role="status" className="booking__hint">Chargement des créneaux…</p>}
+                  {!slotsLoading && date && slots.length === 0 && !slotsError && (
+                    <p className="booking__hint">Aucun créneau disponible à cette date.</p>
+                  )}
+                  {slotsError && <p role="alert" className="booking__error">{slotsError}</p>}
+                </>
+              ) : (
+                <p className="booking__hint booking__placeholder">Choisissez d’abord une prestation pour voir les jours disponibles.</p>
               )}
-            </div>
-          )}
-          <DetailsStep
-            extraFields={[]}
-            appointmentModes={settings?.appointmentModes ?? APPOINTMENT_MODES}
-            privacyUrl={settings?.privacyUrl || config.privacyUrl}
-            sending={sending}
-            submitLabel={
-              error
-                ? "Réessayer"
-                : service?.paymentRequired
-                  ? "Continuer vers le paiement"
-                  : "Confirmer la réservation"
-            }
-            onBack={goBack}
-            onSubmit={submit}
-          />
+            </section>
+          </div>
+          <div className="booking__actions booking__actions--bar">
+            <p className="booking__hint" aria-live="polite">
+              {service && date && slot
+                ? `${service.title} · ${formatLong(date)} à ${slot.replace(":", "h")}`
+                : "Choisissez une prestation, une date et une heure."}
+            </p>
+            <button type="button" className="booking__btn" disabled={!canContinue} onClick={() => setStep("details")}>
+              Continuer →
+            </button>
+          </div>
         </>
+      )}
+
+      {step === "details" && service && date && (
+        <div className="booking__split booking__split--details">
+          <aside className="booking__summary" aria-labelledby="booking-titre-recap">
+            <div className="booking__summary-head">
+              <h4 id="booking-titre-recap" className="booking__subheading">Votre réservation</h4>
+              <button type="button" className="booking__link" onClick={goBack}>Modifier</button>
+            </div>
+            <dl className="booking__summary-list">
+              <div><dt>Prestation</dt><dd>{service.title}</dd></div>
+              <div><dt>Date</dt><dd>{formatLong(date)} à {slot.replace(":", "h")}</dd></div>
+              {meta(service) && <div><dt>Durée · tarif</dt><dd>{meta(service)}</dd></div>}
+              {settings?.placeLabel && <div><dt>Lieu</dt><dd>{settings.placeLabel}</dd></div>}
+            </dl>
+            {(settings?.practicalInfo?.length ?? 0) > 0 && (
+              <ul className="booking__infos">
+                {settings!.practicalInfo!.map((info) => <li key={info}>{info}</li>)}
+              </ul>
+            )}
+          </aside>
+          <div>
+            {error && (
+              <div role="alert" className="booking__banner booking__banner--error">
+                <p>{error}</p>
+                {contact}
+              </div>
+            )}
+            <DetailsStep
+              extraFields={[]}
+              appointmentModes={settings?.appointmentModes ?? APPOINTMENT_MODES}
+              privacyUrl={settings?.privacyUrl || config.privacyUrl}
+              sending={sending}
+              splitName={settings?.splitName}
+              messageLabel={settings?.messageLabel}
+              messagePlaceholder={settings?.messagePlaceholder}
+              submitLabel={
+                error
+                  ? "Réessayer"
+                  : service?.paymentRequired
+                    ? "Continuer vers le paiement"
+                    : "Confirmer la réservation"
+              }
+              onBack={goBack}
+              onSubmit={submit}
+            />
+          </div>
+        </div>
       )}
 
       {step === "success" && success && date && service && (
@@ -697,45 +768,33 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
           <dl className="booking__recap">
             <dt>Prestation</dt>
             <dd>{service.title}</dd>
-            <dt>Date</dt>
-            <dd>{formatLong(date)}</dd>
-            <dt>Heure</dt>
-            <dd>{slot}</dd>
-            <dt>Nom</dt>
-            <dd>{success.name}</dd>
+            <dt>Quand</dt>
+            <dd>{formatLong(date)} à {slot.replace(":", "h")}</dd>
+            {meta(service) && (
+              <>
+                <dt>Durée · tarif</dt>
+                <dd>{meta(service)}</dd>
+              </>
+            )}
+            {lieu && (
+              <>
+                <dt>Où</dt>
+                <dd>{lieu}</dd>
+              </>
+            )}
             <dt>E-mail</dt>
             <dd>{success.email}</dd>
-            {success.appointmentMode && (
-              <>
-                <dt>Mode de rendez-vous</dt>
-                <dd>{APPOINTMENT_MODE_LABELS[success.appointmentMode]}</dd>
-              </>
-            )}
-            {success.appointmentMode === "domicile" && (
-              <>
-                <dt>Adresse</dt>
-                <dd>{success.appointmentAddress}</dd>
-              </>
-            )}
           </dl>
-        </div>
-      )}
-
-      {(step === "service" || step === "date") && (
-        <div className="booking__actions">
-          {step === "date" && (
-            <button type="button" className="booking__btn booking__btn--ghost" onClick={goBack}>
-              ← Retour
+          <div className="booking__actions booking__actions--success">
+            {success.confirmed && success.calendar && (
+              <a className="booking__btn" href={success.calendar} download="rendez-vous.ics">
+                Ajouter à mon agenda
+              </a>
+            )}
+            <button type="button" className="booking__btn booking__btn--ghost" onClick={restart}>
+              Nouvelle réservation
             </button>
-          )}
-          <button
-            type="button"
-            className="booking__btn"
-            disabled={!canContinue}
-            onClick={() => setStep(step === "service" ? "date" : "details")}
-          >
-            Continuer →
-          </button>
+          </div>
         </div>
       )}
     </>

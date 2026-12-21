@@ -86,13 +86,16 @@ if (forge.modules.includes("maintenance")) {
 // réglages selon le mode ; boutons vers Cal.com en mode Cal.com), encadré du tableau de bord,
 // e-mail au visiteur quand le client confirme ou annule
 if (moduleActif("reservation")) {
+	// « group » : la page rejoint le dossier Réservations du menu (option connue de l'admin,
+	// absente du type des descripteurs : objet à part pour éviter l'erreur de type)
+	const pageReservations = { path: "/", label: "Gestion des réservations", icon: "calendar-check", group: "Réservations" };
 	plugins.push({
 		id: "forge-reservation",
 		version: "1.0.0",
 		entrypoint: fileURLToPath(new URL("./src/modules/reservation/plugin.ts", import.meta.url)),
 		options: {},
 		capabilities: ["email:send", "content:write"],
-		adminPages: [{ path: "/", label: "Gestion des réservations", icon: "calendar-check", group: "Réservations" }],
+		adminPages: [pageReservations],
 		adminWidgets: [{ id: "reservations", size: "third", title: "Réservations" }],
 	});
 }

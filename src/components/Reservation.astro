@@ -79,7 +79,7 @@ if (reglages.mode === "agenda") {
 const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.telephone }) : t("Contactez-nous.");
 ---
 
-<Section fond={fond} anchor={id} largeur={reglages.mode === "calcom" && reglages.calcomDansLaPage ? "normal" : "etroit"}>
+<Section fond={fond} anchor={id} largeur={reglages.mode === "agenda" || (reglages.mode === "calcom" && reglages.calcomDansLaPage) ? "normal" : "etroit"}>
 	{
 		!reglages.ouvert ? (
 			<p class="text-center text-lg">{t("Les réservations en ligne sont fermées pour le moment.")} {contact}</p>

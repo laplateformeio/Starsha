@@ -3,6 +3,9 @@ export type PayloadBookingService = {
   publicId?: string | null;
   title: string;
   description?: string | null;
+  /** Template La Forge : accroche et vignette */
+  tagline?: string | null;
+  image?: string | null;
   durationMinutes: number;
   price?: string | null;
   priceAmount?: number | null;
@@ -65,6 +68,12 @@ export type PayloadBookingSettings = {
   enabled?: boolean | null;
   /** Lieux de rendez-vous proposés (vide = la question n'est pas posée) */
   appointmentModes?: ("salon" | "domicile" | "visio")[];
+  /** Template La Forge : prénom et nom séparés, champ message, lieu affiché, infos pratiques */
+  splitName?: boolean;
+  messageLabel?: string;
+  messagePlaceholder?: string;
+  placeLabel?: string;
+  practicalInfo?: string[];
   paymentsEnabled?: boolean | null;
   stripeSecretKey?: string | null;
   stripeWebhookSecret?: string | null;

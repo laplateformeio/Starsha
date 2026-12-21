@@ -43,6 +43,7 @@ import type {
 	PayloadBookingException,
 	PayloadBookingReservation,
 } from "./logique/types";
+import { icsReservation } from "./ics";
 import { fusionnerExceptions, lienCalcom, versDisponibilites, versExceptions } from "./saisie";
 
 /** Fuseau horaire des rendez-vous */
@@ -89,6 +90,12 @@ export async function getReglages() {
 		messageConfirmee: str(d.message_confirmee) || t("Votre réservation est confirmée."),
 		messageAttente: str(d.message_attente) || t("Votre demande a bien été reçue. Nous vous confirmons le rendez-vous par e-mail au plus vite."),
 		emailNotification: str(d.email_notification),
+		prenomNom: d.prenom_nom === true,
+		messageLibelle: str(d.message_libelle),
+		messageAide: str(d.message_aide),
+		lieuAffiche: str(d.lieu_affiche),
+		adresseExacte: str(d.adresse_exacte),
+		infosPratiques: str(d.infos_pratiques).split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
 		mode: MODES[str(d.mode)] ?? "agenda",
 		webhook: str(d.webhook_demande),
 		calcom: lienCalcom(d.calcom_lien),
@@ -102,6 +109,9 @@ export type Prestation = {
 	id: string;
 	titre: string;
 	description: string;
+	accroche: string;
+	/** Valeur image EmDash (vignette) */
+	image: Record<string, any> | null;
 	duree: number;
 	places: number;
 	prix: string;
@@ -124,6 +134,8 @@ export async function getPrestations(reglages?: Reglages): Promise<Prestation[]>
 				id,
 				titre: str(d.title),
 				description: str(d.description),
+				accroche: str(d.accroche),
+				image: d.image && typeof d.image === "object" ? d.image : null,
 				duree: entier(d.duree, 60, 5, 720),
 				places: entier(d.places, 1, 1, 500),
 				prix: prixTexte(d.prix_type, d.prix_montant),
@@ -292,8 +304,11 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 	});
 	if (resultat !== "creee") return resultat;
 
-	await prevenir(locals, { prestation, date, heure: startTime, valeurs, lieu, statut, message, reglages, origine });
-	return { statut: 201, corps: { id: requestToken, status: statut === STATUTS.confirmee ? "confirmed" : "pending", message } };
+	await prevenir(locals, { prestation, date, heure: startTime, valeurs, lieu, statut, message, reglages, origine, cle: requestToken });
+	return {
+		statut: 201,
+		corps: { id: requestToken, status: statut === STATUTS.confirmee ? "confirmed" : "pending", message, calendar: cheminAgenda(requestToken) },
+	};
 }
 
 // ── Mode Demande ─────────────────────────────────────────────────────────────
@@ -397,6 +412,7 @@ export async function demander(locals: { emdash?: any }, corps: Data, origine: s
 		reglages,
 		origine,
 		demande: true,
+		cle: requestToken,
 	});
 	return { statut: 201, corps: { ok: true } };
 }
@@ -423,6 +439,50 @@ export async function envoyerWebhook(adresse: string, cle: string, contenu: Reco
 		console.error("[reservation] demande non transmise au webhook :", (err as Error)?.message ?? err);
 		return false;
 	}
+}
+
+// ── Lieu et agenda ───────────────────────────────────────────────────────────
+
+/** Lien du fichier .ics d'une réservation (identifiant secret : la clé de la réservation) */
+export const cheminAgenda = (cle: string) => `/reservation/api/agenda/${cle}.ics`;
+
+/**
+ * Lieu d'un rendez-vous, tel qu'on le donne au visiteur :
+ * à domicile → son adresse ; confirmé → l'adresse exacte (réglages) ; sinon le lieu affiché.
+ */
+export function lieuDuRendezVous(
+	reglages: Pick<Reglages, "adresseExacte" | "lieuAffiche">,
+	r: { confirmee: boolean; mode: AppointmentMode | null; adresseVisiteur?: string },
+) {
+	if (r.mode === "domicile") return `${LIBELLES_LIEUX.domicile}${r.adresseVisiteur ? ` : ${r.adresseVisiteur}` : ""}`;
+	if (r.mode === "visio") return LIBELLES_LIEUX.visio;
+	if (r.confirmee && reglages.adresseExacte) return reglages.adresseExacte.replace(/\s*\r?\n\s*/g, ", ");
+	return reglages.lieuAffiche || (r.mode ? LIBELLES_LIEUX[r.mode] : "");
+}
+
+/** Fichier .ics d'une réservation (null si introuvable) */
+export async function agendaReservation(cle: string, origine: string) {
+	if (!UUID.test(cle)) return null;
+	const { entry } = await getEntreeSysteme("reservations", cle);
+	if (!entry) return null;
+	const d: Data = entry.data ?? {};
+	const reglages = await getReglages();
+	const prestation = (await getPrestations(reglages)).find((p) => p.id === str(d.prestation));
+	const infos = await getInfos();
+	const statut = str(d.statut);
+	const mode = (Object.entries(LIBELLES_LIEUX).find(([, l]) => l === str(d.lieu))?.[0] as AppointmentMode) ?? null;
+	const nomSite = infos.nomCommercial || new URL(origine).host;
+	return icsReservation({
+		uid: `${cle}@${new URL(origine).host}`,
+		date: str(d.date),
+		heure: str(d.heure),
+		duree: prestation?.duree ?? 60,
+		titre: `${str(d.prestation_nom)} — ${nomSite}`,
+		lieu: lieuDuRendezVous(reglages, { confirmee: statut === STATUTS.confirmee, mode, adresseVisiteur: str(d.adresse) }),
+		description: statut === STATUTS.attente ? "En attente de confirmation." : infos.telephone ? `Un empêchement ? ${infos.telephone}` : "",
+		organisateur: nomSite,
+		annulee: statut === STATUTS.annulee,
+	});
 }
 
 // ── E-mails ──────────────────────────────────────────────────────────────────
@@ -462,13 +522,17 @@ async function prevenir(
 		origine: string;
 		/** mode Demande : le créneau n'est pas bloqué, l'entreprise doit vérifier son agenda */
 		demande?: boolean;
+		/** identifiant de la réservation (lien « Ajouter à mon agenda ») */
+		cle: string;
 	},
 ) {
 	const infos = await getInfos();
 	const nomSite = infos.nomCommercial || new URL(r.origine).host;
 	const quand = `${dateLongue(r.date)} à ${r.heure.replace(":", "h")}`;
-	const lieu = r.lieu ? `${LIBELLES_LIEUX[r.lieu]}${r.lieu === "domicile" ? ` : ${r.valeurs.appointmentAddress}` : ""}` : "";
 	const confirmee = r.statut === STATUTS.confirmee;
+	const lieu = lieuDuRendezVous(r.reglages, { confirmee, mode: r.lieu, adresseVisiteur: r.valeurs.appointmentAddress });
+	const lieuEntreprise = lieuDuRendezVous(r.reglages, { confirmee: true, mode: r.lieu, adresseVisiteur: r.valeurs.appointmentAddress });
+	const agenda = new URL(cheminAgenda(r.cle), r.origine).href;
 
 	await envoyer(locals, {
 		to: r.valeurs.email,
@@ -481,7 +545,10 @@ async function prevenir(
 			"",
 			`${r.prestation.titre} — ${quand}`,
 			...(lieu ? [`Lieu : ${lieu}`] : []),
+			...(!confirmee && r.reglages.adresseExacte && r.lieu !== "domicile" ? ["L'adresse exacte vous sera envoyée avec la confirmation."] : []),
 			...(r.prestation.prix ? [`Prix : ${r.prestation.prix}`] : []),
+			...r.reglages.infosPratiques,
+			...(confirmee ? ["", `Ajouter à mon agenda : ${agenda}`] : []),
 			"",
 			"Pour modifier ou annuler, répondez simplement à cet e-mail" + (infos.telephone ? ` ou appelez-nous au ${infos.telephone}.` : "."),
 			"",
@@ -503,7 +570,7 @@ async function prevenir(
 				: "Nouvelle demande de réservation, en attente de votre réponse : admin › Réservations, passez le statut à « Confirmée » ou « Annulée » (le client reçoit un e-mail).",
 			"",
 			`${r.prestation.titre} — ${quand}`,
-			...(lieu ? [`Lieu : ${lieu}`] : []),
+			...(lieuEntreprise ? [`Lieu : ${lieuEntreprise}`] : []),
 			"",
 			r.valeurs.name,
 			r.valeurs.email,
