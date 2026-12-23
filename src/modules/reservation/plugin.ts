@@ -17,10 +17,11 @@
  */
 import { definePlugin } from "emdash";
 import { appliquerMode } from "./admin";
+import { versUtc } from "./ics";
 import { JOURS_SEMAINE, ecrireFermetures, ecrireHoraires, heureCourte, lienCalcom, lireFermetures, lireHoraires } from "./saisie";
 
 type Donnees = Record<string, unknown>;
-type Fiche = { id: string; slug?: string | null; data: Donnees };
+type Fiche = { id: string; slug?: string | null; data: Donnees; createdAt?: string };
 type Bloc = Record<string, unknown>;
 type Ctx = {
 	content?: {
@@ -32,6 +33,7 @@ type Ctx = {
 	site?: { name?: string; url?: string };
 	log: { warn: (m: string, d?: unknown) => void; error: (m: string, d?: unknown) => void };
 	request?: Request;
+	cron?: { schedule: (nom: string, o: { schedule: string }) => Promise<void>; list: () => Promise<{ name: string }[]> };
 };
 
 const texte = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -83,7 +85,7 @@ function lieuPourVisiteur(reglages: Donnees, d: Donnees, confirmee: boolean) {
 }
 
 async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: string | null, origine?: string) {
-	if (statut !== "Confirmée" && statut !== "Annulée") return;
+	if (statut !== "Confirmée" && statut !== "Annulée" && statut !== "Rappel") return;
 	const email = texte(d.email);
 	if (!email || !ctx.email) {
 		ctx.log.warn("Réservation : e-mail au client non envoyé (pas d'adresse ou envoi d'e-mails non configuré)");
@@ -99,7 +101,8 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: stri
 	const telephone = texte(entreprise.telephone);
 	const quand = `${dateLongue(texte(d.date))} à ${texte(d.heure).replace(":", "h")}`;
 	const prestation = texte(d.prestation_nom);
-	const confirmee = statut === "Confirmée";
+	const rappel = statut === "Rappel";
+	const confirmee = statut === "Confirmée" || rappel;
 	const { d: reglages } = await lireReglages(ctx);
 	const lieu = lieuPourVisiteur(reglages, d, confirmee);
 	const base = origine || ctx.site?.url;
@@ -109,11 +112,17 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: stri
 		await ctx.email.send({
 			to: email,
 			replyTo: texte(entreprise.email) || undefined,
-			subject: `${confirmee ? "Réservation confirmée" : "Réservation annulée"} : ${prestation}`,
+			subject: rappel
+				? `Rappel : votre rendez-vous ${prestation}, ${quand}`
+				: `${confirmee ? "Réservation confirmée" : "Réservation annulée"} : ${prestation}`,
 			text: [
 				`Bonjour ${texte(d.nom)},`,
 				"",
-				confirmee ? "Bonne nouvelle : votre réservation est confirmée." : "Votre réservation a été annulée.",
+				rappel
+					? "Petit rappel : nous vous attendons pour votre rendez-vous."
+					: confirmee
+						? "Bonne nouvelle : votre réservation est confirmée."
+						: "Votre réservation a été annulée.",
 				"",
 				`${prestation} — ${quand}`,
 				...(confirmee && lieu ? [`Lieu : ${lieu}`] : []),
@@ -132,6 +141,47 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: stri
 		ctx.log.error("Réservation : e-mail au client non envoyé", { erreur: String((err as Error)?.message ?? err) });
 		return false;
 	}
+}
+
+// ── Rappel la veille ─────────────────────────────────────────────────────────
+
+const HEURE = 3_600_000;
+const TACHE_RAPPELS = "rappels";
+
+/** Programme la vérification des rappels toutes les heures (sans effet si c'est déjà fait) */
+let rappelsProgrammes = false;
+async function programmerRappels(ctx: Ctx) {
+	if (rappelsProgrammes || !ctx.cron) return;
+	const taches = await ctx.cron.list();
+	if (!taches.some((t) => t.name === TACHE_RAPPELS)) await ctx.cron.schedule(TACHE_RAPPELS, { schedule: "@hourly" });
+	rappelsProgrammes = true;
+}
+
+/**
+ * Rappel par e-mail aux visiteurs dont le rendez-vous confirmé est dans moins de 24 h (et plus d'1 h).
+ * Une seule fois par réservation (case technique « rappel_envoye »). Pas de rappel pour une réservation
+ * faite moins de 36 h avant le rendez-vous : l'e-mail de confirmation vient d'arriver.
+ */
+export async function envoyerRappels(ctx: Ctx, maintenant = Date.now()) {
+	const { d: reglages, mode } = await lireReglages(ctx);
+	if (mode === "calcom" || reglages.rappel === false || !ctx.content?.update) return 0;
+	let envoyes = 0;
+	for (const r of await toutes(ctx, "reservations")) {
+		const d = r.data;
+		if (texte(d.statut) !== "Confirmée" || d.rappel_envoye === true) continue;
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(texte(d.date)) || !/^\d{2}:\d{2}$/.test(texte(d.heure))) continue;
+		const debut = versUtc(texte(d.date), texte(d.heure)).getTime();
+		const reste = debut - maintenant;
+		if (reste <= HEURE || reste > 24 * HEURE) continue;
+		const creee = r.createdAt ? Date.parse(r.createdAt) : 0;
+		if (creee && debut - creee < 36 * HEURE) {
+			await ctx.content.update("reservations", r.id, { rappel_envoye: true });
+			continue;
+		}
+		if (await prevenirVisiteur(ctx, d, "Rappel", r.slug)) envoyes++;
+		await ctx.content.update("reservations", r.id, { rappel_envoye: true });
+	}
+	return envoyes;
 }
 
 // ── Onglets ──────────────────────────────────────────────────────────────────
@@ -310,6 +360,7 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 			},
 			{ type: "number_input", action_id: "delai_min", label: "Réservation au plus tard … jours avant (0 = le jour même)", min: 0, max: 365, initial_value: Number(d.delai_min ?? 0), condition: hors("calcom") },
 			{ type: "number_input", action_id: "delai_max", label: "Réservation au plus tôt … jours à l'avance", min: 1, max: 730, initial_value: Number(d.delai_max ?? 90), condition: hors("calcom") },
+			{ type: "toggle", action_id: "rappel", label: "Envoyer un rappel par e-mail la veille du rendez-vous", description: "Aux réservations confirmées, environ 24 h avant (une seule fois).", initial_value: d.rappel !== false, condition: hors("calcom") },
 			{ type: "toggle", action_id: "prenom_nom", label: "Demander le prénom et le nom séparément", initial_value: d.prenom_nom === true, condition: hors("calcom") },
 			{ type: "text_input", action_id: "message_libelle", label: "Libellé du champ message", placeholder: "Message", initial_value: texte(d.message_libelle), condition: hors("calcom") },
 			{ type: "text_input", action_id: "message_aide", label: "Texte d'aide du champ message", placeholder: "ex. Zones sensibles, grossesse, allergies, première fois…", initial_value: texte(d.message_aide), condition: hors("calcom") },
@@ -470,6 +521,7 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 			message_attente: texte(v.message_attente),
 			email_notification: email,
 			prenom_nom: v.prenom_nom === true,
+			rappel: v.rappel !== false,
 			message_libelle: texte(v.message_libelle).slice(0, 80),
 			message_aide: texte(v.message_aide).slice(0, 160),
 			lieu_affiche: texte(v.lieu_affiche).slice(0, 160),
@@ -511,6 +563,7 @@ export function createPlugin() {
 				handler: async (routeCtx) => {
 					const ctx = routeCtx as unknown as Ctx;
 					try {
+						await programmerRappels(ctx).catch((err) => ctx.log.warn("Réservations : rappels non programmés", { erreur: String(err) }));
 						if (routeCtx.ui?.surface === "dashboard-widget") return { blocks: await encadre(ctx) };
 						const action = (routeCtx.input ?? {}) as { type?: string; action_id?: string; value?: unknown; values?: Donnees };
 						if (action.type === "block_action" && (action.action_id === "confirmer" || action.action_id === "annuler")) {
@@ -534,6 +587,15 @@ export function createPlugin() {
 			},
 		},
 		hooks: {
+			// Nouveau site (forge init) : rappels programmés tout de suite ; sinon, à la première ouverture de l'admin
+			"plugin:install": async (_event, ctx) => {
+				await programmerRappels(ctx as unknown as Ctx);
+			},
+			cron: async (event, ctx) => {
+				if (event.name !== TACHE_RAPPELS) return;
+				const envoyes = await envoyerRappels(ctx as unknown as Ctx);
+				if (envoyes) ctx.log.info?.(`Réservations : ${envoyes} rappel(s) envoyé(s)`);
+			},
 			"content:beforeSave": async (event, ctx) => {
 				if (event.collection !== "reservations" || event.isNew || !event.id) return;
 				const actuelle = await ctx.content?.get("reservations", event.id);
