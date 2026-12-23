@@ -427,6 +427,7 @@ export interface Abonne {
   title: string;
   statut?: "Inscrit" | "Désinscrit";
   source?: string;
+  consentement?: string;
   synchro?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -599,6 +600,24 @@ export interface ReglagesPaiement {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface ReglagesDonnee {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  email_droits?: string;
+  duree_reservations?: number;
+  duree_inscriptions?: number;
+  duree_paiements?: number;
+  duree_desinscrits?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
     infos: Info;
@@ -628,5 +647,6 @@ declare module "emdash" {
     produits: Produit;
     paiements: Paiement;
     reglages_paiement: ReglagesPaiement;
+    reglages_donnees: ReglagesDonnee;
   }
 }

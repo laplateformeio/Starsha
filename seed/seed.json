@@ -474,6 +474,73 @@
 			]
 		},
 		{
+			"slug": "reglages_donnees",
+			"label": "Durées de conservation",
+			"labelSingular": "Durées de conservation",
+			"supports": [],
+			"sortOrder": 90,
+			"icon": "shield-check",
+			"group": "Données personnelles",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Titre interne",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "email_droits",
+					"label": "E-mail pour exercer ses droits (affiché dans la politique de confidentialité ; vide = e-mail de l'entreprise) · commun à toutes les langues",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "duree_reservations",
+					"label": "Réservations : supprimées … mois après le rendez-vous (CNIL : 36) · commun à toutes les langues",
+					"type": "integer",
+					"defaultValue": 36,
+					"translatable": false,
+					"validation": {
+						"min": 1,
+						"max": 120
+					}
+				},
+				{
+					"slug": "duree_inscriptions",
+					"label": "Inscriptions aux événements : supprimées … mois après l'événement (CNIL : 36) · commun à toutes les langues",
+					"type": "integer",
+					"defaultValue": 36,
+					"translatable": false,
+					"validation": {
+						"min": 1,
+						"max": 120
+					}
+				},
+				{
+					"slug": "duree_paiements",
+					"label": "Paiements : supprimés … mois après le paiement (10 ans minimum, obligation comptable : 120) · commun à toutes les langues",
+					"type": "integer",
+					"defaultValue": 120,
+					"translatable": false,
+					"validation": {
+						"min": 120,
+						"max": 240
+					}
+				},
+				{
+					"slug": "duree_desinscrits",
+					"label": "Désinscrits de la newsletter : supprimés … jours après la désinscription (0 = la nuit suivante) · commun à toutes les langues",
+					"type": "integer",
+					"defaultValue": 0,
+					"translatable": false,
+					"validation": {
+						"min": 0,
+						"max": 365
+					}
+				}
+			]
+		},
+		{
 			"slug": "heros",
 			"label": "En-têtes de page",
 			"labelSingular": "En-tête",
@@ -1687,6 +1754,11 @@
 					"slug": "source",
 					"label": "Page d'inscription",
 					"type": "string"
+				},
+				{
+					"slug": "consentement",
+					"label": "Preuve de l'accord (date, texte de la case cochée, page) — RGPD, ne pas modifier",
+					"type": "text"
 				},
 				{
 					"slug": "synchro",
@@ -3023,120 +3095,9 @@
 				"slug": "politique-confidentialite",
 				"status": "published",
 				"data": {
-					"title": "Politique de confidentialité",
-					"titre": "",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "[MODÈLE LA FORGE — à compléter et valider par le client, qui en reste responsable.]"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Responsable du traitement"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Le responsable du traitement des données collectées sur ce site est [raison sociale], [adresse], joignable à [e-mail]."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Données collectées"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Via le formulaire de contact : nom, adresse e-mail, téléphone (facultatif) et message. Ces données servent uniquement à répondre à votre demande."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Durée de conservation"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Les messages sont conservés [durée, ex. 3 ans] à compter du dernier contact, puis supprimés."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Cookies et contenus externes"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Ce site n'utilise pas de cookie publicitaire. La carte Google Maps n'est chargée qu'après votre accord ; Google peut alors déposer ses propres cookies. Vous pouvez modifier votre choix à tout moment via le lien « Gérer les cookies » en bas de page."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Vos droits"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et d'opposition. Pour l'exercer, écrivez à [e-mail]. Vous pouvez également introduire une réclamation auprès de la CNIL (cnil.fr)."
-								}
-							]
-						}
-					]
+					"title": "Politique de confidentialité — informations complémentaires",
+					"titre": "Informations complémentaires",
+					"contenu": []
 				}
 			},
 			{
@@ -3268,120 +3229,9 @@
 				"slug": "politique-confidentialite",
 				"status": "published",
 				"data": {
-					"title": "Privacy policy",
-					"titre": "",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "[LA FORGE TEMPLATE — to be completed and approved by the client, who remains responsible for it.]"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Data controller"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The controller of the data collected on this website is [company name], [address], reachable at [email]."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Data collected"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Through the contact form: name, email address, phone number (optional) and message. This data is only used to answer your request."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Retention period"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Messages are kept for [period, e.g. 3 years] from the last contact, then deleted."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Cookies and external content"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "This website uses no advertising cookies. The Google Maps map is only loaded after your consent; Google may then set its own cookies. You can change your choice at any time with the “Manage cookies” link at the bottom of the page."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Your rights"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "You have the right to access, rectify, erase, restrict and object to the processing of your data. To exercise these rights, write to [email]. You may also lodge a complaint with the CNIL (cnil.fr), the French data protection authority."
-								}
-							]
-						}
-					]
+					"title": "Privacy policy — additional information",
+					"titre": "Additional information",
+					"contenu": []
 				},
 				"locale": "en",
 				"translationOf": "politique-confidentialite"
@@ -3539,6 +3389,21 @@
 					"intro_commande_envoyee": "",
 					"intro_inscription_agenda": "",
 					"intro_newsletter_bienvenue": ""
+				}
+			}
+		],
+		"reglages_donnees": [
+			{
+				"id": "donnees-reglages",
+				"slug": "reglages",
+				"status": "published",
+				"data": {
+					"title": "Durées de conservation (RGPD)",
+					"email_droits": "",
+					"duree_reservations": 36,
+					"duree_inscriptions": 36,
+					"duree_paiements": 120,
+					"duree_desinscrits": 0
 				}
 			}
 		],
