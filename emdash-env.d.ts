@@ -381,6 +381,8 @@ export interface PrestationsResa {
   places?: number;
   prix_type?: "Pas de prix affiché" | "Gratuit" | "Prix fixe" | "À partir de";
   prix_montant?: number;
+  paiement?: "Pas de paiement en ligne" | "Paiement complet" | "Acompte";
+  acompte?: number;
   ordre?: number;
   horaires?: { "jour": "Lundi" | "Mardi" | "Mercredi" | "Jeudi" | "Vendredi" | "Samedi" | "Dimanche"; "debut": string; "fin": string }[];
   exceptions?: { "date": string; "type": "Fermé" | "Ouvert (horaires ci-dessous)"; "debut"?: string | null; "fin"?: string | null }[];
@@ -413,7 +415,7 @@ export interface Reservation {
   slug: string | null;
   status: string;
   title: string;
-  statut?: "En attente" | "Confirmée" | "Annulée";
+  statut?: "En attente" | "Confirmée" | "Annulée" | "Paiement en attente";
   nom: string;
   email: string;
   telephone?: string;
@@ -423,6 +425,10 @@ export interface Reservation {
   lieu?: string;
   adresse?: string;
   message?: string;
+  paiement?: string;
+  montant_paye?: number;
+  stripe_session?: string;
+  stripe_paiement?: string;
   prestation: string;
   place?: number;
   rappel_envoye?: boolean;
@@ -496,6 +502,77 @@ export interface Bandeau {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface Produit {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  description?: string;
+  image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  prix: number;
+  vente?: "Paiement unique" | "Abonnement mensuel" | "Abonnement annuel";
+  nature?: "Service ou bon cadeau" | "Objet à livrer" | "Fichier à télécharger";
+  frais_port?: number;
+  fichier?: { id: string; url?: string; src?: string; filename?: string; mimeType?: string; size?: number; provider?: string; meta?: Record<string, unknown> };
+  stock?: number;
+  ordre?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Paiement {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  statut?: string;
+  type?: string;
+  produit?: string;
+  montant?: number;
+  nom?: string;
+  email?: string;
+  telephone?: string;
+  adresse_livraison?: string;
+  envoye?: boolean;
+  reference?: string;
+  produit_id?: string;
+  stripe_paiement?: string;
+  stripe_abonnement?: string;
+  stripe_client?: string;
+  lien?: string;
+  telechargements?: number;
+  langue?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface ReglagesPaiement {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  intro?: string;
+  cgv?: string;
+  pays?: ("France" | "Belgique" | "Suisse" | "Luxembourg" | "Monaco" | "Allemagne" | "Espagne" | "Italie" | "Pays-Bas" | "Portugal" | "Royaume-Uni" | "États-Unis" | "Canada")[];
+  jours_telechargement?: number;
+  email_notification?: string;
+  traductions?: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
     infos: Info;
@@ -521,5 +598,8 @@ declare module "emdash" {
     reservations: Reservation;
     reglages_resa: ReglagesResa;
     bandeau: Bandeau;
+    produits: Produit;
+    paiements: Paiement;
+    reglages_paiement: ReglagesPaiement;
   }
 }
