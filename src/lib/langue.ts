@@ -58,6 +58,9 @@ export const locale = (code = langue()) => infoLangue(code).intl;
 export const estDefaut = (code = langue()) => code === LANGUE_DEFAUT;
 
 /** Texte traduit (la clé est la phrase en français) */
+/** Dictionnaire d'une langue (pour un composant côté navigateur, ex. formulaire de réservation) ; vide en langue par défaut */
+export const dictionnaire = (code = langue()): Record<string, string> => (code === LANGUE_DEFAUT ? {} : (dictionnaires[code] ?? {}));
+
 export function t(phrase: string, valeurs?: Record<string, string | number>, code = langue()): string {
 	const texte = (code === LANGUE_DEFAUT ? undefined : dictionnaires[code]?.[phrase]) ?? phrase;
 	return valeurs ? texte.replace(/\{(\w+)\}/g, (m, k) => (k in valeurs ? String(valeurs[k]) : m)) : texte;

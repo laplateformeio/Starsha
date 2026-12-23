@@ -1,0 +1,17 @@
+{
+	"id": "donnees",
+	"label": "Données personnelles (RGPD)",
+	"description": "Politique de confidentialité générée selon les modules et les fournisseurs, suppression automatique selon les durées de conservation, page « Demandes des personnes » (chercher, exporter, effacer les données d'une personne).",
+	"required": true,
+	"dependsOn": [
+		"core",
+		"infos"
+	],
+	"components": [
+		"PolitiqueConfidentialite.astro",
+		"NoteDonnees.astro"
+	],
+	"pages": [
+		"donnees"
+	]
+}

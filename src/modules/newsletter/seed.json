@@ -158,6 +158,11 @@
 					"type": "string"
 				},
 				{
+					"slug": "consentement",
+					"label": "Preuve de l'accord (date, texte de la case cochée, page) — RGPD, ne pas modifier",
+					"type": "text"
+				},
+				{
 					"slug": "synchro",
 					"label": "Envoi vers l'outil de newsletter (Brevo, Resend…)",
 					"type": "string"

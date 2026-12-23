@@ -1,0 +1,44 @@
+---
+/** Retour de Stripe après un achat (module paiement) : /boutique/merci?session=cs_… */
+import { lien, t } from "../../lib/langue";
+import Layout from "../../layouts/Layout.astro";
+import TitrePage from "../../components/TitrePage.astro";
+import Section from "../../components/ui/Section.astro";
+import Button from "../../components/ui/Button.astro";
+import { retourCommande } from "../../modules/paiement/data";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+const origine = process.env.SITE_URL || Astro.url.origin;
+const r = await retourCommande(Astro.locals as any, Astro.url.searchParams.get("session") ?? "", origine);
+---
+
+<Layout title={t("Merci pour votre commande")} description={t("Confirmation de votre commande.")} robots="noindex">
+	{
+		r?.paye ? (
+			<>
+				<TitrePage titre={r.abonnement ? t("Merci, votre abonnement est actif") : t("Merci pour votre commande")} intro={r.produit ? r.produit.titre : undefined} />
+				<Section largeur="etroit">
+					<div class="space-y-4 text-lg">
+						<p>{r.email ? t("Un e-mail de confirmation vous est envoyé à {email}.", { email: r.email }) : t("Un e-mail de confirmation vous est envoyé.")}</p>
+						{r.produit?.nature === "livraison" && <p>{t("Nous vous prévenons dès l'envoi de votre colis.")}</p>}
+						{r.telechargement && (
+							<p><a href={r.telechargement} class="inline-flex items-center justify-center gap-2 rounded-bouton bg-primaire px-6 py-3 font-semibold text-primaire-texte hover:bg-primaire-fonce">{t("Télécharger mon fichier")}</a></p>
+						)}
+						{r.espace && <p><a class="underline" href={r.espace}>{t("Gérer mon abonnement (carte, factures, résiliation)")}</a></p>}
+						<p class="pt-4"><Button href="/boutique" label={t("Retour à la boutique")} variante="secondaire" /></p>
+					</div>
+				</Section>
+			</>
+		) : (
+			<>
+				<TitrePage titre={t("Commande en cours de vérification")} />
+				<Section largeur="etroit">
+					<p class="text-lg">{t("Nous n'avons pas encore la confirmation du paiement. Si vous avez payé, vous recevrez un e-mail dans quelques minutes.")}</p>
+					<p class="mt-6"><a class="underline" href={lien("/boutique")}>{t("Retour à la boutique")}</a></p>
+				</Section>
+			</>
+		)
+	}
+</Layout>

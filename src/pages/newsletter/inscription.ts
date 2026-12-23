@@ -1,6 +1,6 @@
 /** POST /newsletter/inscription — formulaire du bloc <Newsletter /> (module newsletter). */
 import type { APIRoute } from "astro";
-import { abonner } from "../../modules/newsletter/data";
+import { abonner, getBlocNewsletter } from "../../modules/newsletter/data";
 import { cheminSur } from "../../lib/securite";
 
 export const prerender = false;
@@ -17,7 +17,10 @@ export const POST: APIRoute = async ({ request, locals, redirect, url }) => {
 	if (!EMAIL.test(email) || f.get("accord") !== "oui") return retour("erreur-champs");
 
 	try {
-		return retour(await abonner(locals as any, { email, source: chemin }, url.origin));
+		// Preuve du consentement (RGPD) : date, texte exact de la case cochée, page
+		const { texteAccord } = await getBlocNewsletter();
+		const consentement = `${new Date().toISOString()} · case cochée « ${texteAccord} » · formulaire newsletter, page ${chemin}`;
+		return retour(await abonner(locals as any, { email, source: chemin, consentement }, url.origin));
 	} catch (err) {
 		console.error("[newsletter] erreur d'inscription :", err);
 		return retour("erreur");

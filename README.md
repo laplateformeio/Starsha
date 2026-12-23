@@ -91,6 +91,7 @@ Les **titres de section** (« Ce que nous faisons », « Nos réalisations »…
 | `<CompteARebours section="…" />` | Offre à durée limitée : titre, texte, grand compte à rebours, bouton ; disparaît à la date de fin | Offre à durée limitée |
 | `<Etapes titre="…" parcours="principal" numeros />` | Suite d'étapes numérotées reliées par une ligne (« Comment se passe votre séance »), avec icône ou numéro | Étapes |
 | `<Agenda titre="…" nombre={3} />` | Les prochains événements (ex. sur l'accueil) ; disparaît s'il n'y en a aucun | Agenda |
+| `<Boutique titre="…" />` | Produits en vente avec bouton « Acheter » / « S'abonner » (paiement Stripe) ; module paiement, éteint par défaut | Boutique › Produits |
 | `<Reseaux titre="…" limite={8} filtres />` | Carrousel des publications (vidéos, photos) avec filtres par réseau | Réseaux sociaux |
 | `<Header />`, `<Footer />` | En-tête (menu, logo, téléphone), pied de page (coordonnées, horaires, réseaux) | Informations (logo), Menus, Réglages (nom du site) |
 
@@ -116,6 +117,37 @@ Quand on pose un composant sur une page avec un identifiant de section, le clien
 Pour qu'un nouveau composant soit réglable : ajouter la prop `section`, puis `const r = await getSection(section)` (`src/lib/sections.ts`), passer `reglage={r}` à `<Section>` et utiliser `r.titre ?? titre`, `r.intro ?? intro`, `r.surtitre` (voir `Services.astro`).
 
 ---
+
+## Les e-mails
+
+Deux circuits, tous deux réglés **dans le `.env`** (rien dans le code ni dans l'admin) :
+
+| Circuit | Sert à | Réglage |
+|---|---|---|
+| **SMTP** (n'importe quel fournisseur : Brevo, OVH, Google, Resend…) | **Tous** les e-mails envoyés par le site : formulaires (contact, devis), réservations et rappels, inscriptions à l'agenda, boutique, bienvenue newsletter, maintenance, invitations de l'admin | `EMAIL_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`, `_FROM_EMAIL`, `_FROM_NAME` (et `_REPLY_TO` facultatif) |
+| **Brevo** (API) | Les **newsletters** : chaque inscription rejoint la liste Brevo du client, qui écrit et envoie ses campagnes dans Brevo | `NEWSLETTER_OUTIL=brevo`, `BREVO_API_KEY`, `BREVO_LISTE` |
+
+- **À la mise en ligne** : remplir `EMAIL_SMTP_*`, valider le domaine du client chez le fournisseur (SPF/DKIM, sinon spam), expéditeur `noreply@domaine-du-client.fr`, puis tester : admin › Settings › Email › « Send Test Email ». Le même compte Brevo peut servir aux deux circuits (SMTP Brevo : `smtp-relay.brevo.com`, identifiant et clé **SMTP** ; API : clé **API** `xkeysib-…`).
+- **Laisser vide l'admin › Paramètres › E-mail** : un réglage enregistré là passe avant le `.env`. Les clients (rôle Éditeur) n'y ont pas accès.
+- **SMTP non configuré** : aucun e-mail ne part, et l'encadré « Besoin d'aide ? » du tableau de bord affiche « Les e-mails du site ne partent pas ». En local (`pnpm dev`), les e-mails s'affichent dans le terminal.
+- **Mise en page** (module `emails`, toujours allumé) : juste avant l'envoi, chaque e-mail reçoit une version HTML — bandeau avec le **logo**, **couleur** du site, détails dans un encadré, liens « Texte : https://… » en **boutons**, pied de page avec les coordonnées. Le texte simple part avec (messageries sans HTML). Concerne tous les e-mails, y compris ceux des formulaires de contact et de devis (mis en français au passage : « Nouvelle demande : Contact », date lisible, « Répondez à cet e-mail »). Les e-mails de connexion de l'admin ne sont pas touchés (EmDash les protège). Si la mise en page échoue, l'e-mail part quand même en texte simple.
+- **Réglages du client** : admin › **E-mails** — logo (vide = celui de « Informations de l'entreprise »), couleur (vide = couleur principale du site : module apparence, sinon `--color-primaire` de `src/styles/global.css`), **signature** (remplace « À bientôt, Nom de l'entreprise »), **texte du bas** (horaires, slogan…), et un **petit mot** facultatif par e-mail (réservation reçue, confirmée, rappel, annulée ; commande, abonnement, commande envoyée ; inscription à un événement ; bienvenue newsletter). Le petit mot s'ajoute sous la phrase principale, jamais à la place des informations (date, lieu, liens). Traduisibles : un e-mail en anglais n'utilise que les textes traduits en anglais.
+- **Formulaires de contact et de devis** : chaque demande part à l'**e-mail de l'entreprise** (admin › Informations de l'entreprise › E-mail) — celui du moment : il suffit de le changer là. (L'admin des formulaires n'a pas de réglage d'adresse ; `pnpm forge setup-forms` active l'envoi en créant les formulaires, le module emails le redirige ensuite vers l'e-mail de l'entreprise.) Les demandes restent aussi dans admin › Forms › Submissions.
+- Technique : `src/modules/emails/` — `mise-en-forme.ts` (fonctions testées dans `emails.test.ts`), `plugin.ts` (hook `email:beforeSend`). Dans le texte d'un e-mail au visiteur, `marqueEmail("reservation-confirmee", langue)` (`src/lib/emails-marques.ts`) marque l'endroit du petit mot ; pour un nouveau type d'e-mail : l'ajouter à `TypeEmail`, à `INTROS` (`plugin.ts`) et un champ `intro_…` dans `seed.json`. Aperçu en local : `/_emdash/api/dev/emails` (connecté à l'admin) donne les derniers e-mails avec leur HTML.
+- Les adresses qui **reçoivent** : l'e-mail de l'entreprise (admin › Informations de l'entreprise) pour les formulaires, réservations et ventes (sauf adresse propre dans les réglages d'un module) ; `FORGE_EMAIL_MAINTENANCE` pour la maintenance.
+
+## Données personnelles (RGPD)
+
+Module `donnees`, toujours allumé. Modèle La Forge inspiré des recommandations de la CNIL : **à faire relire une fois par un juriste pour l'agence** ; chaque client reste responsable de ses traitements.
+
+- **Politique de confidentialité générée** (`/politique-de-confidentialite`, `src/modules/donnees/politique.ts`) d'après l'état réel du site : modules allumés (contact, devis, réservation, agenda, newsletter, boutique, blog, réseaux), fournisseurs du `.env` (SMTP reconnu d'après `EMAIL_SMTP_HOST`, Brevo, Stripe), Cal.com, carte, hébergeur (Informations de l'entreprise), durées de conservation, e-mail pour exercer ses droits. Transferts hors UE signalés automatiquement (Resend, Stripe, Cal.com, hébergeur américain…). Traduite. Le client ajoute ses propres paragraphes dans Pages du site › Textes de page › « politique-confidentialite » (affichés à la fin, « Informations complémentaires »).
+- **Note d'information sous chaque formulaire** (`<NoteDonnees pour="contact|devis|reservation|newsletter|boutique" />`) : à quoi servent les données, durée, lien vers la politique — exigée par la CNIL au moment de la collecte.
+- **Durées de conservation** (admin › Données personnelles › Durées de conservation ; défauts CNIL) : réservations 3 ans après le rendez-vous, inscriptions 3 ans après l'événement, paiements 10 ans (minimum imposé : obligation comptable), désinscrits de la newsletter effacés la nuit suivante, corbeille de ces rubriques vidée après 30 jours. **Suppression automatique chaque nuit** (tâche EmDash « nettoyage », `@daily`), ou bouton « Nettoyer maintenant ». Messages des formulaires : durée réglée sur chaque formulaire (admin › Forms › Retention, 3 ans par défaut), nettoyés par le plugin Formulaires.
+- **Demandes des personnes** (page de l'admin, accessible au client) : chercher par e-mail tout ce que le site garde (réservations, inscriptions, newsletter avec la preuve de l'accord, paiements, messages des formulaires), **Exporter** (`/donnees/export.json`, fichier à envoyer à la personne — droit d'accès) et **Tout effacer** (suppression définitive, y compris dans Brevo/Resend pour la newsletter et les fichiers joints des formulaires ; les paiements restent pour la comptabilité, sans téléphone ni adresse). Réponse attendue sous un mois.
+- **Newsletter** : simple opt-in (légal en France) — case non cochée + **preuve gardée** sur chaque abonné (date, texte exact de la case, page) ; l'e-mail de bienvenue contient le lien de désinscription.
+- **Cookies** : aucun contenu externe ni police chargé sans accord (vérifié : aucune ressource tierce dans les pages). La catégorie « Mesure d'audience » n'apparaît dans le bandeau que si le site en a une : `forge.config.json › "mesureAudience": true` (la politique le mentionne alors).
+- Reste à faire par client, hors site : CGV si boutique, contrat de sous-traitance (La Forge hébergeur/mainteneur), registre des traitements (la politique générée en donne la base).
+- Technique : `registre.ts` (où sont les données, durées par défaut — testé dans `donnees.test.ts`), `serveur.ts` (chercher, exporter, effacer, nettoyer, via le runtime EmDash), `plugin.ts` (page et tâche de nuit). Nouveau module qui collecte des données : l'ajouter dans `STOCKS` (`registre.ts`) et dans `politique.ts`.
 
 ## Le module blog
 
@@ -258,6 +290,84 @@ Cocher **« Inscription sur le site »** et indiquer un **nombre de places par d
 - Pour un événement **payant**, utiliser plutôt « Lien d'inscription externe » (HelloAsso, Billetweb…).
 - Technique : `src/modules/agenda/inscriptions.ts` (règles, e-mails), `recurrence.ts` (calcul des dates), `src/lib/emdash-serveur.ts` (écriture en base depuis une page publique — détail interne d'EmDash, **à revérifier après une mise à jour d'EmDash**).
 
+## Le module réservation (prise de rendez-vous)
+
+Repris du projet **laforge-booking** de Mourtalla Sall (Next.js + Payload, projet terminé : c'est désormais ici qu'il évolue) : son formulaire React et ses règles de calcul (créneaux, places, jours particuliers, jeton anti-robots) sont gardés tels quels ; Payload est remplacé par les rubriques EmDash.
+
+Ses **trois modes**, au choix du client (Réglages des réservations › **Mode de réservation**) :
+
+| Mode | Pour qui | Ce qui se passe |
+|---|---|---|
+| **Agenda du site** (défaut ; `payload` chez lui) | Le client gère ses rendez-vous dans le site | Le site ne propose que les créneaux libres et attribue les places. Confirmation automatique ou à la main. |
+| **Demande** (`request`) | Le client tient son agenda ailleurs (papier, logiciel métier) | Le visiteur propose un créneau parmi les horaires d'ouverture (les places ne sont **pas** comptées). La demande est rangée dans Réservations (« Demande · … », En attente), l'entreprise reçoit un e-mail, et elle peut partir vers un **webhook** (Zapier, Make, CRM…) réglé dans « Mode Demande : envoyer aussi… ». |
+| **Cal.com** (`calcom`) | Le client a déjà un compte Cal.com (relié à son Google Agenda / Outlook) | Le calendrier Cal.com s'affiche dans la page ou dans une fenêtre (bouton). Tout se gère chez Cal.com ; rien n'est enregistré dans le site. Le calendrier ne se charge qu'**après l'accord du visiteur** (case à cocher : Cal.com est un service extérieur), avec le lieu du rendez-vous si des lieux sont proposés. |
+
+Dans l'admin, tout se fait depuis la page **Gestion des réservations**, rangée dans le dossier **Réservations** du menu (option `group` de la page). En mode Cal.com, ce dossier n'a plus d'autre rubrique visible : EmDash met alors la page dans la section Plugins.
+
+| Onglet | Modes | Contenu |
+|---|---|---|
+| **À valider** | Agenda du site, Demande | Réservations en attente à venir : date, nom, prestation, contact, boutons **Confirmer** / **Annuler** (avec confirmation) → le visiteur reçoit un e-mail. |
+| **Planning** | Agenda du site, Demande | Semaine du lundi au dimanche, jour par jour (heure, nom, prestation, statut « Confirmé » / « À confirmer », lien vers la fiche) ; semaine précédente / suivante. |
+| **Réglages** | tous | Choix du **mode** (boutons radio), puis **seuls les réglages de ce mode** : Agenda du site → confirmation automatique, lieux, horaires par jour, fermetures, délais, messages, e-mail ; Demande → la même chose sans confirmation automatique, plus le webhook ; Cal.com → lien, affichage, texte du bouton. |
+
+En mode **Cal.com**, la page montre les boutons « Mes rendez-vous sur Cal.com », « Mes horaires », « Mes prestations » puis les réglages Cal.com, sans onglets. Astuce pour le client : l'option **« Requires confirmation »** d'un type d'événement Cal.com (réglages avancés) met chaque rendez-vous en attente jusqu'à sa validation.
+
+Saisie des horaires (un champ par jour) : `9h-12h, 14h-18h`, vide = fermé. Fermetures, une par ligne : `25/12/2026` (fermé), `du 01/08/2027 au 15/08/2027` (fermé, inclus), `27/12/2026 : 10h-16h` (ouvert exceptionnellement). Une saisie illisible est signalée et **rien n'est enregistré**.
+
+Menu de l'admin (`src/modules/reservation/admin.ts`) :
+- la fiche « Réglages des réservations » est **toujours masquée** (remplacée par l'onglet Réglages) ;
+- **Prestations réservables** (durée, personnes en même temps sur un créneau, prix, ordre, horaires propres — vide = horaires généraux —, jours particuliers ; brouillon = pas proposée) et **Réservations** (une fiche par rendez-vous, historique complet ; changer le statut dans la fiche envoie aussi l'e-mail) : visibles en Agenda du site et Demande, **masquées en mode Cal.com** (fiches gardées, elles reviennent si on change de mode) ;
+- mis à jour à l'enregistrement des réglages (recharger la page) et au démarrage (`src/lib/modules-admin.ts` appelle le `synchroniser()` de tout module qui a un `admin.ts`).
+
+Encadré du **tableau de bord** : nombre à confirmer et rendez-vous du jour, bouton « Gérer les réservations » (en mode Cal.com : bouton vers Cal.com).
+
+- Page **`/reservation`**, ou le bloc ailleurs : `<Reservation />` (`fond`, `id` en option). Couleurs et arrondis : ceux du thème du site.
+- **Parcours en 3 étapes** (mode Agenda du site) : 1. **Créneau** — la prestation (photo, accroche, durée · prix) et le calendrier (jours fermés et hors délai grisés, créneaux libres) **côte à côte** dès que le formulaire est assez large ; 2. **Vos informations** — coordonnées, avec le **récapitulatif** à côté (prestation, date, durée · tarif, lieu affiché, infos pratiques, « Modifier ») ; 3. **Confirmation** — « C'est réservé, Camille ! » (ou « Demande envoyée » si elle attend validation), boutons **« Ajouter à mon agenda »** (fichier `.ics`, si confirmée) et « Nouvelle réservation ».
+- Réglages de ce parcours (onglet Réglages) : **prénom et nom séparés**, **libellé et texte d'aide du champ message** (ex. « Quelque chose à me signaler ? »), **lieu affiché** (ex. « Quartier Périer / Prado, Marseille »), **adresse exacte** (envoyée **seulement** dans l'e-mail de confirmation et le fichier agenda d'une réservation confirmée, jamais affichée sur le site), **infos pratiques** (une par ligne, ex. « Règlement sur place »). Sur chaque prestation : **photo** (vignette 128 px en WebP) et **accroche**.
+- Vignettes et images du site : `sharp` est une dépendance directe du template (sinon, en production, Astro ne le trouve pas et sert les images d'origine, non redimensionnées).
+- **Rappel la veille** (réglage, allumé par défaut ; modes Agenda du site et Demande) : e-mail aux réservations **confirmées** quand le rendez-vous est dans moins de 24 h (et plus d'1 h), une seule fois (case technique « rappel_envoye »). Pas de rappel pour une réservation faite moins de 36 h avant. Tâche planifiée EmDash « rappels » (`@hourly`), programmée à l'installation du plugin ou à la première ouverture de l'admin ; sur un serveur Node (VPS), elle tourne toute seule.
+- **Export Excel** : bouton « Exporter toutes les réservations » de la page Gestion des réservations → `/reservation/reservations.csv` (admin connecté seulement ; cellules protégées contre les formules).
+- **Paiement en ligne (Stripe, option)** — il faut le **module paiement** allumé (voir « Le module paiement ») et ses clés Stripe ; mode Agenda du site. Module paiement éteint : les réservations se font sans paiement, rien d'autre ne change ;
+  - sur chaque prestation : « Paiement complet » ou « Acompte » (en %) ; il faut un **prix fixe** (0,50 € minimum à payer) ;
+  - parcours : le récapitulatif affiche « Acompte à régler en ligne : 13,50 € », le bouton devient « Continuer vers le paiement », la réservation est créée « **Paiement en attente** » (place gardée 30 min) et le visiteur paie sur la page Stripe (Checkout, en français). Payé → « Confirmée », e-mails au visiteur et à l'entreprise avec le montant ; page abandonnée ou expirée → « Annulée », place libérée. Le retour sur `/reservation?paiement=ok|annule` affiche un message et vérifie le paiement auprès de Stripe si le webhook n'est pas encore arrivé ;
+  - **annuler** une réservation payée (bouton Annuler de Gestion des réservations) **rembourse** le montant payé sur Stripe et le dit au visiteur ; les listes affichent « Acompte payé 13,50 € », « Payé », « Remboursé » ;
+  - la page Réglages indique si le paiement est actif (et en mode test) ; une notification reçue deux fois n'est traitée qu'une fois ; chaque acompte payé apparaît aussi dans Boutique › Paiements (et passe à « Remboursé » en cas d'annulation).
+- Fichier agenda : `/reservation/api/agenda/<clé>.ics` (clé secrète de la réservation), lien aussi dans les e-mails de confirmation ; heure de Paris convertie en UTC (heure d'été comprise). Créneaux = la durée de la prestation, les uns après les autres dans chaque plage horaire (9h–12h, 30 min → 9h, 9h30… 11h30).
+- Horaires et dates se tapent comme on veut : `9h`, `9h30`, `09:30` ; `24/12/2026`. Une ligne illisible est ignorée.
+- **E-mails** : au visiteur (demande reçue, ou confirmée) et à l'entreprise (« Réservation à confirmer », avec le lien vers l'admin) ; au visiteur encore quand le statut change dans l'admin. Il faut un envoi d'e-mails configuré (comme l'agenda).
+- **Pas de double réservation** : les réservations sont enregistrées l'une après l'autre, chaque place n'est donnée qu'une fois (testé avec 5 demandes simultanées sur la dernière place). Une même demande envoyée deux fois (double clic) n'est enregistrée qu'une fois.
+- **Webhook (mode Demande)** : même contenu que dans son projet (`site`, `service`, `serviceName`, `date`, `slot`, `name`, `email`, `phone`, `message`, `appointmentMode`, `appointmentAddress`, `extra`, `consent`, `submittedAt`), en-tête `Idempotency-Key`, `https://` obligatoire, 10 s maximum. Envoyé par le serveur (l'adresse n'apparaît pas dans la page). S'il échoue, la demande reste dans l'admin et l'e-mail part quand même.
+- **Cal.com** : `connect-src`/`frame-src`/`script-src` vers `app.cal.com` à autoriser si une Content-Security-Policy est ajoutée au serveur. Mentionner Cal.com dans la politique de confidentialité.
+- **Anti-robots** (modes Agenda et Demande) : jeton signé en mode Agenda (valable 30 min, au moins 3 secondes pour remplir), champ piège, contrôle d'origine et limite de 8 envois / 10 min par adresse IP. Secret du jeton : `RESERVATION_SECRET` dans `.env` (facultatif, voir `.env.example`).
+- **Pas de JavaScript** : le formulaire en a besoin ; un message avec le téléphone de l'entreprise s'affiche à la place.
+- **Site multilingue** : page `/en/booking` (adresse traduite dans `langues.json`), formulaire, messages d'erreur et e-mails au visiteur dans la langue de la page (textes dans `src/modules/multilingue/textes/en.ts`, passés au formulaire React par `config.textes` ; dates au format de la langue ; API appelée par `/en/booking/api/…` pour que le serveur réponde dans la bonne langue). La réservation garde la langue du visiteur (champ technique « langue ») : confirmation, annulation et rappel partent dans sa langue. Prestations : à traduire comme les autres contenus (bouton de traduction de l'admin). Textes des réglages (titre, messages, libellé du champ message, lieu affiché, infos pratiques) : champs « … — English » de l'onglet Réglages ; vides = texte par défaut traduit (lieu : texte français). Les e-mails à l'entreprise restent en français et indiquent la langue du client.
+- Téléphone : format français ou international (`+44 20 7946 0958`).
+- Technique : `src/modules/reservation/` — `data.ts` (lecture, réservation, e-mails), `saisie.ts` (horaires et dates de l'admin), `logique/` (code du stagiaire : `slot-utils.ts`, `schedule.ts`, `types.ts`), `plugin.ts` (e-mail au changement de statut), tests dans `reservation.test.ts`. Formulaire : `src/components/reservation/` (ses composants : `providers/PayloadProvider.tsx` = Agenda du site, `RequestProvider.tsx` = Demande, `CalcomProvider.tsx` = Cal.com ; changements : identifiants texte, lieux réglables, accord avant Cal.com, couleurs du site). API (mêmes adresses et réponses que son API Payload) : `src/pages/reservation/api/[...chemin].ts`. L'enregistrement « l'un après l'autre » vaut pour un serveur Node (VPS) ; sur Cloudflare (plusieurs serveurs), une double réservation reste possible en cas de clics exactement simultanés.
+
+## Le module paiement (boutique, abonnements, acomptes)
+
+**Éteint par défaut** (`forge.config.json › actifs.paiement: false`). Pour un client qui vend : `MODULE_PAIEMENT=true` dans son `.env` (ou `actifs.paiement: true`), puis ses clés Stripe. Aucun autre module n'en a besoin ; la réservation s'en sert pour ses acomptes s'il est allumé. Retirer complètement : `pnpm forge remove paiement`.
+
+- **Compte Stripe du client** (pas de Stripe Connect, pas celui de La Forge) ; clés **dans le `.env` seulement** : `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` — jamais dans l'admin ni dans Git. Sans clés : la boutique s'affiche avec « Bientôt disponible en ligne » à la place des boutons.
+- **Webhook** (une seule adresse pour tout le site) : Stripe › Développeurs › Webhooks › `https://<site>/paiement/webhook`, événements `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`. Signature vérifiée ; chaque module qui encaisse a son `stripe.ts` (`traiterEvenementStripe`) et la route les appelle tour à tour.
+- **Abonnements** : activer une fois le **portail client** dans Stripe (Paramètres › Billing › Portail client) — c'est là que l'abonné change sa carte, voit ses factures et résilie.
+- **Conditions générales de vente** : obligatoires pour vendre (rétractation, livraison, etc.). Le contenu est à rédiger par le client ou l'agence ; mettre leur lien dans Boutique › Réglages de la boutique (il s'affiche sous les produits).
+
+Dans l'admin, dossier **Boutique** :
+- **Produits** : nom, description, photo, prix TTC ; **type de paiement** (paiement unique, abonnement mensuel, abonnement annuel) ; **ce que reçoit l'acheteur** : *service ou bon cadeau* (rien à envoyer), *objet à livrer* (Stripe demande l'adresse et le téléphone ; frais de livraison fixes, 0 = offerts ; pour un abonnement, ajoutés à chaque échéance), *fichier à télécharger* (fichier de la médiathèque, envoyé par un lien personnel) ; **stock** facultatif (vide = illimité, diminue à chaque vente, « Épuisé » à 0) ; ordre. Traduisibles (site multilingue).
+- **Gestion des paiements** (page) : stats du mois, onglet **À envoyer** (objets payés, bouton « Envoyé » → e-mail au client), onglet **Paiements** (boutique, abonnements, acomptes des réservations) avec **Rembourser** (achat : Stripe rembourse, e-mail au client, téléchargement coupé) et **Résilier** (abonnement : plus de prélèvement, e-mail), **export Excel** (`/paiement/paiements.csv`, admin connecté seulement), bandeau « Mode test » ou « Stripe n'est pas connecté ». Encadré du tableau de bord : encaissé du mois et colis à envoyer.
+- **Paiements** (rubrique) : une fiche par paiement, remplie par Stripe (ne pas modifier, sauf la case « Commande envoyée »). **Réglages de la boutique** : texte d'introduction, lien des CGV, pays de livraison, durée des liens de téléchargement (30 jours par défaut), e-mail qui reçoit les ventes.
+
+Sur le site :
+- Page **`/boutique`** (`/en/shop`), ou le bloc ailleurs : `<Boutique titre="Nos coffrets" />`. Bouton « Acheter » / « S'abonner » = vrai formulaire (marche sans JavaScript) → `POST /paiement/acheter` → page de paiement Stripe (30 min, dans la langue du visiteur). Annulé → retour sur la boutique « Paiement annulé : rien n'a été débité ». Les erreurs passent par un code (`?erreur=epuise`…), jamais par du texte dans l'adresse.
+- Payé → `/boutique/merci` : bouton « Télécharger mon fichier », lien « Gérer mon abonnement ». La commande est rangée une seule fois, que le webhook ou le retour du client arrive en premier.
+- **E-mails** : au client (reçu dans sa langue : livraison, lien de téléchargement valable N jours, lien de l'espace abonné ; Stripe envoie aussi son propre reçu), à l'entreprise (« Nouvelle vente » / « Nouvel abonnement », adresse de livraison), à l'entreprise encore quand un prélèvement d'abonnement est refusé ou qu'un abonnement est résilié. Renouvellements d'abonnement rangés dans Paiements (« Payé (renouvellement) »).
+- Liens personnels : `/paiement/telechargement/<référence>?c=<clé>` (le fichier passe par le site : l'adresse de la médiathèque n'est jamais montrée ; plus valable après remboursement ou après N jours) et `/paiement/abonnement/<référence>?c=<clé>` (ouvre le portail Stripe).
+- Module éteint : `/boutique` et `/paiement/…` donnent une 404, les rubriques Boutique disparaissent du menu, la réservation n'encaisse plus ; les données restent.
+- Limites : un produit à la fois (pas de panier) ; stock vérifié au clic et diminué au paiement (deux achats simultanés du dernier exemplaire restent possibles) ; rembourser un renouvellement d'abonnement ou un acompte se fait depuis le tableau de bord Stripe ou la page Gestion des réservations.
+- Tests en local sans Stripe : `STRIPE_API_URL` (faux serveur Stripe) — jamais en production. En mode test Stripe : carte `4242 4242 4242 4242`.
+- Technique : `src/lib/stripe.ts` (clés, client, `paiementActif()`), `src/lib/paiements.ts` (journal des paiements, utilisé aussi par la réservation), `src/modules/paiement/` — `data.ts` (produits, achat, commandes, abonnements, e-mails), `logique.ts` (fonctions testées dans `paiement.test.ts`), `stripe.ts` (notifications), `plugin.ts` (page Gestion des paiements). Pages : `src/pages/boutique/`, `src/pages/paiement/`, composant `src/components/Boutique.astro`.
+
 ## Le module réseaux sociaux
 
 Rubrique **Réseaux sociaux** de l'admin : une fiche par publication (légende, Vidéo ou Photo, réseau, lien, image, ordre). Composant `<Reseaux />` : carrousel avec flèches et filtres « Tous / Instagram / TikTok… » (seulement les réseaux présents).
@@ -289,8 +399,8 @@ Le client choisit le type (bug, modification, nouvelle fonctionnalité, question
 - **Le client reçoit une copie.** Pour une capture d'écran, il répond à cette copie en la joignant (le formulaire de l'admin ne permet pas d'envoyer un fichier).
 
 **Adresse de La Forge** :
-- pour tous les clients : `forge.config.json` › `"maintenance": { "email": "…" }` (à remplir une fois dans le template) ;
-- pour un seul site : `FORGE_EMAIL_MAINTENANCE` dans son `.env` (prioritaire).
+- `FORGE_EMAIL_MAINTENANCE` dans le `.env` de **chaque** site client (à remplir à la mise en ligne, comme les autres réglages du `.env`) ;
+- volontairement écrite **nulle part dans le code** : le dépôt est public, et une adresse dans le template recevrait les demandes de tous ceux qui le réutilisent.
 
 Tant qu'aucune adresse n'est réglée, le formulaire affiche « Adresse de La Forge non configurée » et n'envoie rien. Les e-mails partent par l'envoi d'e-mails du site (admin › Paramètres › E-mail, ou `EMAIL_SMTP_*`) ; en local, ils s'affichent dans le terminal.
 
@@ -448,7 +558,7 @@ La méthode habituelle : chaque module optionnel a un interrupteur. On ne suppri
 | `forge.config.json` › `"actifs"` | `"blog": false` | **Le réglage du client**, enregistré dans Git avec son site |
 | `.env` du site | `MODULE_BLOG=false` | Pour changer sur un seul serveur, sans toucher au code. Prioritaire sur `forge.config.json` |
 
-- Sans réglage, un module est **allumé**. `core`, `infos` et `maintenance` sont toujours allumés.
+- Sans réglage, un module est **allumé** — sauf `paiement`, livré éteint (`"paiement": false`) car seuls certains clients vendent en ligne. `core`, `infos` et `maintenance` sont toujours allumés.
 - `pnpm forge list` affiche l'état de chaque module (● allumé, ○ éteint).
 - Après un changement : redémarrer le site (`pnpm dev`, ou `docker compose up -d` en ligne).
 
@@ -549,7 +659,7 @@ docker compose up --build
 |---|---|
 | `Dockerfile` | Construit l'image du site (Node 24, build Astro, dépendances de production) |
 | `docker-compose.yml` | Lance le conteneur : port 4321, volume `./data`, variables du fichier `.env` |
-| `.env.example` | Modèle des variables : adresse du site, clé de chiffrement, SMTP. Copier en `.env`, **jamais sur Git** |
+| `.env.example` | Modèle des variables : adresse du site, clé de chiffrement, e-mails, newsletter, Stripe… Copier en `.env`, **jamais sur Git** |
 | `.dockerignore` | Fichiers exclus de l'image |
 
 ### Variables d'environnement
@@ -557,8 +667,13 @@ docker compose up --build
 | Variable | Obligatoire | Rôle |
 |---|---|---|
 | `SITE_URL` | Oui | Adresse publique du site, ex. `https://client.fr` |
-| `EMDASH_ENCRYPTION_KEY` | Oui | Chiffre les mots de passe enregistrés dans l'admin (SMTP). À sauvegarder à part : sans elle, ces réglages sont illisibles |
-| `EMAIL_SMTP_*` | Non | Envoi des e-mails ; peut aussi se régler dans l'admin › Paramètres › E-mail |
+| `EMDASH_ENCRYPTION_KEY` | Oui | Clé de chiffrement d'EmDash. À sauvegarder à part |
+| `EMAIL_SMTP_*` | Oui | Envoi de **tous** les e-mails du site (voir « Les e-mails ») |
+| `FORGE_EMAIL_MAINTENANCE` | Oui | Adresse de La Forge pour les demandes de maintenance |
+| `NEWSLETTER_OUTIL`, `BREVO_API_KEY`, `BREVO_LISTE` | Si newsletter | Inscriptions envoyées à la liste Brevo du client |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MODULE_PAIEMENT` | Si paiement | Paiement en ligne (module paiement) |
+
+Tout se règle dans le `.env` : rien de secret ni de propre à un client n'est écrit dans le code (le dépôt est public).
 
 ### En production (à préciser avec la personne qui gère le serveur)
 

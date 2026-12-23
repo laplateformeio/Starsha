@@ -10,7 +10,8 @@
 import { getCollectionSysteme, getEntreeSysteme } from "../../lib/contenus";
 import { getInfos } from "../infos/data";
 import { quandTexte, type Evenement } from "./data";
-import { lien, t } from "../../lib/langue";
+import { marqueEmail } from "../../lib/emails-marques";
+import { langue, lien, t } from "../../lib/langue";
 import type { Occurrence } from "./recurrence";
 import { emdashServeur } from "../../lib/emdash-serveur";
 
@@ -97,6 +98,7 @@ function texteInscrit(e: Evenement, o: Occurrence, i: Pick<Inscription, "nom" | 
 		t("Bonjour {nom},", { nom: i.nom }),
 		"",
 		place ? t("Bonne nouvelle : une place s'est libérée, votre inscription est confirmée.") : t("Votre inscription est confirmée."),
+		marqueEmail("inscription-agenda", langue()),
 		"",
 		`${e.titre}`,
 		`${dateTexte(e, o)}`,
@@ -118,6 +120,7 @@ function texteAttente(e: Evenement, o: Occurrence, i: Pick<Inscription, "nom" | 
 		"",
 		t("L'événement est complet pour cette date : vous êtes sur la liste d'attente."),
 		t("Si une place se libère, votre inscription sera confirmée automatiquement et vous recevrez un e-mail."),
+		marqueEmail("visiteur", langue()),
 		"",
 		`${e.titre}`,
 		`${dateTexte(e, o)}`,

@@ -4,6 +4,8 @@
 		"core",
 		"multilingue",
 		"infos",
+		"emails",
+		"donnees",
 		"maintenance",
 		"sections",
 		"etapes",
@@ -17,8 +19,11 @@
 		"agenda",
 		"newsletter",
 		"bandeau",
-		"cookies"
+		"cookies",
+		"reservation",
+		"paiement"
 	],
+	"mesureAudience": false,
 	"actifs": {
 		"multilingue": true,
 		"sections": true,
@@ -33,9 +38,8 @@
 		"agenda": true,
 		"newsletter": true,
 		"bandeau": true,
-		"cookies": true
-	},
-	"maintenance": {
-		"email": ""
+		"cookies": true,
+		"reservation": true,
+		"paiement": false
 	}
 }

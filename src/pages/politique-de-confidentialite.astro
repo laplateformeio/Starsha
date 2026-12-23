@@ -2,10 +2,10 @@
 import { t } from "../lib/langue";
 import Layout from "../layouts/Layout.astro";
 import TitrePage from "../components/TitrePage.astro";
-import Texte from "../components/Texte.astro";
+import PolitiqueConfidentialite from "../components/PolitiqueConfidentialite.astro";
 ---
 
 <Layout title={t("Politique de confidentialité")} description={t("Comment nous collectons, utilisons et protégeons vos données personnelles, et comment exercer vos droits.")}>
 	<TitrePage titre={t("Politique de confidentialité")} />
-	<Texte texte="politique-confidentialite" />
+	<PolitiqueConfidentialite />
 </Layout>

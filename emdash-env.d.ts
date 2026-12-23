@@ -60,6 +60,32 @@ export interface Apparence {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface ReglagesEmail {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  logo?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  couleur?: string;
+  signature?: string;
+  pied?: string;
+  intro_reservation_recue?: string;
+  intro_reservation_confirmee?: string;
+  intro_reservation_rappel?: string;
+  intro_reservation_annulee?: string;
+  intro_commande?: string;
+  intro_abonnement?: string;
+  intro_commande_envoyee?: string;
+  intro_inscription_agenda?: string;
+  intro_newsletter_bienvenue?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Hero {
   id: string;
   slug: string | null;
@@ -369,6 +395,31 @@ export interface Newsletter {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface PrestationsResa {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  accroche?: string;
+  description?: string;
+  image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  duree: number;
+  places?: number;
+  prix_type?: "Pas de prix affiché" | "Gratuit" | "Prix fixe" | "À partir de";
+  prix_montant?: number;
+  paiement?: "Pas de paiement en ligne" | "Paiement complet" | "Acompte";
+  acompte?: number;
+  ordre?: number;
+  horaires?: { "jour": "Lundi" | "Mardi" | "Mercredi" | "Jeudi" | "Vendredi" | "Samedi" | "Dimanche"; "debut": string; "fin": string }[];
+  exceptions?: { "date": string; "type": "Fermé" | "Ouvert (horaires ci-dessous)"; "debut"?: string | null; "fin"?: string | null }[];
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Abonne {
   id: string;
   slug: string | null;
@@ -376,7 +427,76 @@ export interface Abonne {
   title: string;
   statut?: "Inscrit" | "Désinscrit";
   source?: string;
+  consentement?: string;
   synchro?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Reservation {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  statut?: "En attente" | "Confirmée" | "Annulée" | "Paiement en attente";
+  nom: string;
+  email: string;
+  telephone?: string;
+  prestation_nom?: string;
+  date: string;
+  heure: string;
+  lieu?: string;
+  adresse?: string;
+  message?: string;
+  paiement?: string;
+  montant_paye?: number;
+  stripe_session?: string;
+  stripe_paiement?: string;
+  prestation: string;
+  place?: number;
+  rappel_envoye?: boolean;
+  langue?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface ReglagesResa {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  ouvert?: boolean;
+  mode?: "Agenda du site" | "Demande" | "Cal.com";
+  titre_formulaire?: string;
+  confirmation_auto?: boolean;
+  lieux?: ("Sur place" | "À domicile" | "En visio")[];
+  horaires?: { "jour": "Lundi" | "Mardi" | "Mercredi" | "Jeudi" | "Vendredi" | "Samedi" | "Dimanche"; "debut": string; "fin": string }[];
+  exceptions?: { "date": string; "type": "Fermé" | "Ouvert (horaires ci-dessous)"; "debut"?: string | null; "fin"?: string | null }[];
+  delai_min?: number;
+  delai_max?: number;
+  prenom_nom?: boolean;
+  message_libelle?: string;
+  message_aide?: string;
+  lieu_affiche?: string;
+  adresse_exacte?: string;
+  infos_pratiques?: string;
+  rappel?: boolean;
+  message_confirmee?: string;
+  message_attente?: string;
+  email_notification?: string;
+  webhook_demande?: string;
+  calcom_lien?: string;
+  calcom_affichage?: "Dans la page" | "Dans une fenêtre (bouton)";
+  calcom_bouton?: string;
+  traductions?: unknown;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -409,10 +529,100 @@ export interface Bandeau {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface Produit {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  description?: string;
+  image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  prix: number;
+  vente?: "Paiement unique" | "Abonnement mensuel" | "Abonnement annuel";
+  nature?: "Service ou bon cadeau" | "Objet à livrer" | "Fichier à télécharger";
+  frais_port?: number;
+  fichier?: { id: string; url?: string; src?: string; filename?: string; mimeType?: string; size?: number; provider?: string; meta?: Record<string, unknown> };
+  stock?: number;
+  ordre?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Paiement {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  statut?: string;
+  type?: string;
+  produit?: string;
+  montant?: number;
+  nom?: string;
+  email?: string;
+  telephone?: string;
+  adresse_livraison?: string;
+  envoye?: boolean;
+  reference?: string;
+  produit_id?: string;
+  stripe_paiement?: string;
+  stripe_abonnement?: string;
+  stripe_client?: string;
+  lien?: string;
+  telechargements?: number;
+  langue?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface ReglagesPaiement {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  intro?: string;
+  cgv?: string;
+  pays?: ("France" | "Belgique" | "Suisse" | "Luxembourg" | "Monaco" | "Allemagne" | "Espagne" | "Italie" | "Pays-Bas" | "Portugal" | "Royaume-Uni" | "États-Unis" | "Canada")[];
+  jours_telechargement?: number;
+  email_notification?: string;
+  traductions?: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface ReglagesDonnee {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  email_droits?: string;
+  duree_reservations?: number;
+  duree_inscriptions?: number;
+  duree_paiements?: number;
+  duree_desinscrits?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
     infos: Info;
     apparence: Apparence;
+    reglages_emails: ReglagesEmail;
     heros: Hero;
     textes: Texte;
     reglages_sections: ReglagesSection;
@@ -429,7 +639,14 @@ declare module "emdash" {
     evenements: Evenement;
     inscriptions: Inscription;
     newsletter: Newsletter;
+    prestations_resa: PrestationsResa;
     abonnes: Abonne;
+    reservations: Reservation;
+    reglages_resa: ReglagesResa;
     bandeau: Bandeau;
+    produits: Produit;
+    paiements: Paiement;
+    reglages_paiement: ReglagesPaiement;
+    reglages_donnees: ReglagesDonnee;
   }
 }

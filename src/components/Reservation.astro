@@ -1,0 +1,98 @@
+---
+/**
+ * Formulaire de prise de rendez-vous (module reservation) — formulaire React repris
+ * du projet laforge-booking, dans le mode choisi par le client (Réglages des réservations › Mode) :
+ *   - Agenda du site : prestation → jour et créneau libre → coordonnées → confirmation ;
+ *   - Demande : même parcours, le visiteur propose un créneau que l'entreprise confirme ;
+ *   - Cal.com : l'agenda Cal.com du client (dans la page ou dans une fenêtre).
+ *   <Reservation />
+ *   <Reservation fond="alterne" id="rendez-vous" />
+ * Couleurs et arrondis : ceux du thème du site (module apparence).
+ */
+import { dictionnaire, lien, locale, t } from "../lib/langue";
+import { getInfos } from "../modules/infos/data";
+import { getReglages, retourPaiement } from "../modules/reservation/data";
+import Section from "./ui/Section.astro";
+import Booking from "./reservation/Booking";
+import type { BookingConfig } from "./reservation/types";
+import { moduleActif } from "../lib/modules";
+
+// Module « reservation » éteint (forge.config.json › actifs, ou MODULE_RESERVATION=false dans .env) : rien n'est affiché
+if (!moduleActif("reservation")) return;
+
+interface Props { fond?: string; id?: string }
+const { fond, id = "reservation" } = Astro.props;
+const [infos, reglages] = await Promise.all([getInfos(), getReglages()]);
+const titre = reglages.titre || t("Prendre rendez-vous");
+const commun = {
+	enabled: reglages.ouvert,
+	title: titre,
+	privacyUrl: lien("/politique-de-confidentialite"),
+	fallback: { phone: infos.telephone || undefined, email: infos.email || undefined },
+	// Langue de la page : textes du formulaire et format des dates
+	textes: dictionnaire(),
+	locale: locale(),
+};
+
+let config: BookingConfig | null = null;
+if (reglages.mode === "agenda" || reglages.mode === "demande") {
+	// Agenda du site et Demande : même parcours en 3 étapes (le serveur fait la différence)
+	// lien() : en anglais, /en/booking/api/booking → les réponses et e-mails du serveur sont en anglais
+	config = { ...commun, provider: "payload", payload: { apiBase: lien("/reservation/api/booking") } };
+} else if (reglages.calcom) {
+	config = {
+		...commun,
+		provider: "calcom",
+		calcom: {
+			...reglages.calcom,
+			display: reglages.calcomDansLaPage ? "inline" : "popup",
+			buttonLabel: reglages.calcomBouton || undefined,
+			namespace: "reservation",
+			layout: "month_view",
+			useSlotsViewOnSmallScreen: true,
+			// Lieux : réglés sur Cal.com (le site demande seulement l'accord avant de charger Cal.com)
+			collectAppointmentDetails: false,
+		},
+	};
+}
+// Retour de la page de paiement Stripe (?paiement=ok|annule&r=<clé>)
+const retour = await retourPaiement(
+	Astro.locals as any,
+	Astro.url.searchParams.get("paiement"),
+	Astro.url.searchParams.get("r"),
+	Astro.url.searchParams.get("session"),
+	Astro.url.origin,
+);
+const messagesRetour = {
+	paye: t("Paiement reçu, merci ! Votre réservation est confirmée : un e-mail récapitulatif vient de vous être envoyé."),
+	"en-cours": t("Paiement en cours de vérification : vous recevrez l'e-mail de confirmation dans quelques minutes."),
+	annule: t("Paiement annulé : votre réservation n'a pas été enregistrée et le créneau est libéré. Vous pouvez en choisir un autre."),
+};
+const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.telephone }) : t("Contactez-nous.");
+import NoteDonnees from "./NoteDonnees.astro";
+---
+
+<Section fond={fond} anchor={id} largeur={reglages.mode !== "calcom" || reglages.calcomDansLaPage ? "normal" : "etroit"}>
+	{retour && <p role="status" class={`paiement-retour paiement-retour--${retour}`}>{messagesRetour[retour]}</p>}
+	{
+		!reglages.ouvert ? (
+			<p class="text-center text-lg">{t("Les réservations en ligne sont fermées pour le moment.")} {contact}</p>
+		) : config ? (
+			<>
+				<Booking client:visible config={config} />
+				{config.provider === "payload" && <NoteDonnees pour="reservation" class="mx-auto mt-4 max-w-[1040px]" />}
+				<noscript><p>{t("Le formulaire de réservation a besoin de JavaScript.")} {contact}</p></noscript>
+			</>
+		) : (
+			<p class="text-center text-lg">{t("Les réservations en ligne ne sont pas encore disponibles.")} {contact}</p>
+		)
+	}
+</Section>
+
+<style>
+	.paiement-retour {
+		max-width: 1040px; margin: 0 auto 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-carte, 14px);
+		background: color-mix(in srgb, var(--color-primaire, #1f4e4a) 10%, white); color: inherit; font-weight: 600;
+	}
+	.paiement-retour--annule { background: color-mix(in srgb, #b42318 9%, white); }
+</style>

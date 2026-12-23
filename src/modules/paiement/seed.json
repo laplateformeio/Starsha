@@ -1,0 +1,362 @@
+{
+	"collections": [
+		{
+			"slug": "produits",
+			"label": "Produits",
+			"labelSingular": "Produit",
+			"supports": [
+				"drafts"
+			],
+			"sortOrder": 60,
+			"icon": "shopping-bag",
+			"group": "Boutique",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Nom du produit",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "description",
+					"label": "Description (affichée dans la boutique)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "image",
+					"label": "Photo",
+					"type": "image"
+				},
+				{
+					"slug": "prix",
+					"label": "Prix en euros, TTC (ex. 45 ou 39,90)",
+					"type": "number",
+					"required": true,
+					"translatable": false,
+					"validation": {
+						"min": 0.5
+					}
+				},
+				{
+					"slug": "vente",
+					"label": "Type de paiement",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Paiement unique",
+							"Abonnement mensuel",
+							"Abonnement annuel"
+						]
+					},
+					"defaultValue": "Paiement unique",
+					"translatable": false
+				},
+				{
+					"slug": "nature",
+					"label": "Ce que reçoit l'acheteur",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Service ou bon cadeau",
+							"Objet à livrer",
+							"Fichier à télécharger"
+						]
+					},
+					"defaultValue": "Service ou bon cadeau",
+					"translatable": false
+				},
+				{
+					"slug": "frais_port",
+					"label": "Frais de livraison en euros (objet à livrer ; 0 = offerts)",
+					"type": "number",
+					"defaultValue": 0,
+					"translatable": false,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "fichier",
+					"label": "Fichier envoyé après le paiement (fichier à télécharger)",
+					"type": "file",
+					"translatable": false
+				},
+				{
+					"slug": "stock",
+					"label": "Stock (vide = illimité ; 0 = épuisé)",
+					"type": "integer",
+					"translatable": false,
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "ordre",
+					"label": "Ordre d'affichage (1 = en premier)",
+					"type": "integer",
+					"translatable": false
+				}
+			]
+		},
+		{
+			"slug": "paiements",
+			"label": "Paiements",
+			"labelSingular": "Paiement",
+			"supports": [],
+			"sortOrder": 61,
+			"icon": "receipt",
+			"group": "Boutique",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Paiement (date · client · produit)",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "statut",
+					"label": "Statut (mis à jour par Stripe — ne pas modifier)",
+					"type": "string"
+				},
+				{
+					"slug": "type",
+					"label": "Type (Achat, Abonnement, Réservation)",
+					"type": "string"
+				},
+				{
+					"slug": "produit",
+					"label": "Produit",
+					"type": "string",
+					"searchable": true
+				},
+				{
+					"slug": "montant",
+					"label": "Montant (€)",
+					"type": "number"
+				},
+				{
+					"slug": "nom",
+					"label": "Nom",
+					"type": "string",
+					"searchable": true
+				},
+				{
+					"slug": "email",
+					"label": "E-mail",
+					"type": "string",
+					"searchable": true
+				},
+				{
+					"slug": "telephone",
+					"label": "Téléphone",
+					"type": "string"
+				},
+				{
+					"slug": "adresse_livraison",
+					"label": "Adresse de livraison",
+					"type": "text"
+				},
+				{
+					"slug": "envoye",
+					"label": "Commande envoyée / service rendu",
+					"type": "boolean",
+					"defaultValue": false
+				},
+				{
+					"slug": "reference",
+					"label": "Référence Stripe (technique)",
+					"type": "string"
+				},
+				{
+					"slug": "produit_id",
+					"label": "Produit (identifiant — technique)",
+					"type": "string"
+				},
+				{
+					"slug": "stripe_paiement",
+					"label": "Paiement Stripe (technique)",
+					"type": "string"
+				},
+				{
+					"slug": "stripe_abonnement",
+					"label": "Abonnement Stripe (technique)",
+					"type": "string"
+				},
+				{
+					"slug": "stripe_client",
+					"label": "Client Stripe (technique)",
+					"type": "string"
+				},
+				{
+					"slug": "lien",
+					"label": "Clé du lien client (technique)",
+					"type": "string"
+				},
+				{
+					"slug": "telechargements",
+					"label": "Téléchargements (technique)",
+					"type": "integer",
+					"defaultValue": 0
+				},
+				{
+					"slug": "langue",
+					"label": "Langue du client (technique)",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"slug": "reglages_paiement",
+			"label": "Réglages de la boutique",
+			"labelSingular": "Réglages",
+			"supports": [],
+			"sortOrder": 62,
+			"icon": "gear",
+			"group": "Boutique",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Titre interne",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "intro",
+					"label": "Texte d'introduction de la page Boutique",
+					"type": "text"
+				},
+				{
+					"slug": "cgv",
+					"label": "Lien des conditions générales de vente (obligatoires pour vendre : page du site ou lien https://…)",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "pays",
+					"label": "Pays de livraison",
+					"type": "multiSelect",
+					"validation": {
+						"options": [
+							"France",
+							"Belgique",
+							"Suisse",
+							"Luxembourg",
+							"Monaco",
+							"Allemagne",
+							"Espagne",
+							"Italie",
+							"Pays-Bas",
+							"Portugal",
+							"Royaume-Uni",
+							"États-Unis",
+							"Canada"
+						]
+					},
+					"translatable": false
+				},
+				{
+					"slug": "jours_telechargement",
+					"label": "Lien de téléchargement valable … jours",
+					"type": "integer",
+					"defaultValue": 30,
+					"translatable": false
+				},
+				{
+					"slug": "email_notification",
+					"label": "E-mail qui reçoit les ventes (vide = e-mail de l'entreprise)",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "traductions",
+					"label": "Textes dans les autres langues (technique)",
+					"type": "json",
+					"translatable": false
+				}
+			]
+		}
+	],
+	"content": {
+		"produits": [
+			{
+				"id": "produit-bon",
+				"slug": "bon-cadeau-50",
+				"status": "published",
+				"data": {
+					"title": "Bon cadeau 50 €",
+					"description": "À offrir pour toutes nos prestations, valable un an. Envoyé par e-mail.",
+					"prix": 50,
+					"vente": "Paiement unique",
+					"nature": "Service ou bon cadeau",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "produit-objet",
+				"slug": "coffret-decouverte",
+				"status": "published",
+				"data": {
+					"title": "Coffret découverte",
+					"description": "Un coffret de nos produits favoris, livré chez vous.",
+					"prix": 39.9,
+					"vente": "Paiement unique",
+					"nature": "Objet à livrer",
+					"frais_port": 5.9,
+					"stock": 10,
+					"ordre": 2
+				}
+			},
+			{
+				"id": "produit-guide",
+				"slug": "guide-pdf",
+				"status": "published",
+				"data": {
+					"title": "Guide pratique (PDF)",
+					"description": "Notre guide de 40 pages : conseils, exemples et fiches pratiques.",
+					"prix": 12,
+					"vente": "Paiement unique",
+					"nature": "Fichier à télécharger",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "produit-adhesion",
+				"slug": "adhesion-mensuelle",
+				"status": "published",
+				"data": {
+					"title": "Adhésion mensuelle",
+					"description": "4 séances par mois, en petit groupe.",
+					"prix": 60,
+					"vente": "Abonnement mensuel",
+					"nature": "Service ou bon cadeau",
+					"ordre": 4
+				}
+			}
+		],
+		"reglages_paiement": [
+			{
+				"id": "paiement-reglages",
+				"slug": "reglages",
+				"status": "published",
+				"data": {
+					"title": "Réglages",
+					"intro": "Bons cadeaux, coffrets et adhésions : paiement sécurisé par Stripe.",
+					"cgv": "",
+					"pays": [
+						"France",
+						"Belgique",
+						"Suisse",
+						"Luxembourg",
+						"Monaco"
+					],
+					"jours_telechargement": 30
+				}
+			}
+		]
+	}
+}

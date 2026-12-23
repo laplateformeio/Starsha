@@ -5,11 +5,15 @@
  * consentement conservé 6 mois, réouverture via tout élément [data-consent-open].
  *
  * Catégories gérées : contenus externes (cartes, vidéos) et mesure d'audience.
- * Pour un script de statistiques : <script type="text/plain" data-consent="mesure" data-src="…"></script>
- * il ne sera chargé qu'après accord.
+ * La catégorie « Mesure d'audience » n'apparaît que si le site en a une : forge.config.json ›
+ * "mesureAudience": true (sinon, la proposer serait trompeur). Script de statistiques :
+ * <script type="text/plain" data-consent="mesure" data-src="…"></script> — chargé seulement après accord.
  */
 import { lien, t } from "../lib/langue";
 import { moduleActif } from "../lib/modules";
+import forge from "../../forge.config.json";
+
+const mesure = (forge as { mesureAudience?: boolean }).mesureAudience === true;
 
 // Module « cookies » éteint (forge.config.json › actifs, ou MODULE_COOKIES=false dans .env) : rien n'est affiché
 if (!moduleActif("cookies")) return;
@@ -20,7 +24,9 @@ if (!moduleActif("cookies")) return;
 	<div class="mx-auto max-w-3xl rounded-carte border border-bordure carte p-6 shadow-2xl">
 		<p id="forge-consent-titre" class="font-titre text-xl">{t("Vos choix en matière de cookies")}</p>
 		<p class="mt-2 text-sm text-attenue">
-			{t("Ce site n'utilise pas de cookie publicitaire. Certains contenus externes (carte Google Maps…) et la mesure d'audience déposent des cookies : ils ne sont activés qu'avec votre accord.")}
+			{mesure
+				? t("Ce site n'utilise pas de cookie publicitaire. Certains contenus externes (carte Google Maps…) et la mesure d'audience déposent des cookies : ils ne sont activés qu'avec votre accord.")
+				: t("Ce site n'utilise pas de cookie publicitaire ni de suivi. Certains contenus externes (carte Google Maps, vidéos…) déposent des cookies : ils ne se chargent qu'avec votre accord.")}
 			<a href={lien("/politique-de-confidentialite")} class="underline">{t("Lire la politique de confidentialité")}</a>
 		</p>
 
@@ -34,7 +40,7 @@ if (!moduleActif("cookies")) return;
 				<input type="checkbox" name="externes" class="mt-1 accent-primaire" />
 				<span><strong>{t("Contenus externes")}</strong><br /><span class="text-sm text-attenue">{t("Cartes Google Maps, vidéos intégrées.")}</span></span>
 			</label>
-			<label class="flex items-start gap-3">
+			<label class:list={["flex items-start gap-3", !mesure && "hidden"]}>
 				<input type="checkbox" name="mesure" class="mt-1 accent-primaire" />
 				<span><strong>{t("Mesure d'audience")}</strong><br /><span class="text-sm text-attenue">{t("Statistiques de fréquentation anonymisées.")}</span></span>
 			</label>
