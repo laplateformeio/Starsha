@@ -118,6 +118,20 @@ Pour qu'un nouveau composant soit réglable : ajouter la prop `section`, puis `c
 
 ---
 
+## Les e-mails
+
+Deux circuits, tous deux réglés **dans le `.env`** (rien dans le code ni dans l'admin) :
+
+| Circuit | Sert à | Réglage |
+|---|---|---|
+| **SMTP** (n'importe quel fournisseur : Brevo, OVH, Google, Resend…) | **Tous** les e-mails envoyés par le site : formulaires (contact, devis), réservations et rappels, inscriptions à l'agenda, boutique, bienvenue newsletter, maintenance, invitations de l'admin | `EMAIL_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`, `_FROM_EMAIL`, `_FROM_NAME` (et `_REPLY_TO` facultatif) |
+| **Brevo** (API) | Les **newsletters** : chaque inscription rejoint la liste Brevo du client, qui écrit et envoie ses campagnes dans Brevo | `NEWSLETTER_OUTIL=brevo`, `BREVO_API_KEY`, `BREVO_LISTE` |
+
+- **À la mise en ligne** : remplir `EMAIL_SMTP_*`, valider le domaine du client chez le fournisseur (SPF/DKIM, sinon spam), expéditeur `noreply@domaine-du-client.fr`, puis tester : admin › Settings › Email › « Send Test Email ». Le même compte Brevo peut servir aux deux circuits (SMTP Brevo : `smtp-relay.brevo.com`, identifiant et clé **SMTP** ; API : clé **API** `xkeysib-…`).
+- **Laisser vide l'admin › Paramètres › E-mail** : un réglage enregistré là passe avant le `.env`. Les clients (rôle Éditeur) n'y ont pas accès.
+- **SMTP non configuré** : aucun e-mail ne part, et l'encadré « Besoin d'aide ? » du tableau de bord affiche « Les e-mails du site ne partent pas ». En local (`pnpm dev`), les e-mails s'affichent dans le terminal.
+- Les adresses qui **reçoivent** : l'e-mail de l'entreprise (admin › Informations de l'entreprise) pour les formulaires, réservations et ventes (sauf adresse propre dans les réglages d'un module) ; `FORGE_EMAIL_MAINTENANCE` pour la maintenance.
+
 ## Le module blog
 
 | Adresse | Contenu |
@@ -628,7 +642,7 @@ docker compose up --build
 |---|---|
 | `Dockerfile` | Construit l'image du site (Node 24, build Astro, dépendances de production) |
 | `docker-compose.yml` | Lance le conteneur : port 4321, volume `./data`, variables du fichier `.env` |
-| `.env.example` | Modèle des variables : adresse du site, clé de chiffrement, SMTP. Copier en `.env`, **jamais sur Git** |
+| `.env.example` | Modèle des variables : adresse du site, clé de chiffrement, e-mails, newsletter, Stripe… Copier en `.env`, **jamais sur Git** |
 | `.dockerignore` | Fichiers exclus de l'image |
 
 ### Variables d'environnement
@@ -636,8 +650,13 @@ docker compose up --build
 | Variable | Obligatoire | Rôle |
 |---|---|---|
 | `SITE_URL` | Oui | Adresse publique du site, ex. `https://client.fr` |
-| `EMDASH_ENCRYPTION_KEY` | Oui | Chiffre les mots de passe enregistrés dans l'admin (SMTP). À sauvegarder à part : sans elle, ces réglages sont illisibles |
-| `EMAIL_SMTP_*` | Non | Envoi des e-mails ; peut aussi se régler dans l'admin › Paramètres › E-mail |
+| `EMDASH_ENCRYPTION_KEY` | Oui | Clé de chiffrement d'EmDash. À sauvegarder à part |
+| `EMAIL_SMTP_*` | Oui | Envoi de **tous** les e-mails du site (voir « Les e-mails ») |
+| `FORGE_EMAIL_MAINTENANCE` | Oui | Adresse de La Forge pour les demandes de maintenance |
+| `NEWSLETTER_OUTIL`, `BREVO_API_KEY`, `BREVO_LISTE` | Si newsletter | Inscriptions envoyées à la liste Brevo du client |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MODULE_PAIEMENT` | Si paiement | Paiement en ligne (module paiement) |
+
+Tout se règle dans le `.env` : rien de secret ni de propre à un client n'est écrit dans le code (le dépôt est public).
 
 ### En production (à préciser avec la personne qui gère le serveur)
 

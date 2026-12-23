@@ -80,6 +80,10 @@ export function createPlugin(options: Options = {}) {
 					if (ctx.ui?.surface === "dashboard-widget") {
 						return {
 							blocks: [
+								// Envoi d'e-mails non configuré (EMAIL_SMTP_* vide) : rien ne part, ni réservations ni formulaires
+								...(ctx.email
+									? []
+									: [{ type: "banner", variant: "alert", title: "Les e-mails du site ne partent pas", description: "L'envoi d'e-mails n'est pas encore configuré : vous ne recevez pas les messages des formulaires, réservations ou commandes. Prévenez La Forge. (La Forge : EMAIL_SMTP_* dans le .env du site.)" }]),
 								{ type: "section", text: "Un problème sur le site, une modification à faire ? Écrivez à La Forge." },
 								{ type: "actions", elements: [{ type: "link", label: "Demander une maintenance", target: { kind: "plugin-page", path: "/" }, appearance: "primary" }] },
 							],
