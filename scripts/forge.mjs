@@ -414,6 +414,11 @@ async function setupForms(baseUrl = "http://localhost:4321") {
 	const api = (route, body) =>
 		fetch(`${baseUrl}/_emdash/api/plugins/emdash-forms/${route}`, { method: "POST", headers, body: JSON.stringify(body ?? {}) }).then(async (r) => ({ ok: r.ok, status: r.status, body: await r.json().catch(() => null) }));
 
+	// Les demandes reçues partent par e-mail à l'adresse de l'entreprise (Informations de l'entreprise),
+	// sauf si le formulaire en prévoit déjà une. Modifiable ensuite : admin › Forms › le formulaire › Settings.
+	const infos = await fetch(`${baseUrl}/_emdash/api/content/infos`, { headers }).then((r) => r.json()).catch(() => null);
+	const emailEntreprise = (infos?.data?.items ?? []).map((i) => i?.data?.email).find((e) => typeof e === "string" && e.includes("@"));
+
 	const existing = await api("forms/list");
 	if (!existing.ok) fail(`forms/list a échoué (${existing.status}) : ${JSON.stringify(existing.body)}`);
 	const items = existing.body?.data?.items ?? existing.body?.items ?? [];
@@ -423,9 +428,10 @@ async function setupForms(baseUrl = "http://localhost:4321") {
 			log(`formulaire « ${def.slug} » déjà présent`);
 			continue;
 		}
+		if (emailEntreprise && def.settings && !def.settings.notifyEmails?.length) def.settings.notifyEmails = [emailEntreprise];
 		const r = await api("forms/create", def);
 		if (!r.ok) fail(`création du formulaire « ${def.slug} » : ${r.status} ${JSON.stringify(r.body)}`);
-		log(`formulaire « ${def.slug} » créé`);
+		log(`formulaire « ${def.slug} » créé${def.settings?.notifyEmails?.length ? ` (demandes envoyées à ${def.settings.notifyEmails.join(", ")})` : ""}`);
 	}
 }
 

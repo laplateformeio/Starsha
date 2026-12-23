@@ -15,7 +15,8 @@ import { getCollectionSysteme, getEntreeSysteme, getEntreeTraduite } from "../..
 import { emdashServeur } from "../../lib/emdash-serveur";
 import { getInfos } from "../infos/data";
 import { outilNewsletter } from "./outils";
-import { lien as adresse, t } from "../../lib/langue";
+import { marqueEmail } from "../../lib/emails-marques";
+import { langue, lien as adresse, t } from "../../lib/langue";
 
 export const STATUTS = { inscrit: "Inscrit", desinscrit: "Désinscrit" } as const;
 
@@ -131,6 +132,7 @@ export async function abonner(locals: Locals, demande: { email: string; source: 
 				t("Bonjour,"),
 				"",
 				t("Merci de votre inscription : vous recevrez nos prochaines nouvelles."),
+				marqueEmail("newsletter-bienvenue", langue()),
 				"",
 				t("Vous n'êtes pas à l'origine de cette inscription, ou vous changez d'avis ? Désinscription : {lien}", { lien: lien(origine, "/newsletter/desinscription", abonne.code) }),
 				"",

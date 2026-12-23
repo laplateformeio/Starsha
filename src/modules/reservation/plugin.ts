@@ -18,6 +18,7 @@
 import { definePlugin } from "emdash";
 import { appliquerMode } from "./admin";
 import { versUtc } from "./ics";
+import { marqueEmail } from "../../lib/emails-marques";
 import { LANGUE_DEFAUT, LANGUES, infoLangue, t } from "../../lib/langue";
 import { euros, paiementActif, stripe, stripeConfigure, stripeEnTest } from "./paiement";
 import { JOURS_SEMAINE, ecrireFermetures, ecrireHoraires, heureCourte, lienCalcom, lireFermetures, lireHoraires } from "./saisie";
@@ -143,6 +144,7 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: stri
 					: confirmee
 						? T("Bonne nouvelle : votre réservation est confirmée.")
 						: T("Votre réservation a été annulée."),
+				marqueEmail(rappel ? "reservation-rappel" : confirmee ? "reservation-confirmee" : "reservation-annulee", code),
 				"",
 				`${prestation} — ${quand}`,
 				...(confirmee && lieu ? [T("Lieu : {lieu}", { lieu })] : []),

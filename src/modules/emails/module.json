@@ -1,0 +1,11 @@
+{
+	"id": "emails",
+	"label": "E-mails",
+	"description": "Mise en page de tous les e-mails du site (logo, couleur, boutons, coordonnées) et textes réglables par le client : signature, texte du bas, petit mot de chaque e-mail (admin › E-mails).",
+	"required": true,
+	"dependsOn": [
+		"core",
+		"infos"
+	],
+	"components": []
+}

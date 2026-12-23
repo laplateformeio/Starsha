@@ -11,6 +11,7 @@
  * Les remboursements et résiliations passent par Stripe (compte du client, clés dans le .env).
  */
 import { definePlugin } from "emdash";
+import { marqueEmail, type TypeEmail } from "../../lib/emails-marques";
 import { LANGUE_DEFAUT, LANGUES, t } from "../../lib/langue";
 import { euros, stripe, stripeConfigure, stripeEnTest } from "../../lib/stripe";
 
@@ -211,8 +212,19 @@ async function encadre(ctx: Ctx): Promise<Bloc[]> {
 
 // ── Actions ──────────────────────────────────────────────────────────────────
 
+/** Nom de l'entreprise (signature des e-mails) */
+async function nomEntreprise(ctx: Ctx) {
+	try {
+		const { items } = await ctx.content!.list("infos", { limit: 5 });
+		const fiche = items.find((i: Fiche & { locale?: string }) => !i.locale || i.locale === LANGUE_DEFAUT) ?? items[0];
+		return texte(fiche?.data?.nom_commercial) || ctx.site?.name || "";
+	} catch {
+		return ctx.site?.name ?? "";
+	}
+}
+
 /** E-mail au client, dans sa langue */
-async function prevenirClient(ctx: Ctx, d: Donnees, sujet: string, corps: string[]) {
+async function prevenirClient(ctx: Ctx, d: Donnees, sujet: string, corps: string[], type: TypeEmail = "visiteur") {
 	const to = texte(d.email);
 	if (!to || !ctx.email) return false;
 	const code = LANGUES.includes(texte(d.langue)) ? texte(d.langue) : LANGUE_DEFAUT;
@@ -221,7 +233,7 @@ async function prevenirClient(ctx: Ctx, d: Donnees, sujet: string, corps: string
 		await ctx.email.send({
 			to,
 			subject: t(sujet, { produit: texte(d.produit) }, code),
-			text: [nom ? t("Bonjour {nom},", { nom }, code) : t("Bonjour,", {}, code), "", ...corps.map((l) => t(l, { produit: texte(d.produit), montant: euros(centimesDe(d), code === "fr" ? "fr-FR" : "en-GB") }, code)), "", ctx.site?.name ?? ""].join("\n"),
+			text: [nom ? t("Bonjour {nom},", { nom }, code) : t("Bonjour,", {}, code), "", ...corps.map((l, i) => t(l, { produit: texte(d.produit), montant: euros(centimesDe(d), code === "fr" ? "fr-FR" : "en-GB") }, code) + (i === 0 ? `\n${marqueEmail(type, code)}` : "")), "", await nomEntreprise(ctx)].join("\n"),
 		});
 		return true;
 	} catch (err) {
@@ -235,7 +247,7 @@ async function marquerEnvoye(ctx: Ctx, id: string) {
 	if (!fiche || !ctx.content?.update) return { message: "Paiement introuvable : rechargez la page.", type: "error" as const };
 	if (coche(fiche.data.envoye)) return { message: "C'était déjà fait.", type: "info" as const };
 	await ctx.content.update("paiements", id, { envoye: true });
-	const envoye = await prevenirClient(ctx, fiche.data, "Votre commande est partie : {produit}", ["Bonne nouvelle : votre commande « {produit} » vient d'être envoyée.", "Merci pour votre confiance !"]);
+	const envoye = await prevenirClient(ctx, fiche.data, "Votre commande est partie : {produit}", ["Bonne nouvelle : votre commande « {produit} » vient d'être envoyée.", "Merci pour votre confiance !"], "commande-envoyee");
 	return envoye
 		? { message: `Marqué envoyé : ${texte(fiche.data.nom)} a reçu un e-mail.`, type: "success" as const }
 		: { message: "Marqué envoyé, mais l'e-mail n'a pas pu partir : prévenez le client vous-même.", type: "info" as const };

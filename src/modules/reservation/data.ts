@@ -17,6 +17,7 @@
  * Deux réservations ne peuvent pas prendre la même place : les enregistrements passent
  * l'un après l'autre (file d'attente dans le serveur Node, voir `enFile`).
  */
+import { marqueEmail } from "../../lib/emails-marques";
 import { randomBytes } from "node:crypto";
 import { getCollectionSysteme, getEntreeSysteme } from "../../lib/contenus";
 import { emdashServeur } from "../../lib/emdash-serveur";
@@ -756,7 +757,9 @@ async function prevenir(
 		text: [
 			t("Bonjour {nom},", { nom: r.valeurs.name }),
 			"",
-			r.message,
+			// Pas le message de l'écran de confirmation (réglage « Message quand… », qui peut annoncer un e-mail)
+			confirmee ? t("Votre réservation est confirmée.") : t("Votre demande a bien été reçue. Nous vous confirmons le rendez-vous par e-mail au plus vite."),
+			marqueEmail(confirmee ? "reservation-confirmee" : "reservation-recue", langue()),
 			"",
 			`${r.prestation.titre} — ${t("{date} à {heure}", { date: dateLongue(r.date), heure: h })}`,
 			...(lieu ? [t("Lieu : {lieu}", { lieu })] : []),

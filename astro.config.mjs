@@ -74,6 +74,24 @@ if (pluginsDemandes.has("@emdash-cms/plugin-forms")) {
 	plugins.push(formsPlugin({ defaultSpamProtection: "honeypot" }));
 }
 
+// Mise en page de tous les e-mails (module emails, obligatoire) : logo, couleur, boutons, coordonnées,
+// signature et petits mots réglés dans l'admin › E-mails. Couleur par défaut : --color-primaire du thème.
+if (forge.modules.includes("emails")) {
+	const css = readFileSync(new URL("./src/styles/global.css", import.meta.url), "utf8");
+	const couleur = css.match(/--color-primaire:\s*(#[0-9a-fA-F]{6})\b/)?.[1];
+	let langueDefaut = "fr";
+	try {
+		langueDefaut = JSON.parse(readFileSync(new URL("./src/modules/multilingue/langues.json", import.meta.url), "utf8")).ordre?.[0] ?? "fr";
+	} catch {}
+	plugins.push({
+		id: "forge-emails",
+		version: "1.0.0",
+		entrypoint: fileURLToPath(new URL("./src/modules/emails/plugin.ts", import.meta.url)),
+		options: { couleur, langueDefaut },
+		capabilities: ["content:read", "hooks.email-events:register"],
+	});
+}
+
 // « Demander une maintenance » dans l'admin (module maintenance, obligatoire).
 // Adresse de La Forge : FORGE_EMAIL_MAINTENANCE dans le .env du site (jamais dans le code : le dépôt est public)
 if (forge.modules.includes("maintenance")) {

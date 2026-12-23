@@ -16,6 +16,7 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { getCollectionSysteme, getCollectionTraduite, getEntreeSysteme } from "../../lib/contenus";
 import { emdashServeur } from "../../lib/emdash-serveur";
+import { marqueEmail } from "../../lib/emails-marques";
 import { LANGUE_DEFAUT, LANGUES, avecContexte, langue, lien, locale, t } from "../../lib/langue";
 import { mediaUrl } from "../../lib/media";
 import { enregistrerPaiement, slugPaiement } from "../../lib/paiements";
@@ -478,6 +479,7 @@ async function prevenirCommande(
 				nom ? t("Bonjour {nom},", { nom }) : t("Bonjour,"),
 				"",
 				r.abonnement ? t("Merci, votre abonnement est actif.") : t("Merci pour votre commande, le paiement est bien reçu."),
+				marqueEmail(r.abonnement ? "abonnement" : "commande", langue()),
 				"",
 				r.abonnement
 					? `${titre} — ${euros(montant, locale())} ${periode}`
