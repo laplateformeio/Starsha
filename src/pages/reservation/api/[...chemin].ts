@@ -9,7 +9,6 @@
  *   GET  /reservation/api/booking/slots?service=<id>&date=AAAA-MM-JJ       créneaux libres + jeton
  *   POST /reservation/api/booking                          réservation
  *   GET  /reservation/api/agenda/<clé>.ics                 fichier « Ajouter à mon agenda » d'une réservation
- *   POST /reservation/api/stripe-webhook                   notifications de Stripe (signature vérifiée)
  * Mode Demande (son formulaire RequestProvider) :
  *   GET  /reservation/api/demande/slots?publicService=<id>&date=AAAA-MM-JJ   créneaux des horaires d'ouverture
  *   POST /reservation/api/demande                          demande (contenu identique à celui envoyé au webhook)
@@ -17,8 +16,8 @@
 import type { APIRoute } from "astro";
 import { getImage } from "astro:assets";
 import { mediaUrl } from "../../../lib/media";
-import { euros, evenementStripe, stripeConfigure } from "../../../modules/reservation/paiement";
-import { agendaReservation, paiementAbandonne, paiementRecu, demander, getCreneaux, getCreneauxDemande, getPrestations, getReglages, reserver } from "../../../modules/reservation/data";
+import { euros } from "../../../modules/reservation/paiement";
+import { agendaReservation, demander, getCreneaux, getCreneauxDemande, getPrestations, getReglages, reserver } from "../../../modules/reservation/data";
 import { analyser, lien, locale, t } from "../../../lib/langue";
 
 export const prerender = false;
@@ -139,7 +138,6 @@ export const GET: APIRoute = async ({ url }) => {
 
 export const POST: APIRoute = async ({ request, locals, url }) => {
 	const chemin = cheminApi(url);
-	if (chemin === "stripe-webhook") return webhookStripe(request, locals, url);
 	if (chemin !== "booking" && chemin !== "demande") return json({ error: t("Page introuvable.") }, 404);
 	let corps: unknown;
 	try {
@@ -157,32 +155,3 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
 		return json({ error: t("La réservation n'a pas pu être enregistrée.") }, 500);
 	}
 };
-
-/**
- * Notifications de Stripe : paiement reçu → réservation confirmée ; page de paiement expirée → place libérée.
- * La signature (STRIPE_WEBHOOK_SECRET) prouve que l'appel vient bien de Stripe.
- */
-async function webhookStripe(request: Request, locals: unknown, url: URL) {
-	if (!stripeConfigure()) return json({ error: "Paiement en ligne non configuré." }, 404);
-	const signature = request.headers.get("stripe-signature");
-	if (!signature) return json({ error: "Signature manquante." }, 400);
-	let evenement: ReturnType<typeof evenementStripe>;
-	try {
-		evenement = evenementStripe(await request.text(), signature);
-	} catch {
-		return json({ error: "Signature invalide." }, 400);
-	}
-	try {
-		const session = evenement.data.object as { id: string; payment_status?: string | null; amount_total?: number | null; payment_intent?: unknown; metadata?: Record<string, string> | null };
-		if (evenement.type === "checkout.session.completed" || evenement.type === "checkout.session.async_payment_succeeded") {
-			await paiementRecu(locals as any, session, process.env.SITE_URL || url.origin);
-		} else if (evenement.type === "checkout.session.expired" || evenement.type === "checkout.session.async_payment_failed") {
-			await paiementAbandonne(locals as any, session.metadata?.reservation ?? "");
-		}
-		return json({ received: true });
-	} catch (err) {
-		console.error("[reservation] notification Stripe non traitée :", err);
-		// 500 : Stripe renverra la notification plus tard
-		return json({ error: "Erreur temporaire." }, 500);
-	}
-}

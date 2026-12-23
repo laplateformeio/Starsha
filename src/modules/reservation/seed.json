@@ -85,7 +85,7 @@
 				},
 				{
 					"slug": "paiement",
-					"label": "Paiement en ligne à la réservation (Stripe — clés dans le .env du site ; prix fixe obligatoire)",
+					"label": "Paiement en ligne à la réservation (module Paiement allumé et clés Stripe dans le .env ; prix fixe obligatoire)",
 					"type": "select",
 					"validation": {
 						"options": [

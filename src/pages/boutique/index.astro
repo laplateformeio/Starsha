@@ -1,0 +1,15 @@
+---
+import { t } from "../../lib/langue";
+import Layout from "../../layouts/Layout.astro";
+import TitrePage from "../../components/TitrePage.astro";
+import Boutique from "../../components/Boutique.astro";
+import { getReglagesBoutique } from "../../modules/paiement/data";
+
+export const prerender = false;
+const { intro } = await getReglagesBoutique();
+---
+
+<Layout title={t("Boutique")} description={t("Bons cadeaux, produits et abonnements : achetez en ligne, paiement sécurisé.")}>
+	<TitrePage titre={t("Boutique")} intro={intro || undefined} />
+	<Boutique />
+</Layout>

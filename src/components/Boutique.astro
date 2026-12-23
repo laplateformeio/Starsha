@@ -1,0 +1,93 @@
+---
+/**
+ * Boutique (module paiement) : les produits de l'admin › Boutique › Produits, avec un bouton
+ * « Acheter » ou « S'abonner » qui mène à la page de paiement Stripe.
+ *   <Boutique />                      ← page /boutique
+ *   <Boutique titre="Nos coffrets" /> ← dans une autre page (avec le texte d'introduction des réglages)
+ * Sans le module paiement, ou sans les clés Stripe : les produits restent visibles mais les boutons
+ * sont remplacés par « Bientôt disponible » (rien ne peut être payé).
+ * Le bouton est un vrai formulaire (fonctionne sans JavaScript).
+ */
+import { Image } from "emdash/ui";
+import { lien, locale, t } from "../lib/langue";
+import { moduleActif } from "../lib/modules";
+import { euros, paiementActif } from "../lib/stripe";
+import { toParagraphs } from "../lib/text";
+
+import { MESSAGES_ERREUR, getProduits, getReglagesBoutique, prixAffiche } from "../modules/paiement/data";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+
+if (!moduleActif("paiement")) return;
+
+interface Props { titre?: string; intro?: string; fond?: string; id?: string }
+const { titre, intro, fond, id } = Astro.props;
+const [produits, reglages] = await Promise.all([getProduits(), getReglagesBoutique()]);
+const enLigne = paiementActif();
+const etat = Astro.url.searchParams.get("paiement");
+const code = Astro.url.searchParams.get("erreur") as keyof typeof MESSAGES_ERREUR | null;
+const erreur = code && Object.hasOwn(MESSAGES_ERREUR, code) ? t(MESSAGES_ERREUR[code]) : null;
+const Titre = titre ? "h3" : "h2";
+const mention = {
+	livraison: (fraisPort: number) => (fraisPort ? t("Livraison : {prix}", { prix: euros(fraisPort, locale()) }) : t("Livraison offerte")),
+	fichier: t("À télécharger tout de suite après le paiement"),
+	service: "",
+};
+---
+
+<Section fond={fond} anchor={id} espacement={titre || intro ? "normal" : "reduit"}>
+	{(titre || intro) && <SectionHeader titre={titre} intro={intro ?? reglages.intro} />}
+	{etat === "annule" && <p role="status" class="boutique-message">{t("Paiement annulé : rien n'a été débité.")}</p>}
+	{erreur && <p role="alert" class="boutique-message boutique-message--erreur">{erreur}</p>}
+	{
+		produits.length === 0 ? (
+			<p class="text-lg">{t("Aucun produit en vente pour le moment.")}</p>
+		) : (
+			<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list">
+				{produits.map((p) => (
+					<li class="flex flex-col overflow-hidden rounded-carte border border-bordure carte">
+						{p.image && <Image image={p.image as any} class="aspect-[16/10] w-full object-cover" />}
+						<div class="flex flex-1 flex-col p-7">
+							<Titre class="text-xl">{p.titre}</Titre>
+							{toParagraphs(p.description).map((x) => <p class="mt-3 text-attenue">{x}</p>)}
+							<div class="mt-auto pt-6">
+								<p class="border-t border-bordure pt-4 text-xl font-semibold text-primaire"><span class="sr-only">{t("Prix :")}</span>{prixAffiche(p)}</p>
+								{p.nature === "livraison" ? <p class="mt-1 text-sm text-attenue">{mention.livraison(p.fraisPort)}</p> : mention[p.nature] && <p class="mt-1 text-sm text-attenue">{mention[p.nature]}</p>}
+								{p.vente !== "unique" && <p class="mt-1 text-sm text-attenue">{t("Sans engagement : résiliable à tout moment.")}</p>}
+								{p.stock !== null && p.stock > 0 && p.stock <= 5 && <p class="mt-1 text-sm font-semibold">{p.stock === 1 ? t("Plus qu'un exemplaire") : t("Plus que {n} exemplaires", { n: p.stock })}</p>}
+								{!enLigne ? (
+									<p class="mt-4 text-sm text-attenue">{t("Bientôt disponible en ligne.")}</p>
+								) : p.disponible ? (
+									<form method="post" action={lien("/paiement/acheter")} class="mt-4">
+										<input type="hidden" name="produit" value={p.id} />
+										<button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-bouton bg-primaire px-6 py-3 font-semibold text-primaire-texte transition-colors hover:bg-primaire-fonce" aria-label={`${p.vente === "unique" ? t("Acheter") : t("S'abonner")} : ${p.titre}`}>
+											{p.vente === "unique" ? t("Acheter") : t("S'abonner")}
+										</button>
+									</form>
+								) : (
+									<p class="mt-4 font-semibold">{p.stock === 0 ? t("Épuisé") : t("Bientôt disponible en ligne.")}</p>
+								)}
+							</div>
+						</div>
+					</li>
+				))}
+			</ul>
+		)
+	}
+	{
+		enLigne && produits.length > 0 && (
+			<p class="mt-8 text-sm text-attenue">
+				{t("Paiement sécurisé par Stripe : vos coordonnées bancaires ne passent jamais par notre site.")}
+				{reglages.cgv && <> {t("En achetant, vous acceptez nos")} <a class="underline" href={/^https?:/.test(reglages.cgv) ? reglages.cgv : lien(reglages.cgv)}>{t("conditions générales de vente")}</a>.</>}
+			</p>
+		)
+	}
+</Section>
+
+<style>
+	.boutique-message {
+		margin: 0 0 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-carte, 14px); font-weight: 600;
+		background: color-mix(in srgb, var(--color-primaire, #1f4e4a) 10%, white);
+	}
+	.boutique-message--erreur { background: color-mix(in srgb, #b42318 9%, white); }
+</style>

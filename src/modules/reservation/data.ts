@@ -45,7 +45,8 @@ import type {
 	PayloadBookingReservation,
 } from "./logique/types";
 import { icsReservation } from "./ics";
-import { DELAI_PLACE_GARDEE_MS, DUREE_PAIEMENT_S, euros, modePaiement, montantEnLigne, stripe, stripeConfigure, type ModePaiement } from "./paiement";
+import { DELAI_PLACE_GARDEE_MS, DUREE_PAIEMENT_S, euros, modePaiement, montantEnLigne, paiementActif, stripe, stripeConfigure, type ModePaiement } from "./paiement";
+import { enregistrerPaiement } from "../../lib/paiements";
 import { fusionnerExceptions, lienCalcom, versDisponibilites, versExceptions } from "./saisie";
 
 /** Fuseau horaire des rendez-vous */
@@ -159,7 +160,8 @@ export async function getPrestations(reglages?: Reglages): Promise<Prestation[]>
 				prix: prixTexte(d.prix_type, d.prix_montant),
 				prixMontant: prixNombre(d.prix_type, d.prix_montant),
 				paiement: modePaiement(d.paiement),
-				aPayer: stripeConfigure() ? montantEnLigne({ mode: modePaiement(d.paiement), prixType: d.prix_type, prix: d.prix_montant, acompte: d.acompte }) : null,
+				// Paiement en ligne : module « paiement » allumé et clés Stripe dans le .env
+				aPayer: paiementActif() ? montantEnLigne({ mode: modePaiement(d.paiement), prixType: d.prix_type, prix: d.prix_montant, acompte: d.acompte }) : null,
 				disponibilites: propres.length ? propres : versDisponibilites(id, r.horaires),
 				exceptions: fusionnerExceptions(versExceptions(d.exceptions), r.exceptions),
 			};
@@ -428,6 +430,21 @@ export async function paiementRecu(locals: { emdash?: any }, session: { id: stri
 		});
 		return { fiche, prestation, montant };
 	});
+	// Journal des paiements (rubrique Paiements du module paiement)
+	if (confirmee) {
+		await enregistrerPaiement(locals, {
+			reference: session.id,
+			type: "Réservation",
+			statut: "Payé",
+			produit: `${confirmee.prestation?.paiement === "acompte" ? "Acompte — " : ""}${str(confirmee.fiche.d.prestation_nom)} (${str(confirmee.fiche.d.date).split("-").reverse().join("/")} ${str(confirmee.fiche.d.heure)})`,
+			montant: confirmee.montant,
+			nom: str(confirmee.fiche.d.nom),
+			email: str(confirmee.fiche.d.email),
+			telephone: str(confirmee.fiche.d.telephone),
+			stripe_paiement: typeof session.payment_intent === "string" ? session.payment_intent : "",
+			lien: cle,
+		});
+	}
 	if (!confirmee?.prestation) return Boolean(confirmee);
 	// E-mails dans la langue du visiteur
 	const { fiche, prestation, montant } = confirmee;

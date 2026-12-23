@@ -19,7 +19,7 @@ import { definePlugin } from "emdash";
 import { appliquerMode } from "./admin";
 import { versUtc } from "./ics";
 import { LANGUE_DEFAUT, LANGUES, infoLangue, t } from "../../lib/langue";
-import { euros, stripe, stripeConfigure, stripeEnTest } from "./paiement";
+import { euros, paiementActif, stripe, stripeConfigure, stripeEnTest } from "./paiement";
 import { JOURS_SEMAINE, ecrireFermetures, ecrireHoraires, heureCourte, lienCalcom, lireFermetures, lireHoraires } from "./saisie";
 
 type Donnees = Record<string, unknown>;
@@ -496,9 +496,11 @@ async function page(ctx: Ctx, etat: Etat = {}): Promise<Bloc[]> {
 			},
 		],
 	};
-	const etatStripe: Bloc = stripeConfigure()
-		? { type: "context", text: `Paiement en ligne : Stripe connecté${stripeEnTest() ? " (mode test : aucun vrai paiement)" : ""}. Il se règle sur chaque prestation (paiement complet ou acompte), en mode Agenda du site.` }
-		: { type: "context", text: "Paiement en ligne : non configuré. Pour l'activer, ajoutez STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET dans le .env du site (voir le README), puis choisissez le paiement sur chaque prestation." };
+	const etatStripe: Bloc = paiementActif()
+		? { type: "context", text: `Paiement en ligne : Stripe connecté${stripeEnTest() ? " (mode test : aucun vrai paiement)" : ""}. Il se règle sur chaque prestation (paiement complet ou acompte), en mode Agenda du site. Tous les paiements : Boutique › Gestion des paiements.` }
+		: stripeConfigure()
+		? { type: "context", text: "Paiement en ligne : éteint (module « paiement » éteint). Les réservations se font sans paiement, même si une prestation demande un acompte." }
+		: { type: "context", text: "Paiement en ligne : non configuré. Il faut le module « paiement » allumé et les clés STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET dans le .env du site (voir le README), puis choisir le paiement sur chaque prestation." };
 	return [
 		entete,
 		exporter,
@@ -555,6 +557,7 @@ async function changerStatut(ctx: Ctx, id: string, statut: "Confirmée" | "Annul
 		}
 	}
 	await ctx.content.update("reservations", id, { statut, ...(rembourse ? { paiement: "Remboursé" } : {}) });
+	if (rembourse) await journalRembourse(ctx, texte(fiche.data.stripe_paiement));
 	const envoye = await prevenirVisiteur(ctx, fiche.data, statut, fiche.slug, ctx.request?.url, rembourse);
 	const qui = texte(fiche.data.nom);
 	if (rembourse) {
@@ -565,6 +568,16 @@ async function changerStatut(ctx: Ctx, id: string, statut: "Confirmée" | "Annul
 	return envoye
 		? { message: `${statut === "Confirmée" ? "Confirmée" : "Annulée"} : ${qui} a reçu un e-mail.`, type: "success" as const }
 		: { message: `${statut === "Confirmée" ? "Confirmée" : "Annulée"}, mais l'e-mail n'a pas pu partir : prévenez ${qui} vous-même.`, type: "info" as const };
+}
+
+/** Rubrique Paiements (module paiement) : le paiement de la réservation passe à « Remboursé » */
+async function journalRembourse(ctx: Ctx, stripePaiement: string) {
+	try {
+		const { items } = await ctx.content!.list("paiements", { limit: 100 });
+		for (const f of items ?? []) if (texte(f.data.stripe_paiement) === stripePaiement) await ctx.content!.update!("paiements", f.id, { statut: "Remboursé" });
+	} catch {
+		// module paiement retiré : rien à mettre à jour
+	}
 }
 
 async function enregistrerReglages(ctx: Ctx, v: Donnees) {

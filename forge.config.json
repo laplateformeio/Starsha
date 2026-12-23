@@ -18,7 +18,8 @@
 		"newsletter",
 		"bandeau",
 		"cookies",
-		"reservation"
+		"reservation",
+		"paiement"
 	],
 	"actifs": {
 		"multilingue": true,
@@ -35,7 +36,8 @@
 		"newsletter": true,
 		"bandeau": true,
 		"cookies": true,
-		"reservation": true
+		"reservation": true,
+		"paiement": false
 	},
 	"maintenance": {
 		"email": "contact@laforge.agency"

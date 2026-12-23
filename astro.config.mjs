@@ -100,6 +100,21 @@ if (moduleActif("reservation")) {
 	});
 }
 
+// Paiements (module paiement) : page « Gestion des paiements » (colis à envoyer, tous les paiements,
+// rembourser, résilier un abonnement, export) dans le dossier Boutique, encadré du tableau de bord
+if (moduleActif("paiement")) {
+	const pagePaiements = { path: "/", label: "Gestion des paiements", icon: "credit-card", group: "Boutique" };
+	plugins.push({
+		id: "forge-paiement",
+		version: "1.0.0",
+		entrypoint: fileURLToPath(new URL("./src/modules/paiement/plugin.ts", import.meta.url)),
+		options: {},
+		capabilities: ["email:send", "content:write"],
+		adminPages: [pagePaiements],
+		adminWidgets: [{ id: "paiements", size: "third", title: "Boutique" }],
+	});
+}
+
 // Sélecteur de couleur dans l'admin (sections des pages, module apparence)
 {
 	const { colorPlugin } = await import("@emdash-cms/plugin-color");
