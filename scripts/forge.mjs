@@ -415,7 +415,7 @@ async function setupForms(baseUrl = "http://localhost:4321") {
 		fetch(`${baseUrl}/_emdash/api/plugins/emdash-forms/${route}`, { method: "POST", headers, body: JSON.stringify(body ?? {}) }).then(async (r) => ({ ok: r.ok, status: r.status, body: await r.json().catch(() => null) }));
 
 	// Les demandes reçues partent par e-mail à l'adresse de l'entreprise (Informations de l'entreprise),
-	// sauf si le formulaire en prévoit déjà une. Modifiable ensuite : admin › Forms › le formulaire › Settings.
+	// sauf si le formulaire en prévoit déjà une (le module emails envoie ensuite à l'e-mail actuel de l'entreprise).
 	const infos = await fetch(`${baseUrl}/_emdash/api/content/infos`, { headers }).then((r) => r.json()).catch(() => null);
 	const emailEntreprise = (infos?.data?.items ?? []).map((i) => i?.data?.email).find((e) => typeof e === "string" && e.includes("@"));
 

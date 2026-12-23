@@ -2,6 +2,8 @@
  * Plugin « E-mails » (module emails, toujours allumé) : met en page TOUS les e-mails du site
  * juste avant l'envoi (hook email:beforeSend) — réservations, boutique, agenda, newsletter,
  * formulaires de contact et de devis, maintenance.
+ * Les demandes des formulaires partent à l'e-mail de « Informations de l'entreprise » (celui du
+ * moment : l'admin des formulaires n'a pas de réglage pour l'adresse de notification).
  *
  * Réglages du client : admin › E-mails (logo, couleur, signature, texte du bas, petits mots).
  * Par défaut : logo et coordonnées de « Informations de l'entreprise », couleur principale du site
@@ -72,8 +74,14 @@ export function createPlugin(options: Options = {}) {
 				handler: async (event, routeCtx) => {
 					const ctx = routeCtx as unknown as Ctx;
 					let message = event.message;
-					// Formulaires de contact et de devis (plugin EmDash, en anglais) : en français
-					if (event.source === "emdash-forms" && defaut === "fr") message = { ...message, ...franciserFormulaire(message) };
+					if (event.source === "emdash-forms" && /^(New submission|Daily digest): /.test(message.subject)) {
+						// Demandes des formulaires de contact et de devis → e-mail actuel de l'entreprise
+						// (Informations de l'entreprise) : l'admin des formulaires ne permet pas de le changer.
+						const email = texte(fiche(await lister(ctx, "infos"), defaut, defaut).email);
+						if (email.includes("@")) message = { ...message, to: email };
+						// Écrits en anglais par EmDash : en français
+						if (defaut === "fr") message = { ...message, ...franciserFormulaire(message) };
+					}
 					// Déjà en HTML (e-mail préparé par un autre plugin, réponse automatique…) : on n'y touche pas
 					if (message.html) return message;
 					try {
