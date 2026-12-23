@@ -8,12 +8,18 @@
  *
  * Les plugins EmDash sont activés selon les modules présents dans forge.config.json.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import emdash, { local } from "emdash/astro";
+
+// Le .env du site dans process.env, aussi en local (pnpm dev) : EmDash lit l'envoi d'e-mails
+// (EMAIL_SMTP_*), et le template ses clés, dans process.env. Une variable déjà définie (serveur,
+// Docker) n'est jamais remplacée.
+const fichierEnv = fileURLToPath(new URL("./.env", import.meta.url));
+if (existsSync(fichierEnv)) process.loadEnvFile(fichierEnv);
 
 const forge = JSON.parse(readFileSync(new URL("./forge.config.json", import.meta.url), "utf8"));
 const hasModule = (/** @type {string} */ id) => forge.modules.includes(id);
