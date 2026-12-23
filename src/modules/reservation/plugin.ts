@@ -19,6 +19,7 @@ import { definePlugin } from "emdash";
 import { appliquerMode } from "./admin";
 import { versUtc } from "./ics";
 import { LANGUE_DEFAUT, LANGUES, infoLangue, t } from "../../lib/langue";
+import { euros, stripe, stripeConfigure, stripeEnTest } from "./paiement";
 import { JOURS_SEMAINE, ecrireFermetures, ecrireHoraires, heureCourte, lienCalcom, lireFermetures, lireHoraires } from "./saisie";
 
 type Donnees = Record<string, unknown>;
@@ -96,7 +97,7 @@ function lieuPourVisiteur(reglages: Donnees, d: Donnees, confirmee: boolean, cod
 }
 
 /** E-mail au visiteur, dans sa langue (champ technique « langue » de la réservation) */
-async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: string | null, origine?: string) {
+async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: string | null, origine?: string, rembourse?: number) {
 	if (statut !== "Confirmée" && statut !== "Annulée" && statut !== "Rappel") return;
 	const email = texte(d.email);
 	if (!email || !ctx.email) {
@@ -147,6 +148,7 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: stri
 				...(confirmee && lieu ? [T("Lieu : {lieu}", { lieu })] : []),
 				...(confirmee ? infos : []),
 				...(confirmee && agenda ? ["", T("Ajouter à mon agenda : {lien}", { lien: agenda })] : []),
+				...(rembourse ? ["", T("Votre paiement de {montant} vous est remboursé : comptez quelques jours selon votre banque.", { montant: euros(rembourse, intl) })] : []),
 				"",
 				confirmee
 					? T("Un empêchement ? Répondez simplement à cet e-mail{appel}.", { appel })
@@ -205,6 +207,14 @@ export async function envoyerRappels(ctx: Ctx, maintenant = Date.now()) {
 
 // ── Onglets ──────────────────────────────────────────────────────────────────
 
+/** « Payé 45,00 € », « Acompte payé 13,50 € », « Remboursé » */
+function paiementCourt(d: Donnees) {
+	const etat = texte(d.paiement);
+	if (!etat || etat === "Non payé") return "";
+	const montant = Number(d.montant_paye);
+	return Number.isFinite(montant) && montant > 0 && etat !== "Remboursé" ? `${etat} ${euros(Math.round(montant * 100))}` : etat;
+}
+
 const lienFiche = (r: Fiche, label: string, appearance?: "primary" | "secondary") => ({
 	type: "link",
 	label,
@@ -243,7 +253,7 @@ function ongletAValider(enAttente: Fiche[], mode: Mode): Bloc[] {
 				return {
 					quand,
 					nom: texte(d.nom),
-					prestation: [texte(d.prestation_nom), texte(d.lieu)].filter(Boolean).join(" · "),
+					prestation: [texte(d.prestation_nom), texte(d.lieu), paiementCourt(d)].filter(Boolean).join(" · "),
 					contact: [texte(d.telephone), texte(d.email)].filter(Boolean).join(" · "),
 					confirmer: { type: "button", action_id: "confirmer", label: "Confirmer", style: "primary", value: r.id },
 					annuler: {
@@ -252,7 +262,7 @@ function ongletAValider(enAttente: Fiche[], mode: Mode): Bloc[] {
 						label: "Annuler",
 						style: "danger",
 						value: r.id,
-						confirm: { title: "Annuler ce rendez-vous ?", text: `${texte(d.nom)} — ${quand}. Le visiteur recevra un e-mail d'annulation.`, confirm: "Annuler le rendez-vous", deny: "Retour", style: "danger" },
+						confirm: { title: "Annuler ce rendez-vous ?", text: `${texte(d.nom)} — ${quand}. Le visiteur recevra un e-mail d'annulation.${["Payé", "Acompte payé"].includes(texte(d.paiement)) ? ` Son paiement en ligne (${euros(Math.round(Number(d.montant_paye) * 100))}) sera remboursé.` : ""}`, confirm: "Annuler le rendez-vous", deny: "Retour", style: "danger" },
 					},
 					voir: lienFiche(r, "Ouvrir"),
 				};
@@ -267,7 +277,7 @@ function ongletPlanning(reservations: Fiche[], decalage: number): Bloc[] {
 	const jourSemaine = (new Date(`${aujourdhui}T00:00:00Z`).getUTCDay() + 6) % 7; // lundi = 0
 	const lundi = ajouterJours(aujourdhui, decalage * 7 - jourSemaine);
 	const dimanche = ajouterJours(lundi, 6);
-	const semaine = reservations.filter((r) => texte(r.data.statut) !== "Annulée" && texte(r.data.date) >= lundi && texte(r.data.date) <= dimanche).sort(parDate);
+	const semaine = reservations.filter((r) => !["Annulée", "Paiement en attente"].includes(texte(r.data.statut)) && texte(r.data.date) >= lundi && texte(r.data.date) <= dimanche).sort(parDate);
 	const titre = `Semaine du ${formatJour(lundi, { day: "numeric", month: "long" })} au ${formatJour(dimanche, { day: "numeric", month: "long", year: "numeric" })}`;
 	const navigation: Bloc = {
 		type: "actions",
@@ -303,7 +313,7 @@ function ongletPlanning(reservations: Fiche[], decalage: number): Bloc[] {
 					rows: rdv.map((r) => ({
 						heure: heureCourte(texte(r.data.heure) || "00:00"),
 						nom: texte(r.data.nom),
-						prestation: [texte(r.data.prestation_nom), texte(r.data.lieu)].filter(Boolean).join(" · "),
+						prestation: [texte(r.data.prestation_nom), texte(r.data.lieu), paiementCourt(r.data)].filter(Boolean).join(" · "),
 						statut: texte(r.data.statut) === "En attente" ? "À confirmer" : "Confirmé",
 						voir: lienFiche(r, "Ouvrir"),
 					})),
@@ -486,6 +496,9 @@ async function page(ctx: Ctx, etat: Etat = {}): Promise<Bloc[]> {
 			},
 		],
 	};
+	const etatStripe: Bloc = stripeConfigure()
+		? { type: "context", text: `Paiement en ligne : Stripe connecté${stripeEnTest() ? " (mode test : aucun vrai paiement)" : ""}. Il se règle sur chaque prestation (paiement complet ou acompte), en mode Agenda du site.` }
+		: { type: "context", text: "Paiement en ligne : non configuré. Pour l'activer, ajoutez STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET dans le .env du site (voir le README), puis choisissez le paiement sur chaque prestation." };
 	return [
 		entete,
 		exporter,
@@ -496,7 +509,7 @@ async function page(ctx: Ctx, etat: Etat = {}): Promise<Bloc[]> {
 			panels: [
 				{ label: `À valider (${enAttente.length})`, blocks: ongletAValider(enAttente, mode) },
 				{ label: "Planning", blocks: ongletPlanning(reservations, etat.semaine ?? 0) },
-				{ label: "Réglages", blocks: [formulaireReglages(d, mode)] },
+				{ label: "Réglages", blocks: [...(mode === "agenda" ? [etatStripe] : []), formulaireReglages(d, mode)] },
 			],
 		},
 	];
@@ -525,9 +538,30 @@ async function changerStatut(ctx: Ctx, id: string, statut: "Confirmée" | "Annul
 	const fiche = await ctx.content?.get("reservations", id);
 	if (!fiche || !ctx.content?.update) return { message: "Réservation introuvable : rechargez la page.", type: "error" as const };
 	if (texte(fiche.data.statut) === statut) return { message: "C'était déjà fait.", type: "info" as const };
-	await ctx.content.update("reservations", id, { statut });
-	const envoye = await prevenirVisiteur(ctx, fiche.data, statut, fiche.slug, ctx.request?.url);
+	// Annulation d'une réservation payée en ligne : remboursement Stripe du montant payé
+	let rembourse = 0;
+	const paye = ["Payé", "Acompte payé"].includes(texte(fiche.data.paiement)) && texte(fiche.data.stripe_paiement);
+	if (statut === "Annulée" && paye) {
+		if (!stripeConfigure()) return { message: "Paiement en ligne non configuré : remboursement impossible. Rien n'est changé.", type: "error" as const };
+		try {
+			const remb = await stripe().refunds.create(
+				{ payment_intent: texte(fiche.data.stripe_paiement), metadata: { reservation: texte(fiche.slug) } },
+				{ idempotencyKey: `remboursement-${fiche.id}` },
+			);
+			rembourse = remb.amount;
+		} catch (err) {
+			ctx.log.error("Réservation : remboursement refusé par Stripe", { erreur: String((err as Error)?.message ?? err) });
+			return { message: "Stripe a refusé le remboursement : rien n'est changé. Vérifiez dans votre tableau de bord Stripe.", type: "error" as const };
+		}
+	}
+	await ctx.content.update("reservations", id, { statut, ...(rembourse ? { paiement: "Remboursé" } : {}) });
+	const envoye = await prevenirVisiteur(ctx, fiche.data, statut, fiche.slug, ctx.request?.url, rembourse);
 	const qui = texte(fiche.data.nom);
+	if (rembourse) {
+		return envoye
+			? { message: `Annulée et remboursée (${euros(rembourse)}) : ${qui} a reçu un e-mail.`, type: "success" as const }
+			: { message: `Annulée et remboursée (${euros(rembourse)}), mais l'e-mail n'a pas pu partir : prévenez ${qui} vous-même.`, type: "info" as const };
+	}
 	return envoye
 		? { message: `${statut === "Confirmée" ? "Confirmée" : "Annulée"} : ${qui} a reçu un e-mail.`, type: "success" as const }
 		: { message: `${statut === "Confirmée" ? "Confirmée" : "Annulée"}, mais l'e-mail n'a pas pu partir : prévenez ${qui} vous-même.`, type: "info" as const };
@@ -667,7 +701,7 @@ export function createPlugin() {
 				const ancien = avant.get(id);
 				avant.delete(id);
 				const statut = texte(d.statut);
-				if (ancien === undefined || ancien === statut) return;
+				if (ancien === undefined || ancien === statut || ancien === "Paiement en attente") return;
 				await prevenirVisiteur(ctx as unknown as Ctx, d, statut, (r as { slug?: string }).slug);
 			},
 		},

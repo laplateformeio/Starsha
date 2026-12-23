@@ -12,6 +12,7 @@ import { toBookingSchedule } from "./logique/schedule";
 import type { PayloadBookingAvailability, PayloadBookingReservation } from "./logique/types";
 import { isOpenDay } from "../../components/reservation/lib/dates";
 import { icsReservation, versUtc } from "./ics";
+import { euros, modePaiement, montantEnLigne } from "./paiement";
 import { validate, type FormValues } from "../../components/reservation/lib/validation";
 import { dateIso, ecrireFermetures, ecrireHoraires, fusionnerExceptions, heure, lienCalcom, lireFermetures, lireHoraires, versDisponibilites, versExceptions } from "./saisie";
 
@@ -215,5 +216,20 @@ describe("réservation — fichier agenda (.ics)", () => {
 		expect(ics).toContain("LOCATION:12 rue Test\\, 13008 Marseille");
 		expect(ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
 		expect(icsReservation({ uid: "x", date: "2026-12-23", heure: "10:00", duree: 30, titre: "A", organisateur: "B", annulee: true })).toContain("STATUS:CANCELLED");
+	});
+});
+
+describe("réservation — paiement en ligne", () => {
+	it("calcule le montant à payer (prix fixe seulement, acompte arrondi au centime)", () => {
+		expect(modePaiement("Acompte")).toBe("acompte");
+		expect(modePaiement("Pas de paiement en ligne")).toBe("aucun");
+		expect(montantEnLigne({ mode: "complet", prixType: "Prix fixe", prix: 45 })).toBe(4500);
+		expect(montantEnLigne({ mode: "acompte", prixType: "Prix fixe", prix: 45, acompte: 30 })).toBe(1350);
+		expect(montantEnLigne({ mode: "acompte", prixType: "Prix fixe", prix: 39.9, acompte: 33 })).toBe(1317);
+		expect(montantEnLigne({ mode: "complet", prixType: "À partir de", prix: 45 })).toBeNull();
+		expect(montantEnLigne({ mode: "complet", prixType: "Gratuit", prix: 0 })).toBeNull();
+		expect(montantEnLigne({ mode: "aucun", prixType: "Prix fixe", prix: 45 })).toBeNull();
+		expect(montantEnLigne({ mode: "acompte", prixType: "Prix fixe", prix: 1, acompte: 10 })).toBeNull(); // moins de 0,50 €
+		expect(euros(1350).replace(/\s/g, " ")).toBe("13,50 €");
 	});
 });

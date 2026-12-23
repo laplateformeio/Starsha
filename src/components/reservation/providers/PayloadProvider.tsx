@@ -134,6 +134,7 @@ function parseServices(value: unknown): PayloadBookingService[] {
       title: item.title,
       description: optionalString(item.description),
       tagline: optionalString(item.tagline),
+      payNow: optionalString(item.payNow),
       image: optionalString(item.image),
       durationMinutes: item.durationMinutes,
       price: optionalString(item.price),
@@ -731,6 +732,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
               <div><dt>{tr("Date")}</dt><dd>{tr("{date} à {heure}", { date: formatLong(date, tr.locale), heure: heure(slot) })}</dd></div>
               {meta(service) && <div><dt>{tr("Durée · tarif")}</dt><dd>{meta(service)}</dd></div>}
               {settings?.placeLabel && <div><dt>{tr("Lieu")}</dt><dd>{settings.placeLabel}</dd></div>}
+              {service.payNow && <div><dt>{tr("Paiement")}</dt><dd>{service.payNow}</dd></div>}
             </dl>
             {(settings?.practicalInfo?.length ?? 0) > 0 && (
               <ul className="booking__infos">

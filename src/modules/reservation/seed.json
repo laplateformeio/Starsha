@@ -84,6 +84,31 @@
 					"translatable": false
 				},
 				{
+					"slug": "paiement",
+					"label": "Paiement en ligne à la réservation (Stripe — clés dans le .env du site ; prix fixe obligatoire)",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Pas de paiement en ligne",
+							"Paiement complet",
+							"Acompte"
+						]
+					},
+					"defaultValue": "Pas de paiement en ligne",
+					"translatable": false
+				},
+				{
+					"slug": "acompte",
+					"label": "Acompte en % du prix (si « Acompte »)",
+					"type": "integer",
+					"defaultValue": 30,
+					"translatable": false,
+					"validation": {
+						"min": 1,
+						"max": 99
+					}
+				},
+				{
 					"slug": "ordre",
 					"label": "Ordre d'affichage (1 = en premier)",
 					"type": "integer",
@@ -190,7 +215,8 @@
 						"options": [
 							"En attente",
 							"Confirmée",
-							"Annulée"
+							"Annulée",
+							"Paiement en attente"
 						]
 					},
 					"defaultValue": "En attente"
@@ -245,6 +271,26 @@
 					"slug": "message",
 					"label": "Message du client",
 					"type": "text"
+				},
+				{
+					"slug": "paiement",
+					"label": "Paiement (Payé, Acompte payé, Remboursé…)",
+					"type": "string"
+				},
+				{
+					"slug": "montant_paye",
+					"label": "Montant payé en ligne (€)",
+					"type": "number"
+				},
+				{
+					"slug": "stripe_session",
+					"label": "Session de paiement Stripe (technique — ne pas modifier)",
+					"type": "string"
+				},
+				{
+					"slug": "stripe_paiement",
+					"label": "Paiement Stripe (technique — ne pas modifier)",
+					"type": "string"
 				},
 				{
 					"slug": "prestation",

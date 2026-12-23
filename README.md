@@ -260,7 +260,7 @@ Cocher **« Inscription sur le site »** et indiquer un **nombre de places par d
 
 ## Le module réservation (prise de rendez-vous)
 
-Repris du projet **laforge-booking** de Mourtalla Sall (Next.js + Payload, projet terminé : c'est désormais ici qu'il évolue) : son formulaire React et ses règles de calcul (créneaux, places, jours particuliers, jeton anti-robots) sont gardés tels quels ; Payload est remplacé par les rubriques EmDash. À venir : **paiement Stripe** en option (sur le compte Stripe du client).
+Repris du projet **laforge-booking** de Mourtalla Sall (Next.js + Payload, projet terminé : c'est désormais ici qu'il évolue) : son formulaire React et ses règles de calcul (créneaux, places, jours particuliers, jeton anti-robots) sont gardés tels quels ; Payload est remplacé par les rubriques EmDash.
 
 Ses **trois modes**, au choix du client (Réglages des réservations › **Mode de réservation**) :
 
@@ -295,6 +295,13 @@ Encadré du **tableau de bord** : nombre à confirmer et rendez-vous du jour, bo
 - Vignettes et images du site : `sharp` est une dépendance directe du template (sinon, en production, Astro ne le trouve pas et sert les images d'origine, non redimensionnées).
 - **Rappel la veille** (réglage, allumé par défaut ; modes Agenda du site et Demande) : e-mail aux réservations **confirmées** quand le rendez-vous est dans moins de 24 h (et plus d'1 h), une seule fois (case technique « rappel_envoye »). Pas de rappel pour une réservation faite moins de 36 h avant. Tâche planifiée EmDash « rappels » (`@hourly`), programmée à l'installation du plugin ou à la première ouverture de l'admin ; sur un serveur Node (VPS), elle tourne toute seule.
 - **Export Excel** : bouton « Exporter toutes les réservations » de la page Gestion des réservations → `/reservation/reservations.csv` (admin connecté seulement ; cellules protégées contre les formules).
+- **Paiement en ligne (Stripe, option)** — sur le **compte Stripe du client** (pas de Stripe Connect), mode Agenda du site :
+  - clés dans le `.env` du site : `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` (jamais dans l'admin ni dans Git) ; webhook Stripe vers `https://<site>/reservation/api/stripe-webhook` (événements `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`) — voir `.env.example`. Sans clés : pas de paiement en ligne, rien d'autre ne change ;
+  - sur chaque prestation : « Paiement complet » ou « Acompte » (en %) ; il faut un **prix fixe** (0,50 € minimum à payer) ;
+  - parcours : le récapitulatif affiche « Acompte à régler en ligne : 13,50 € », le bouton devient « Continuer vers le paiement », la réservation est créée « **Paiement en attente** » (place gardée 30 min) et le visiteur paie sur la page Stripe (Checkout, en français). Payé → « Confirmée », e-mails au visiteur et à l'entreprise avec le montant ; page abandonnée ou expirée → « Annulée », place libérée. Le retour sur `/reservation?paiement=ok|annule` affiche un message et vérifie le paiement auprès de Stripe si le webhook n'est pas encore arrivé ;
+  - **annuler** une réservation payée (bouton Annuler de Gestion des réservations) **rembourse** le montant payé sur Stripe et le dit au visiteur ; les listes affichent « Acompte payé 13,50 € », « Payé », « Remboursé » ;
+  - la page Réglages indique si Stripe est connecté (et en mode test) ; signature des notifications vérifiée, une notification reçue deux fois n'est traitée qu'une fois ;
+  - tests en local sans Stripe : `STRIPE_API_URL` (faux serveur Stripe, ex. stripe-mock) — jamais en production.
 - Fichier agenda : `/reservation/api/agenda/<clé>.ics` (clé secrète de la réservation), lien aussi dans les e-mails de confirmation ; heure de Paris convertie en UTC (heure d'été comprise). Créneaux = la durée de la prestation, les uns après les autres dans chaque plage horaire (9h–12h, 30 min → 9h, 9h30… 11h30).
 - Horaires et dates se tapent comme on veut : `9h`, `9h30`, `09:30` ; `24/12/2026`. Une ligne illisible est ignorée.
 - **E-mails** : au visiteur (demande reçue, ou confirmée) et à l'entreprise (« Réservation à confirmer », avec le lien vers l'admin) ; au visiteur encore quand le statut change dans l'admin. Il faut un envoi d'e-mails configuré (comme l'agenda).

@@ -11,7 +11,7 @@
  */
 import { dictionnaire, lien, locale, t } from "../lib/langue";
 import { getInfos } from "../modules/infos/data";
-import { getReglages } from "../modules/reservation/data";
+import { getReglages, retourPaiement } from "../modules/reservation/data";
 import Section from "./ui/Section.astro";
 import Booking from "./reservation/Booking";
 import type { BookingConfig } from "./reservation/types";
@@ -55,10 +55,24 @@ if (reglages.mode === "agenda" || reglages.mode === "demande") {
 		},
 	};
 }
+// Retour de la page de paiement Stripe (?paiement=ok|annule&r=<clé>)
+const retour = await retourPaiement(
+	Astro.locals as any,
+	Astro.url.searchParams.get("paiement"),
+	Astro.url.searchParams.get("r"),
+	Astro.url.searchParams.get("session"),
+	Astro.url.origin,
+);
+const messagesRetour = {
+	paye: t("Paiement reçu, merci ! Votre réservation est confirmée : un e-mail récapitulatif vient de vous être envoyé."),
+	"en-cours": t("Paiement en cours de vérification : vous recevrez l'e-mail de confirmation dans quelques minutes."),
+	annule: t("Paiement annulé : votre réservation n'a pas été enregistrée et le créneau est libéré. Vous pouvez en choisir un autre."),
+};
 const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.telephone }) : t("Contactez-nous.");
 ---
 
 <Section fond={fond} anchor={id} largeur={reglages.mode !== "calcom" || reglages.calcomDansLaPage ? "normal" : "etroit"}>
+	{retour && <p role="status" class={`paiement-retour paiement-retour--${retour}`}>{messagesRetour[retour]}</p>}
 	{
 		!reglages.ouvert ? (
 			<p class="text-center text-lg">{t("Les réservations en ligne sont fermées pour le moment.")} {contact}</p>
@@ -72,3 +86,11 @@ const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.tel
 		)
 	}
 </Section>
+
+<style>
+	.paiement-retour {
+		max-width: 1040px; margin: 0 auto 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-carte, 14px);
+		background: color-mix(in srgb, var(--color-primaire, #1f4e4a) 10%, white); color: inherit; font-weight: 600;
+	}
+	.paiement-retour--annule { background: color-mix(in srgb, #b42318 9%, white); }
+</style>

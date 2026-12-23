@@ -6,6 +6,8 @@ export type PayloadBookingService = {
   /** Template La Forge : accroche et vignette */
   tagline?: string | null;
   image?: string | null;
+  /** Template La Forge : montant à régler en ligne, déjà mis en forme */
+  payNow?: string | null;
   durationMinutes: number;
   price?: string | null;
   priceAmount?: number | null;

@@ -41,7 +41,9 @@ function traiter(ctx: APIContext, next: MiddlewareNext) {
 			const introuvable = await next("/404");
 			return new Response(introuvable.body, { status: 404, headers: introuvable.headers });
 		}
-		if (ctx.request.method === "POST") {
+		// Notifications de Stripe (paiement des réservations) : signature vérifiée par la route, pas de limite
+		const webhook = (trouve?.cheminFr ?? chemin) === "/reservation/api/stripe-webhook";
+		if (ctx.request.method === "POST" && !webhook) {
 			// Formulaire en JavaScript (réservation) : refus en JSON, affiché dans le formulaire
 			const refus = (message: string, statut: number) =>
 				chemin.startsWith("/reservation/api/") ? Response.json({ error: message }, { status: statut }) : page(message, statut, code);
