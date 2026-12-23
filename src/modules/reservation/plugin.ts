@@ -376,8 +376,20 @@ async function page(ctx: Ctx, etat: Etat = {}): Promise<Bloc[]> {
 	const reservations = await toutes(ctx, "reservations");
 	const aujourdhui = isoDuJour();
 	const enAttente = reservations.filter((r) => texte(r.data.statut) === "En attente" && texte(r.data.date) >= aujourdhui).sort(parDate);
+	const exporter = {
+		type: "actions",
+		elements: [
+			{
+				type: "link",
+				label: `Exporter toutes les réservations (Excel, ${reservations.length})`,
+				target: { kind: "external", url: new URL("/reservation/reservations.csv", ctx.request?.url ?? "http://localhost").href },
+				appearance: "secondary",
+			},
+		],
+	};
 	return [
 		entete,
+		exporter,
 		...(d.ouvert === false ? [{ type: "banner", title: "Réservations fermées", description: "Le formulaire du site indique que les réservations en ligne sont fermées (onglet Réglages)." }] : []),
 		{
 			type: "tab",
