@@ -22,6 +22,9 @@ export type AppointmentErrors = Partial<
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // 06 12 34 56 78 · 0612345678 · +33 6 12 34 56 78
 const PHONE_FR = /^(?:(?:\+|00)33|0)\s?[1-9](?:[\s.-]?\d{2}){4}$/;
+/** Template La Forge : numéro étranger au format international (+44 20 7946 0958), 8 à 15 chiffres */
+const PHONE_INTL = /^(?:\+|00)[1-9][\d\s.-]{6,20}$/;
+const phoneValide = (p: string) => PHONE_FR.test(p) || (PHONE_INTL.test(p) && p.replace(/\D/g, "").replace(/^00/, "").length >= 8 && p.replace(/\D/g, "").replace(/^00/, "").length <= 15);
 
 /** Tous les lieux de rendez-vous possibles (réglage « Lieux proposés » de l'admin) */
 export const APPOINTMENT_MODES: AppointmentMode[] = ["salon", "domicile", "visio"];
@@ -59,7 +62,7 @@ export function validate(
   const e: Errors = {};
   if (v.name.trim().length < 2) e.name = "Veuillez saisir votre nom.";
   if (!EMAIL.test(v.email.trim())) e.email = "Adresse e-mail invalide.";
-  if (!PHONE_FR.test(v.phone.trim()))
+  if (!phoneValide(v.phone.trim()))
     e.phone = "Numéro invalide (exemple : 06 12 34 56 78).";
   Object.assign(e, validateAppointmentDetails(v.appointmentMode, v.appointmentAddress, modes));
   for (const f of extraFields) {

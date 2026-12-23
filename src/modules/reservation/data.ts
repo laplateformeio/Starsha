@@ -21,7 +21,8 @@ import { randomBytes } from "node:crypto";
 import { getCollectionSysteme, getEntreeSysteme } from "../../lib/contenus";
 import { emdashServeur } from "../../lib/emdash-serveur";
 import { prixNombre, prixTexte } from "../../lib/format";
-import { t } from "../../lib/langue";
+import { LANGUE_DEFAUT, langue, locale, t } from "../../lib/langue";
+import { getCollectionTraduite } from "../../lib/contenus";
 import { getInfos } from "../infos/data";
 import {
 	APPOINTMENT_MODE_LABELS,
@@ -77,30 +78,35 @@ const entier = (v: unknown, defaut: number, min: number, max: number) => {
 export async function getReglages() {
 	const { entry } = await getEntreeSysteme("reglages_resa", "reglages");
 	const d: Data = (entry?.data as Data) ?? {};
+	// Textes saisis pour une autre langue (onglet Réglages, site multilingue) : traductions.<code>.<champ>
+	const code = langue();
+	const tr: Data = code !== LANGUE_DEFAUT && d.traductions && typeof d.traductions === "object" ? ((d.traductions as Data)[code] ?? {}) : {};
+	/** Texte dans la langue de la page ; en langue étrangère sans traduction : vide (texte par défaut traduit) ou le texte français */
+	const texte = (champ: string, garderFrancais = false) => str(tr[champ]) || (code === LANGUE_DEFAUT || garderFrancais ? str(d[champ]) : "");
 	const lieux = Array.isArray(d.lieux) ? d.lieux.map((l: unknown) => LIEUX[str(l)]).filter(Boolean) : ["salon" as const];
 	return {
 		ouvert: d.ouvert !== false,
-		titre: str(d.titre_formulaire),
+		titre: texte("titre_formulaire"),
 		confirmationAuto: d.confirmation_auto === true,
 		lieux: lieux as AppointmentMode[],
 		horaires: d.horaires,
 		exceptions: versExceptions(d.exceptions),
 		delaiMin: entier(d.delai_min, 0, 0, 365),
 		delaiMax: Math.max(1, entier(d.delai_max, 90, 1, 730)),
-		messageConfirmee: str(d.message_confirmee) || t("Votre réservation est confirmée."),
-		messageAttente: str(d.message_attente) || t("Votre demande a bien été reçue. Nous vous confirmons le rendez-vous par e-mail au plus vite."),
+		messageConfirmee: texte("message_confirmee") || t("Votre réservation est confirmée."),
+		messageAttente: texte("message_attente") || t("Votre demande a bien été reçue. Nous vous confirmons le rendez-vous par e-mail au plus vite."),
 		emailNotification: str(d.email_notification),
 		prenomNom: d.prenom_nom === true,
-		messageLibelle: str(d.message_libelle),
-		messageAide: str(d.message_aide),
-		lieuAffiche: str(d.lieu_affiche),
+		messageLibelle: texte("message_libelle"),
+		messageAide: texte("message_aide"),
+		lieuAffiche: texte("lieu_affiche", true),
 		adresseExacte: str(d.adresse_exacte),
-		infosPratiques: str(d.infos_pratiques).split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
+		infosPratiques: texte("infos_pratiques").split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
 		mode: MODES[str(d.mode)] ?? "agenda",
 		webhook: str(d.webhook_demande),
 		calcom: lienCalcom(d.calcom_lien),
 		calcomDansLaPage: !str(d.calcom_affichage).startsWith("Dans une fenêtre"),
-		calcomBouton: str(d.calcom_bouton),
+		calcomBouton: texte("calcom_bouton"),
 	};
 }
 export type Reglages = Awaited<ReturnType<typeof getReglages>>;
@@ -109,6 +115,8 @@ export type Prestation = {
 	id: string;
 	titre: string;
 	description: string;
+	/** Nom dans la langue par défaut (fiche de réservation, e-mails à l'entreprise) */
+	titreDefaut: string;
 	accroche: string;
 	/** Valeur image EmDash (vignette) */
 	image: Record<string, any> | null;
@@ -123,16 +131,22 @@ export type Prestation = {
 /** Prestations publiées (dans l'ordre choisi), avec leurs horaires et jours particuliers */
 export async function getPrestations(reglages?: Reglages): Promise<Prestation[]> {
 	const r = reglages ?? (await getReglages());
-	const { entries } = await getCollectionSysteme("prestations_resa", { status: "published", limit: 200 });
+	// Fiches dans la langue de la page ; identifiant commun à toutes les langues : celui de la fiche d'origine
+	const [{ entries }, { entries: parDefaut }] = await Promise.all([
+		getCollectionTraduite("prestations_resa", { status: "published", limit: 200 }),
+		getCollectionSysteme("prestations_resa", { status: "published", limit: 200 }),
+	]);
+	const titresDefaut = new Map((parDefaut as any[]).map((e) => [String(e.data?.translationGroup || e.data?.id || e.id), str(e.data?.title)]));
 	return (entries as any[])
 		.map((e) => {
 			const d: Data = e.data ?? {};
-			const id = String(d.id ?? e.id);
+			const id = String(d.translationGroup || d.id || e.id);
 			const propres = versDisponibilites(id, d.horaires);
 			return {
 				ordre: Number.isFinite(Number(d.ordre)) && d.ordre !== null ? Number(d.ordre) : 999,
 				id,
 				titre: str(d.title),
+				titreDefaut: titresDefaut.get(id) || str(d.title),
 				description: str(d.description),
 				accroche: str(d.accroche),
 				image: d.image && typeof d.image === "object" ? d.image : null,
@@ -145,7 +159,7 @@ export async function getPrestations(reglages?: Reglages): Promise<Prestation[]>
 			};
 		})
 		.filter((p) => p.titre)
-		.sort((a, b) => a.ordre - b.ordre || a.titre.localeCompare(b.titre, "fr"))
+		.sort((a, b) => a.ordre - b.ordre || a.titre.localeCompare(b.titre, locale()))
 		.map(({ ordre, ...p }) => p);
 }
 
@@ -283,12 +297,13 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 			slug: requestToken,
 			status: "published",
 			data: {
-				title: `${date.split("-").reverse().join("/")} ${startTime} · ${valeurs.name} · ${prestation.titre}`,
+				title: `${date.split("-").reverse().join("/")} ${startTime} · ${valeurs.name} · ${prestation.titreDefaut}`,
 				statut,
 				nom: valeurs.name,
 				email: valeurs.email,
 				telephone: valeurs.phone,
-				prestation_nom: prestation.titre,
+				prestation_nom: prestation.titreDefaut,
+				langue: langue(),
 				date,
 				heure: startTime,
 				lieu: lieu ? LIBELLES_LIEUX[lieu] : "",
@@ -363,12 +378,13 @@ export async function demander(locals: { emdash?: any }, corps: Data, origine: s
 			slug: requestToken,
 			status: "published",
 			data: {
-				title: `Demande · ${date.split("-").reverse().join("/")} ${heureChoisie} · ${valeurs.name} · ${prestation.titre}`,
+				title: `Demande · ${date.split("-").reverse().join("/")} ${heureChoisie} · ${valeurs.name} · ${prestation.titreDefaut}`,
 				statut: STATUTS.attente,
 				nom: valeurs.name,
 				email: valeurs.email,
 				telephone: valeurs.phone,
-				prestation_nom: prestation.titre,
+				prestation_nom: prestation.titreDefaut,
+				langue: langue(),
 				date,
 				heure: heureChoisie,
 				lieu: lieu ? LIBELLES_LIEUX[lieu] : "",
@@ -455,11 +471,13 @@ export const cheminAgenda = (cle: string) => `/reservation/api/agenda/${cle}.ics
 export function lieuDuRendezVous(
 	reglages: Pick<Reglages, "adresseExacte" | "lieuAffiche">,
 	r: { confirmee: boolean; mode: AppointmentMode | null; adresseVisiteur?: string },
+	code = langue(),
 ) {
-	if (r.mode === "domicile") return `${LIBELLES_LIEUX.domicile}${r.adresseVisiteur ? ` : ${r.adresseVisiteur}` : ""}`;
-	if (r.mode === "visio") return LIBELLES_LIEUX.visio;
+	const libelle = (m: AppointmentMode) => t(LIBELLES_LIEUX[m], undefined, code);
+	if (r.mode === "domicile") return `${libelle("domicile")}${r.adresseVisiteur ? ` : ${r.adresseVisiteur}` : ""}`;
+	if (r.mode === "visio") return libelle("visio");
 	if (r.confirmee && reglages.adresseExacte) return reglages.adresseExacte.replace(/\s*\r?\n\s*/g, ", ");
-	return reglages.lieuAffiche || (r.mode ? LIBELLES_LIEUX[r.mode] : "");
+	return reglages.lieuAffiche || (r.mode ? libelle(r.mode) : "");
 }
 
 /** Fichier .ics d'une réservation (null si introuvable) */
@@ -489,8 +507,8 @@ export async function agendaReservation(cle: string, origine: string) {
 
 // ── E-mails ──────────────────────────────────────────────────────────────────
 
-export function dateLongue(date: string) {
-	return new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+export function dateLongue(date: string, code = locale()) {
+	return new Intl.DateTimeFormat(code, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
 		new Date(`${date}T00:00:00Z`),
 	);
 }
@@ -530,29 +548,34 @@ async function prevenir(
 ) {
 	const infos = await getInfos();
 	const nomSite = infos.nomCommercial || new URL(r.origine).host;
-	const quand = `${dateLongue(r.date)} à ${r.heure.replace(":", "h")}`;
+	const quand = `${dateLongue(r.date, "fr-FR")} à ${r.heure.replace(":", "h")}`;
 	const confirmee = r.statut === STATUTS.confirmee;
 	const lieu = lieuDuRendezVous(r.reglages, { confirmee, mode: r.lieu, adresseVisiteur: r.valeurs.appointmentAddress });
-	const lieuEntreprise = lieuDuRendezVous(r.reglages, { confirmee: true, mode: r.lieu, adresseVisiteur: r.valeurs.appointmentAddress });
+	const lieuEntreprise = lieuDuRendezVous(r.reglages, { confirmee: true, mode: r.lieu, adresseVisiteur: r.valeurs.appointmentAddress }, LANGUE_DEFAUT);
 	const agenda = new URL(cheminAgenda(r.cle), r.origine).href;
 
+	const h = locale().startsWith("fr") ? r.heure.replace(":", "h") : r.heure;
 	await envoyer(locals, {
 		to: r.valeurs.email,
 		replyTo: infos.email || undefined,
-		subject: confirmee ? `Réservation confirmée : ${r.prestation.titre}` : `Demande de réservation reçue : ${r.prestation.titre}`,
+		subject: confirmee
+			? t("Réservation confirmée : {prestation}", { prestation: r.prestation.titre })
+			: t("Demande de réservation reçue : {prestation}", { prestation: r.prestation.titre }),
 		text: [
-			`Bonjour ${r.valeurs.name},`,
+			t("Bonjour {nom},", { nom: r.valeurs.name }),
 			"",
 			r.message,
 			"",
-			`${r.prestation.titre} — ${quand}`,
-			...(lieu ? [`Lieu : ${lieu}`] : []),
-			...(!confirmee && r.reglages.adresseExacte && r.lieu !== "domicile" ? ["L'adresse exacte vous sera envoyée avec la confirmation."] : []),
-			...(r.prestation.prix ? [`Prix : ${r.prestation.prix}`] : []),
+			`${r.prestation.titre} — ${t("{date} à {heure}", { date: dateLongue(r.date), heure: h })}`,
+			...(lieu ? [t("Lieu : {lieu}", { lieu })] : []),
+			...(!confirmee && r.reglages.adresseExacte && r.lieu !== "domicile" ? [t("L'adresse exacte vous sera envoyée avec la confirmation.")] : []),
+			...(r.prestation.prix ? [t("Prix : {prix}", { prix: r.prestation.prix })] : []),
 			...r.reglages.infosPratiques,
-			...(confirmee ? ["", `Ajouter à mon agenda : ${agenda}`] : []),
+			...(confirmee ? ["", t("Ajouter à mon agenda : {lien}", { lien: agenda })] : []),
 			"",
-			"Pour modifier ou annuler, répondez simplement à cet e-mail" + (infos.telephone ? ` ou appelez-nous au ${infos.telephone}.` : "."),
+			infos.telephone
+				? t("Pour modifier ou annuler, répondez simplement à cet e-mail ou appelez-nous au {tel}.", { tel: infos.telephone })
+				: t("Pour modifier ou annuler, répondez simplement à cet e-mail."),
 			"",
 			nomSite,
 		].join("\n"),
@@ -563,23 +586,24 @@ async function prevenir(
 	await envoyer(locals, {
 		to: destinataire,
 		replyTo: r.valeurs.email,
-		subject: `${confirmee ? "Nouvelle réservation" : r.demande ? "Demande de rendez-vous" : "Réservation à confirmer"} : ${r.prestation.titre}, ${quand}`,
+		subject: `${confirmee ? "Nouvelle réservation" : r.demande ? "Demande de rendez-vous" : "Réservation à confirmer"} : ${r.prestation.titreDefaut}, ${quand}`,
 		text: [
 			r.demande
-				? "Nouvelle demande de rendez-vous : le créneau n'est pas bloqué, vérifiez qu'il est libre dans votre agenda. Puis, dans admin › Réservations, passez le statut à « Confirmée » ou « Annulée » (le client reçoit un e-mail)."
+				? "Nouvelle demande de rendez-vous : le créneau n'est pas bloqué, vérifiez qu'il est libre dans votre agenda. Puis, dans l'admin › Réservations › Gestion des réservations › À valider, cliquez sur Confirmer ou Annuler (le client reçoit un e-mail)."
 				: confirmee
 				? "Nouvelle réservation, confirmée automatiquement."
-				: "Nouvelle demande de réservation, en attente de votre réponse : admin › Réservations, passez le statut à « Confirmée » ou « Annulée » (le client reçoit un e-mail).",
+				: "Nouvelle demande de réservation, en attente de votre réponse : dans l'admin › Réservations › Gestion des réservations › À valider, cliquez sur Confirmer ou Annuler (le client reçoit un e-mail).",
 			"",
-			`${r.prestation.titre} — ${quand}`,
+			`${r.prestation.titreDefaut} — ${quand}`,
 			...(lieuEntreprise ? [`Lieu : ${lieuEntreprise}`] : []),
+			...(langue() !== LANGUE_DEFAUT ? [`Langue du client : ${langue().toUpperCase()} (répondez-lui dans sa langue)`] : []),
 			"",
 			r.valeurs.name,
 			r.valeurs.email,
 			r.valeurs.phone,
 			...(r.valeurs.message ? ["", r.valeurs.message] : []),
 			"",
-			`Toutes les réservations : ${new URL("/_emdash/admin/content/reservations", r.origine).href}`,
+			`Gestion des réservations : ${new URL("/_emdash/admin/plugins/forge-reservation/", r.origine).href}`,
 		].join("\n"),
 	});
 }

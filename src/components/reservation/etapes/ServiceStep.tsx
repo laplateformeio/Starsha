@@ -1,4 +1,5 @@
 import type { BookingService } from "../types";
+import { useTr } from "../lib/textes";
 
 type Props = {
   services: BookingService[];
@@ -7,9 +8,10 @@ type Props = {
 };
 
 export default function ServiceStep({ services, value, onChange }: Props) {
+  const tr = useTr();
   return (
     <fieldset className="booking__fieldset">
-      <legend className="booking__sr">Prestation</legend>
+      <legend className="booking__sr">{tr("Prestation")}</legend>
       {services.map((s) => {
         const meta = [s.duration ? `${s.duration} min` : "", s.price ?? ""]
           .filter(Boolean)

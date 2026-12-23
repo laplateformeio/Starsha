@@ -18,6 +18,7 @@
 import { definePlugin } from "emdash";
 import { appliquerMode } from "./admin";
 import { versUtc } from "./ics";
+import { LANGUE_DEFAUT, LANGUES, infoLangue, t } from "../../lib/langue";
 import { JOURS_SEMAINE, ecrireFermetures, ecrireHoraires, heureCourte, lienCalcom, lireFermetures, lireHoraires } from "./saisie";
 
 type Donnees = Record<string, unknown>;
@@ -47,7 +48,10 @@ const isoDuJour = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZon
 const ajouterJours = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const formatJour = (iso: string, options: Intl.DateTimeFormatOptions) =>
 	new Intl.DateTimeFormat("fr-FR", { ...options, timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
-const dateLongue = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? formatJour(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : iso);
+const dateLongue = (iso: string, intl = "fr-FR") =>
+	/^\d{4}-\d{2}-\d{2}$/.test(iso)
+		? new Intl.DateTimeFormat(intl, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`))
+		: iso;
 
 // ── Lecture ──────────────────────────────────────────────────────────────────
 
@@ -75,15 +79,23 @@ const parDate = (a: Fiche, b: Fiche) =>
 // ── E-mail au visiteur ───────────────────────────────────────────────────────
 
 /** Lieu donné au visiteur (même règle que lieuDuRendezVous de data.ts) */
-function lieuPourVisiteur(reglages: Donnees, d: Donnees, confirmee: boolean) {
-	const lieu = texte(d.lieu);
-	if (lieu === "À domicile") return `${lieu}${texte(d.adresse) ? ` : ${texte(d.adresse)}` : ""}`;
-	if (lieu === "En visio") return lieu;
-	const adresse = texte(reglages.adresse_exacte).replace(/\s*\r?\n\s*/g, ", ");
-	if (confirmee && adresse) return adresse;
-	return texte(reglages.lieu_affiche) || lieu;
+/** Texte des réglages dans une langue (traductions.<code>.<champ>) ; sans traduction : le texte français si garderFrancais, sinon rien (comme data.ts) */
+function reglageTraduit(reglages: Donnees, champ: string, code: string, garderFrancais = false) {
+	const tr = reglages.traductions && typeof reglages.traductions === "object" ? (reglages.traductions as Record<string, Donnees>)[code] : undefined;
+	return texte(tr?.[champ]) || (code === LANGUE_DEFAUT || garderFrancais ? texte(reglages[champ]) : "");
 }
 
+/** Lieu donné au visiteur (même règle que lieuDuRendezVous de data.ts) */
+function lieuPourVisiteur(reglages: Donnees, d: Donnees, confirmee: boolean, code: string) {
+	const lieu = texte(d.lieu);
+	if (lieu === "À domicile") return `${t(lieu, undefined, code)}${texte(d.adresse) ? ` : ${texte(d.adresse)}` : ""}`;
+	if (lieu === "En visio") return t(lieu, undefined, code);
+	const adresse = texte(reglages.adresse_exacte).replace(/\s*\r?\n\s*/g, ", ");
+	if (confirmee && adresse) return adresse;
+	return reglageTraduit(reglages, "lieu_affiche", code, true) || (lieu ? t(lieu, undefined, code) : "");
+}
+
+/** E-mail au visiteur, dans sa langue (champ technique « langue » de la réservation) */
 async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: string | null, origine?: string) {
 	if (statut !== "Confirmée" && statut !== "Annulée" && statut !== "Rappel") return;
 	const email = texte(d.email);
@@ -97,41 +109,48 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: stri
 	} catch {
 		// pas grave : on signe avec le nom du site
 	}
+	const code = LANGUES.includes(texte(d.langue)) ? texte(d.langue) : LANGUE_DEFAUT;
+	const T = (phrase: string, valeurs?: Record<string, string | number>) => t(phrase, valeurs, code);
+	const intl = infoLangue(code).intl;
 	const nomSite = texte(entreprise.nom_commercial) || ctx.site?.name || "";
 	const telephone = texte(entreprise.telephone);
-	const quand = `${dateLongue(texte(d.date))} à ${texte(d.heure).replace(":", "h")}`;
+	const heure = intl.startsWith("fr") ? texte(d.heure).replace(":", "h") : texte(d.heure);
+	const quand = T("{date} à {heure}", { date: dateLongue(texte(d.date), intl), heure });
 	const prestation = texte(d.prestation_nom);
 	const rappel = statut === "Rappel";
 	const confirmee = statut === "Confirmée" || rappel;
 	const { d: reglages } = await lireReglages(ctx);
-	const lieu = lieuPourVisiteur(reglages, d, confirmee);
+	const lieu = lieuPourVisiteur(reglages, d, confirmee, code);
 	const base = origine || ctx.site?.url;
 	const agenda = cle && base && /^[0-9a-f-]{36}$/i.test(cle) ? new URL(`/reservation/api/agenda/${cle}.ics`, base).href : "";
-	const infos = texte(reglages.infos_pratiques).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+	const infos = reglageTraduit(reglages, "infos_pratiques", code).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+	const appel = telephone ? T(" ou appelez-nous au {tel}", { tel: telephone }) : "";
 	try {
 		await ctx.email.send({
 			to: email,
 			replyTo: texte(entreprise.email) || undefined,
 			subject: rappel
-				? `Rappel : votre rendez-vous ${prestation}, ${quand}`
-				: `${confirmee ? "Réservation confirmée" : "Réservation annulée"} : ${prestation}`,
+				? T("Rappel : votre rendez-vous {prestation}, {quand}", { prestation, quand })
+				: confirmee
+					? T("Réservation confirmée : {prestation}", { prestation })
+					: T("Réservation annulée : {prestation}", { prestation }),
 			text: [
-				`Bonjour ${texte(d.nom)},`,
+				T("Bonjour {nom},", { nom: texte(d.nom) }),
 				"",
 				rappel
-					? "Petit rappel : nous vous attendons pour votre rendez-vous."
+					? T("Petit rappel : nous vous attendons pour votre rendez-vous.")
 					: confirmee
-						? "Bonne nouvelle : votre réservation est confirmée."
-						: "Votre réservation a été annulée.",
+						? T("Bonne nouvelle : votre réservation est confirmée.")
+						: T("Votre réservation a été annulée."),
 				"",
 				`${prestation} — ${quand}`,
-				...(confirmee && lieu ? [`Lieu : ${lieu}`] : []),
+				...(confirmee && lieu ? [T("Lieu : {lieu}", { lieu })] : []),
 				...(confirmee ? infos : []),
-				...(confirmee && agenda ? ["", `Ajouter à mon agenda : ${agenda}`] : []),
+				...(confirmee && agenda ? ["", T("Ajouter à mon agenda : {lien}", { lien: agenda })] : []),
 				"",
 				confirmee
-					? `Un empêchement ? Répondez simplement à cet e-mail${telephone ? ` ou appelez-nous au ${telephone}` : ""}.`
-					: `Pour toute question, ou pour choisir un autre créneau, répondez à cet e-mail${telephone ? ` ou appelez-nous au ${telephone}` : ""}.`,
+					? T("Un empêchement ? Répondez simplement à cet e-mail{appel}.", { appel })
+					: T("Pour toute question, ou pour choisir un autre créneau, répondez à cet e-mail{appel}.", { appel }),
 				"",
 				nomSite,
 			].join("\n"),
@@ -294,6 +313,34 @@ function ongletPlanning(reservations: Fiche[], decalage: number): Bloc[] {
 	];
 }
 
+/** Textes des réglages à traduire (site multilingue) */
+const TEXTES_TRADUITS: { champ: string; label: string; multiline?: boolean; mode?: "hors-calcom" | "agenda" | "calcom" }[] = [
+	{ champ: "titre_formulaire", label: "Titre du formulaire" },
+	{ champ: "calcom_bouton", label: "Texte du bouton", mode: "calcom" },
+	{ champ: "message_libelle", label: "Libellé du champ message", mode: "hors-calcom" },
+	{ champ: "message_aide", label: "Texte d'aide du champ message", mode: "hors-calcom" },
+	{ champ: "lieu_affiche", label: "Lieu affiché", mode: "hors-calcom" },
+	{ champ: "infos_pratiques", label: "Infos pratiques (une par ligne)", multiline: true, mode: "hors-calcom" },
+	{ champ: "message_confirmee", label: "Message quand la réservation est confirmée", multiline: true, mode: "agenda" },
+	{ champ: "message_attente", label: "Message quand la demande attend votre validation", multiline: true, mode: "hors-calcom" },
+];
+const AUTRES_LANGUES = LANGUES.filter((l) => l !== LANGUE_DEFAUT);
+
+/** Champs « … (English) » : vides = texte par défaut traduit du formulaire (ou le texte français pour le lieu) */
+function champsTraduits(d: Donnees, hors: (m: Mode) => unknown, seul: (m: Mode) => unknown): Bloc[] {
+	const traductions = (d.traductions && typeof d.traductions === "object" ? d.traductions : {}) as Record<string, Donnees>;
+	return AUTRES_LANGUES.flatMap((code) =>
+		TEXTES_TRADUITS.map((c) => ({
+			type: "text_input",
+			action_id: `tr_${code}_${c.champ}`,
+			label: `${c.label} — ${infoLangue(code).nom}`,
+			multiline: c.multiline,
+			initial_value: texte(traductions[code]?.[c.champ]),
+			...(c.mode === "hors-calcom" ? { condition: hors("calcom") } : c.mode ? { condition: seul(c.mode) } : {}),
+		})),
+	);
+}
+
 /** Réglages : seuls les champs du mode coché s'affichent */
 function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 	const horaires = ecrireHoraires(d.horaires);
@@ -370,6 +417,7 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 			{ type: "text_input", action_id: "message_confirmee", label: "Message affiché quand la réservation est confirmée", multiline: true, initial_value: texte(d.message_confirmee), condition: seul("agenda") },
 			{ type: "text_input", action_id: "message_attente", label: "Message affiché quand la demande attend votre validation", multiline: true, initial_value: texte(d.message_attente), condition: hors("calcom") },
 			{ type: "text_input", action_id: "email_notification", label: "E-mail qui reçoit les nouvelles réservations (vide = e-mail de l'entreprise)", initial_value: texte(d.email_notification), condition: hors("calcom") },
+			...champsTraduits(d, hors, seul),
 			{ type: "text_input", action_id: "webhook_demande", label: "Envoyer aussi chaque demande à cette adresse (webhook Zapier, Make, CRM… — facultatif, https://)", initial_value: texte(d.webhook_demande), condition: seul("demande") },
 		],
 		submit: { label: "Enregistrer les réglages", action_id: "enregistrer" },
@@ -489,7 +537,17 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 	const { fiche, mode: ancien } = await lireReglages(ctx);
 	if (!fiche || !ctx.content?.update) return { message: "Fiche de réglages introuvable : lancez pnpm forge init ou demandez une maintenance.", type: "error" as const };
 	const mode = codeMode(MODES[texte(v.mode) as Mode] ?? MODES.agenda);
+	const { d: avantReglages } = await lireReglages(ctx);
+	const traductions: Record<string, Donnees> = { ...((avantReglages.traductions as Record<string, Donnees>) ?? {}) };
+	for (const code of AUTRES_LANGUES) {
+		traductions[code] = { ...(traductions[code] ?? {}) };
+		for (const c of TEXTES_TRADUITS) {
+			const cle = `tr_${code}_${c.champ}`;
+			if (cle in v) traductions[code][c.champ] = texte(v[cle]).slice(0, 1000);
+		}
+	}
 	const donnees: Donnees = {
+		...(AUTRES_LANGUES.length ? { traductions } : {}),
 		mode: MODES[mode],
 		ouvert: v.ouvert !== false,
 		titre_formulaire: texte(v.titre_formulaire),

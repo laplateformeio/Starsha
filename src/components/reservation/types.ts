@@ -103,6 +103,10 @@ export type BookingConfig = {
   className?: string; // AJOUT : classe pour surcharger le CSS depuis le site
   onEvent?: (e: BookingEvent) => void;
   fallback?: { phone?: string; email?: string };
+  /** Template La Forge : dictionnaire de la langue de la page (« phrase française » → traduction) */
+  textes?: Record<string, string>;
+  /** Template La Forge : locale des dates (« fr-FR », « en-GB »…) */
+  locale?: string;
 };
 
 export type BookingPayload = {

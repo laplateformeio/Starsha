@@ -1,5 +1,7 @@
 "use client";
 
+import { useTr } from "../lib/textes";
+
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import type { BookingEvent, CalcomConfig } from "../types";
@@ -33,12 +35,8 @@ type CalApi = Awaited<ReturnType<typeof getCalApi>>;
 function getAppointmentPrefill(details?: AppointmentDetails): Record<string, string> {
   if (!details) return {};
 
-  const label =
-    details.mode === "salon"
-      ? "Au salon"
-      : details.mode === "domicile"
-        ? "À domicile"
-        : "En visio";
+  if (!details.mode) return {};
+  const label = APPOINTMENT_MODE_LABELS[details.mode];
   const notes = [
     `Mode de rendez-vous : ${label}`,
     ...(details.mode === "domicile"
@@ -68,6 +66,7 @@ function AppointmentDetailsForm({
   privacyUrl: string;
   onContinue: (details: AppointmentDetails) => void;
 }) {
+  const tr = useTr();
   const [mode, setMode] = useState<AppointmentMode | "">(modes.length === 1 ? modes[0] : "");
   const [address, setAddress] = useState("");
   const [consent, setConsent] = useState(false);
@@ -78,7 +77,7 @@ function AppointmentDetailsForm({
     event.preventDefault();
     const nextErrors = validateAppointmentDetails(mode, address, modes);
     setErrors(nextErrors);
-    setConsentError(consent ? "" : "Vous devez accepter pour continuer.");
+    setConsentError(consent ? "" : tr("Vous devez accepter pour continuer."));
     if (Object.keys(nextErrors).length > 0 || !consent || (modes.length > 0 && !isAppointmentMode(mode))) return;
 
     onContinue({
@@ -90,8 +89,8 @@ function AppointmentDetailsForm({
   return (
     <form onSubmit={submit} noValidate>
       <p className="booking__hint">
-        {modes.length > 1 && "Choisissez le mode de rendez-vous avant de sélectionner un créneau. "}
-        Le calendrier est fourni par le service Cal.com : il ne se charge qu’après votre accord.
+        {modes.length > 1 && `${tr("Choisissez le mode de rendez-vous avant de sélectionner un créneau.")} `}
+        {tr("Le calendrier est fourni par le service Cal.com : il ne se charge qu’après votre accord.")}
       </p>
       <AppointmentModeFields
         modes={modes}
@@ -116,9 +115,9 @@ function AppointmentDetailsForm({
             onChange={(event) => setConsent(event.target.checked)}
           />
           <label htmlFor="booking-calcom-consent">
-            J’accepte que mes données soient utilisées pour traiter ma demande.{" "}
+            {tr("J’accepte que mes données soient utilisées pour traiter ma demande.")}{" "}
             <a href={privacyUrl} target="_blank" rel="noopener noreferrer">
-              Politique de confidentialité
+              {tr("Politique de confidentialité")}
             </a>
           </label>
         </div>
@@ -131,7 +130,7 @@ function AppointmentDetailsForm({
       </div>
       <div className="booking__actions">
         <button type="submit" className="booking__btn">
-          Continuer vers le calendrier
+          {tr("Continuer vers le calendrier")}
         </button>
       </div>
     </form>
@@ -191,9 +190,10 @@ function subscribeToEvents(
 }
 
 function CalcomError() {
+  const tr = useTr();
   return (
     <p role="alert" className="booking__banner booking__banner--error">
-      Le calendrier Cal.com n’a pas pu être chargé. Vérifiez le lien et réessayez ou rechargez la page.
+      {tr("Le calendrier Cal.com n’a pas pu être chargé. Vérifiez le lien et réessayez ou rechargez la page.")}
     </p>
   );
 }
@@ -271,6 +271,7 @@ function InlineCalcom({ config, onEvent, appointmentDetails }: CalendarProps) {
 }
 
 function PopupCalcom({ config, onEvent, appointmentDetails }: CalendarProps) {
+  const tr = useTr();
   const emit = useEmitter(onEvent);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -336,7 +337,7 @@ function PopupCalcom({ config, onEvent, appointmentDetails }: CalendarProps) {
         disabled={loading}
         aria-busy={loading}
       >
-        {loading ? "Chargement…" : config.buttonLabel ?? "Choisir un créneau"}
+        {loading ? tr("Chargement…") : config.buttonLabel ?? tr("Choisir un créneau")}
       </button>
       {error && <CalcomError />}
     </>

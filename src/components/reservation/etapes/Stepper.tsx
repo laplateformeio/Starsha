@@ -1,8 +1,10 @@
+import { useTr } from "../lib/textes";
 type Props = { steps: string[]; current: number };
 
 export default function Stepper({ steps, current }: Props) {
+  const tr = useTr();
   return (
-    <ol className="booking__steps" aria-label="Progression">
+    <ol className="booking__steps" aria-label={tr("Progression")}>
       {steps.map((label, i) => (
         <li
           key={label}

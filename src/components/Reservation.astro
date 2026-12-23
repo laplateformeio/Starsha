@@ -9,7 +9,7 @@
  *   <Reservation fond="alterne" id="rendez-vous" />
  * Couleurs et arrondis : ceux du thème du site (module apparence).
  */
-import { lien, t } from "../lib/langue";
+import { dictionnaire, lien, locale, t } from "../lib/langue";
 import { getInfos } from "../modules/infos/data";
 import { getReglages } from "../modules/reservation/data";
 import Section from "./ui/Section.astro";
@@ -29,12 +29,16 @@ const commun = {
 	title: titre,
 	privacyUrl: lien("/politique-de-confidentialite"),
 	fallback: { phone: infos.telephone || undefined, email: infos.email || undefined },
+	// Langue de la page : textes du formulaire et format des dates
+	textes: dictionnaire(),
+	locale: locale(),
 };
 
 let config: BookingConfig | null = null;
 if (reglages.mode === "agenda" || reglages.mode === "demande") {
 	// Agenda du site et Demande : même parcours en 3 étapes (le serveur fait la différence)
-	config = { ...commun, provider: "payload", payload: { apiBase: "/reservation/api/booking" } };
+	// lien() : en anglais, /en/booking/api/booking → les réponses et e-mails du serveur sont en anglais
+	config = { ...commun, provider: "payload", payload: { apiBase: lien("/reservation/api/booking") } };
 } else if (reglages.calcom) {
 	config = {
 		...commun,

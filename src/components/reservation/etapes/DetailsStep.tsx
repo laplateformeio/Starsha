@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import type { ExtraField } from "../types";
 import { APPOINTMENT_MODES, validate, type AppointmentMode, type Errors, type FormValues } from "../lib/validation";
 import AppointmentModeFields from "./AppointmentModeFields";
+import { useTr } from "../lib/textes";
 
 const MIN_FILL_MS = 3000;
 
@@ -25,6 +26,7 @@ function Field({
   name, label, value, error, required, type = "text",
   multiline, autoComplete, inputMode, placeholder, onChange,
 }: FieldProps) {
+  const tr = useTr();
   const id = `booking-${name.replace(/\./g, "-")}`;
   const errId = error ? `${id}-error` : undefined;
   const common = {
@@ -43,7 +45,7 @@ function Field({
         {required ? (
           <span aria-hidden="true"> *</span>
         ) : (
-          <span className="booking__opt"> (facultatif)</span>
+          <span className="booking__opt"> {tr("(facultatif)")}</span>
         )}
       </label>
       {multiline ? (
@@ -54,7 +56,7 @@ function Field({
       {error && (
         <p id={errId} className="booking__error">
           <span aria-hidden="true">⚠ </span>
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>
@@ -81,6 +83,7 @@ export default function DetailsStep({
   extraFields, appointmentModes = APPOINTMENT_MODES, privacyUrl, sending, submitLabel,
   splitName = false, messageLabel, messagePlaceholder, onBack, onSubmit,
 }: Props) {
+  const tr = useTr();
   const [identite, setIdentite] = useState({ prenom: "", nom: "" });
   const [values, setValues] = useState<FormValues>({
     name: "",
@@ -161,21 +164,21 @@ export default function DetailsStep({
     <form ref={formRef} onSubmit={handle} noValidate>
       {splitName ? (
         <div className="booking__row">
-          <Field name="prenom" label="Prénom" required autoComplete="given-name"
+          <Field name="prenom" label={tr("Prénom")} required autoComplete="given-name"
                  value={identite.prenom} error={errors.prenom}
                  onChange={(e) => { setIdentite((v) => ({ ...v, prenom: e.target.value })); effacer("prenom"); }} />
-          <Field name="nom" label="Nom" required autoComplete="family-name"
+          <Field name="nom" label={tr("Nom")} required autoComplete="family-name"
                  value={identite.nom} error={errors.nom}
                  onChange={(e) => { setIdentite((v) => ({ ...v, nom: e.target.value })); effacer("nom"); }} />
         </div>
       ) : (
-        <Field name="name" label="Nom et prénom" required autoComplete="name"
+        <Field name="name" label={tr("Nom et prénom")} required autoComplete="name"
                value={values.name} error={errors.name} onChange={set("name")} />
       )}
-      <Field name="email" label="E-mail" required type="email" inputMode="email"
+      <Field name="email" label={tr("E-mail")} required type="email" inputMode="email"
              autoComplete="email" value={values.email} error={errors.email}
              onChange={set("email")} />
-      <Field name="phone" label="Téléphone" required type="tel" inputMode="tel"
+      <Field name="phone" label={tr("Téléphone")} required type="tel" inputMode="tel"
              autoComplete="tel" value={values.phone} error={errors.phone}
              onChange={set("phone")} />
 
@@ -216,13 +219,13 @@ export default function DetailsStep({
         />
       ))}
 
-      <Field name="message" label={messageLabel || "Message"} multiline value={values.message}
+      <Field name="message" label={messageLabel || tr("Message")} multiline value={values.message}
              placeholder={messagePlaceholder} onChange={set("message")} />
 
       {/* Champ piège : invisible, hors tabulation, ignoré des lecteurs d'écran */}
       <div className="booking__hp" aria-hidden="true">
         <label>
-          Ne pas remplir
+          {tr("Ne pas remplir")}
           <input ref={honeypot} type="text" name="company_website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
@@ -239,16 +242,16 @@ export default function DetailsStep({
             onChange={(e) => { setValues((v) => ({ ...v, consent: e.target.checked })); effacer("consent"); }}
           />
           <label htmlFor="booking-consent">
-            J’accepte que mes données soient utilisées pour traiter ma demande.{" "}
+            {tr("J’accepte que mes données soient utilisées pour traiter ma demande.")}{" "}
             <a href={privacyUrl} target="_blank" rel="noopener noreferrer">
-              Politique de confidentialité
+              {tr("Politique de confidentialité")}
             </a>
           </label>
         </div>
         {errors.consent && (
           <p id="booking-consent-error" className="booking__error">
             <span aria-hidden="true">⚠ </span>
-            {errors.consent}
+            {tr(errors.consent)}
           </p>
         )}
       </div>
@@ -256,17 +259,17 @@ export default function DetailsStep({
       {tooFast && (
         <p role="alert" className="booking__error">
           <span aria-hidden="true">⚠ </span>
-          Merci de patienter quelques secondes avant d’envoyer le formulaire.
+          {tr("Merci de patienter quelques secondes avant d’envoyer le formulaire.")}
         </p>
       )}
 
       <div className="booking__actions">
         <button type="button" className="booking__btn booking__btn--ghost" onClick={onBack}>
-          ← Retour
+          ← {tr("Retour")}
         </button>
         <button type="submit" className="booking__btn" disabled={sending}>
           {sending && <span className="booking__spinner" aria-hidden="true" />}
-          {sending ? "Envoi en cours…" : submitLabel}
+          {sending ? tr("Envoi en cours…") : submitLabel}
         </button>
       </div>
     </form>

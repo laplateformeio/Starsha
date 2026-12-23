@@ -11,6 +11,7 @@ import type {
   PayloadBookingSettings,
 } from "../../../modules/reservation/logique/types";
 import { addDays, formatLong, isOpenDay, startOfDay, toISODate } from "../lib/dates";
+import { useTr } from "../lib/textes";
 import {
   APPOINTMENT_MODE_LABELS,
   APPOINTMENT_MODES,
@@ -210,6 +211,9 @@ function apiRoot(apiBase: string): string {
 }
 
 export default function PayloadProvider({ config, onEvent, onSettings }: Props) {
+  const tr = useTr();
+  // Heure « 14:30 » → « 14h30 » en français, « 14:30 » ailleurs
+  const heure = (h: string) => (tr.locale.startsWith("fr") ? h.replace(":", "h") : h);
   const apiBase = (config.payload?.apiBase ?? "/api/booking").replace(/\/+$/, "");
   const root = apiRoot(apiBase);
   const settingsUrl = `${root}/globals/booking-settings`;
@@ -435,7 +439,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
     }
   }, [step]);
 
-  const steps = ["Créneau", "Vos informations", "Confirmation"];
+  const steps = [tr("Créneau"), tr("Vos informations"), tr("Confirmation")];
   const activeStep = step === "success" ? 2 : step === "details" ? 1 : 0;
   const canContinue = Boolean(service && date && slot && !slotsLoading);
   const fallbackPhone = config.fallback?.phone;
@@ -597,18 +601,18 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
   }
 
   if (loading) {
-    return <p role="status" className="booking__hint">Chargement des prestations…</p>;
+    return <p role="status" className="booking__hint">{tr("Chargement des prestations…")}</p>;
   }
   if (catalog.disabled) {
-    return <p role="status" className="booking__hint">Les réservations en ligne sont fermées pour le moment.</p>;
+    return <p role="status" className="booking__hint">{tr("Les réservations en ligne sont fermées pour le moment.")}</p>;
   }
   if (catalogError && !services.length) {
     return (
       <div role="alert" className="booking__banner booking__banner--error">
-        <p>{catalogError}</p>
+        <p>{tr(catalogError)}</p>
         {(fallbackPhone || fallbackEmail) && (
           <p>
-            Contact :{" "}
+            {tr("Contact :")}{" "}
             {fallbackPhone && <a href={`tel:${fallbackPhone}`}>{fallbackPhone}</a>}
             {fallbackPhone && fallbackEmail && " · "}
             {fallbackEmail && <a href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>}
@@ -618,21 +622,21 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
     );
   }
   if (!services.length) {
-    return <p role="status" className="booking__hint">Aucune prestation n’est actuellement proposée.</p>;
+    return <p role="status" className="booking__hint">{tr("Aucune prestation n’est actuellement proposée.")}</p>;
   }
 
   const meta = (item: PayloadBookingService) =>
     [item.durationMinutes ? `${item.durationMinutes} min` : "", item.price ?? ""].filter(Boolean).join(" · ");
   const lieu =
     success?.appointmentMode === "domicile"
-      ? `${APPOINTMENT_MODE_LABELS.domicile} : ${success.appointmentAddress}`
+      ? `${tr(APPOINTMENT_MODE_LABELS.domicile)} : ${success.appointmentAddress}`
       : success?.appointmentMode === "visio"
-        ? APPOINTMENT_MODE_LABELS.visio
-        : settings?.placeLabel ?? (success?.appointmentMode ? APPOINTMENT_MODE_LABELS[success.appointmentMode] : "");
+        ? tr(APPOINTMENT_MODE_LABELS.visio)
+        : settings?.placeLabel ?? (success?.appointmentMode ? tr(APPOINTMENT_MODE_LABELS[success.appointmentMode]) : "");
   const prenom = success?.name.trim().split(/\s+/)[0] ?? "";
   const contact = (fallbackPhone || fallbackEmail) && (
     <p>
-      Contact :{" "}
+      {tr("Contact :")}{" "}
       {fallbackPhone && <a href={`tel:${fallbackPhone}`}>{fallbackPhone}</a>}
       {fallbackPhone && fallbackEmail && " · "}
       {fallbackEmail && <a href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>}
@@ -643,16 +647,16 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
     <>
       <Stepper steps={steps} current={activeStep} />
       <h3 ref={heading} tabIndex={-1} className="booking__heading">
-        {step === "slot" && "Choisissez votre prestation et votre créneau"}
-        {step === "details" && "Vos informations"}
-        {step === "success" && (success?.confirmed ? `C’est réservé, ${prenom} !` : `Demande envoyée, ${prenom} !`)}
+        {step === "slot" && tr("Choisissez votre prestation et votre créneau")}
+        {step === "details" && tr("Vos informations")}
+        {step === "success" && (success?.confirmed ? tr("C’est réservé, {prenom} !", { prenom }) : tr("Demande envoyée, {prenom} !", { prenom }))}
       </h3>
 
       {step === "slot" && (
         <>
           <div className="booking__split">
             <section aria-labelledby="booking-titre-prestation">
-              <h4 id="booking-titre-prestation" className="booking__subheading">1. Votre prestation</h4>
+              <h4 id="booking-titre-prestation" className="booking__subheading">{tr("1. Votre prestation")}</h4>
               <ServiceStep
                 services={services.map((item) => ({
                   id: String(item.id),
@@ -672,7 +676,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
               />
             </section>
             <section aria-labelledby="booking-titre-date">
-              <h4 id="booking-titre-date" className="booking__subheading">2. Date et heure</h4>
+              <h4 id="booking-titre-date" className="booking__subheading">{tr("2. Date et heure")}</h4>
               {service ? (
                 <>
                   <DateStep
@@ -690,26 +694,26 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
                       setSlot(value);
                     }}
                   />
-                  {availabilityError && <p role="alert" className="booking__error">{availabilityError}</p>}
-                  {slotsLoading && <p role="status" className="booking__hint">Chargement des créneaux…</p>}
+                  {availabilityError && <p role="alert" className="booking__error">{tr(availabilityError)}</p>}
+                  {slotsLoading && <p role="status" className="booking__hint">{tr("Chargement des créneaux…")}</p>}
                   {!slotsLoading && date && slots.length === 0 && !slotsError && (
-                    <p className="booking__hint">Aucun créneau disponible à cette date.</p>
+                    <p className="booking__hint">{tr("Aucun créneau disponible à cette date.")}</p>
                   )}
-                  {slotsError && <p role="alert" className="booking__error">{slotsError}</p>}
+                  {slotsError && <p role="alert" className="booking__error">{tr(slotsError)}</p>}
                 </>
               ) : (
-                <p className="booking__hint booking__placeholder">Choisissez d’abord une prestation pour voir les jours disponibles.</p>
+                <p className="booking__hint booking__placeholder">{tr("Choisissez d’abord une prestation pour voir les jours disponibles.")}</p>
               )}
             </section>
           </div>
           <div className="booking__actions booking__actions--bar">
             <p className="booking__hint" aria-live="polite">
               {service && date && slot
-                ? `${service.title} · ${formatLong(date)} à ${slot.replace(":", "h")}`
-                : "Choisissez une prestation, une date et une heure."}
+                ? `${service.title} · ${tr("{date} à {heure}", { date: formatLong(date, tr.locale), heure: heure(slot) })}`
+                : tr("Choisissez une prestation, une date et une heure.")}
             </p>
             <button type="button" className="booking__btn" disabled={!canContinue} onClick={() => setStep("details")}>
-              Continuer →
+              {tr("Continuer")} →
             </button>
           </div>
         </>
@@ -719,14 +723,14 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
         <div className="booking__split booking__split--details">
           <aside className="booking__summary" aria-labelledby="booking-titre-recap">
             <div className="booking__summary-head">
-              <h4 id="booking-titre-recap" className="booking__subheading">Votre réservation</h4>
-              <button type="button" className="booking__link" onClick={goBack}>Modifier</button>
+              <h4 id="booking-titre-recap" className="booking__subheading">{tr("Votre réservation")}</h4>
+              <button type="button" className="booking__link" onClick={goBack}>{tr("Modifier")}</button>
             </div>
             <dl className="booking__summary-list">
-              <div><dt>Prestation</dt><dd>{service.title}</dd></div>
-              <div><dt>Date</dt><dd>{formatLong(date)} à {slot.replace(":", "h")}</dd></div>
-              {meta(service) && <div><dt>Durée · tarif</dt><dd>{meta(service)}</dd></div>}
-              {settings?.placeLabel && <div><dt>Lieu</dt><dd>{settings.placeLabel}</dd></div>}
+              <div><dt>{tr("Prestation")}</dt><dd>{service.title}</dd></div>
+              <div><dt>{tr("Date")}</dt><dd>{tr("{date} à {heure}", { date: formatLong(date, tr.locale), heure: heure(slot) })}</dd></div>
+              {meta(service) && <div><dt>{tr("Durée · tarif")}</dt><dd>{meta(service)}</dd></div>}
+              {settings?.placeLabel && <div><dt>{tr("Lieu")}</dt><dd>{settings.placeLabel}</dd></div>}
             </dl>
             {(settings?.practicalInfo?.length ?? 0) > 0 && (
               <ul className="booking__infos">
@@ -737,7 +741,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
           <div>
             {error && (
               <div role="alert" className="booking__banner booking__banner--error">
-                <p>{error}</p>
+                <p>{tr(error)}</p>
                 {contact}
               </div>
             )}
@@ -751,12 +755,12 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
               messagePlaceholder={settings?.messagePlaceholder}
               submitLabel={
                 error
-                  ? "Réessayer"
+                  ? tr("Réessayer")
                   : service?.paymentRequired
-                    ? "Continuer vers le paiement"
+                    ? tr("Continuer vers le paiement")
                     : settings?.requestOnly
-                      ? "Envoyer ma demande"
-                      : "Confirmer la réservation"
+                      ? tr("Envoyer ma demande")
+                      : tr("Confirmer la réservation")
               }
               onBack={goBack}
               onSubmit={submit}
@@ -767,35 +771,35 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
 
       {step === "success" && success && date && service && (
         <div role="status" className="booking__success">
-          <p>{success.message}</p>
+          <p>{tr(success.message)}</p>
           <dl className="booking__recap">
-            <dt>Prestation</dt>
+            <dt>{tr("Prestation")}</dt>
             <dd>{service.title}</dd>
-            <dt>Quand</dt>
-            <dd>{formatLong(date)} à {slot.replace(":", "h")}</dd>
+            <dt>{tr("Quand")}</dt>
+            <dd>{tr("{date} à {heure}", { date: formatLong(date, tr.locale), heure: heure(slot) })}</dd>
             {meta(service) && (
               <>
-                <dt>Durée · tarif</dt>
+                <dt>{tr("Durée · tarif")}</dt>
                 <dd>{meta(service)}</dd>
               </>
             )}
             {lieu && (
               <>
-                <dt>Où</dt>
+                <dt>{tr("Où")}</dt>
                 <dd>{lieu}</dd>
               </>
             )}
-            <dt>E-mail</dt>
+            <dt>{tr("E-mail")}</dt>
             <dd>{success.email}</dd>
           </dl>
           <div className="booking__actions booking__actions--success">
             {success.confirmed && success.calendar && (
               <a className="booking__btn" href={success.calendar} download="rendez-vous.ics">
-                Ajouter à mon agenda
+                {tr("Ajouter à mon agenda")}
               </a>
             )}
             <button type="button" className="booking__btn booking__btn--ghost" onClick={restart}>
-              Nouvelle réservation
+              {tr("Nouvelle réservation")}
             </button>
           </div>
         </div>

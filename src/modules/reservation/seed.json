@@ -262,6 +262,11 @@
 					"label": "Rappel de la veille envoyé (technique — ne pas modifier)",
 					"type": "boolean",
 					"defaultValue": false
+				},
+				{
+					"slug": "langue",
+					"label": "Langue du client (technique — ne pas modifier)",
+					"type": "string"
 				}
 			]
 		},
@@ -508,6 +513,12 @@
 					"slug": "calcom_bouton",
 					"label": "Mode Cal.com, dans une fenêtre : texte du bouton (ex. « Choisir un créneau »)",
 					"type": "string"
+				},
+				{
+					"slug": "traductions",
+					"label": "Textes dans les autres langues (technique — réglés dans Gestion des réservations)",
+					"type": "json",
+					"translatable": false
 				}
 			]
 		}

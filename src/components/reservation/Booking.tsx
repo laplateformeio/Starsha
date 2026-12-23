@@ -7,6 +7,7 @@ import RequestProvider from "./providers/RequestProvider";
 import CalcomProvider from "./providers/CalcomProvider";
 import PayloadProvider from "./providers/PayloadProvider";
 import type { PayloadBookingSettings } from "../../modules/reservation/logique/types";
+import { Textes } from "./lib/textes";
 
 export type { BookingConfig } from "./types";
 
@@ -48,6 +49,7 @@ export default function Booking({ config }: { config: BookingConfig }) {
   const split = layout.variant === "split" && !!layout.image;
 
   return (
+    <Textes dictionnaire={config.textes} locale={config.locale}>
     <section
       className={["booking", config.className].filter(Boolean).join(" ")}
       style={style}
@@ -108,5 +110,6 @@ export default function Booking({ config }: { config: BookingConfig }) {
         </div>
       </div>
     </section>
+    </Textes>
   );
 }

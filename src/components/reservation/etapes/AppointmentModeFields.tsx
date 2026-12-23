@@ -2,6 +2,7 @@
 
 import type { AppointmentErrors, AppointmentMode } from "../lib/validation";
 import { APPOINTMENT_MODE_LABELS, APPOINTMENT_MODES, isAppointmentMode } from "../lib/validation";
+import { useTr } from "../lib/textes";
 
 type Props = {
   /** Lieux proposés : un seul = pas de liste (choisi d'office), aucun = rien n'est demandé */
@@ -21,12 +22,13 @@ export default function AppointmentModeFields({
   onModeChange,
   onAddressChange,
 }: Props) {
+  const tr = useTr();
   return (
     <>
       {modes.length > 1 && (
       <div className="booking__field">
         <label htmlFor="booking-appointmentMode" className="booking__label">
-          Mode de rendez-vous <span aria-hidden="true"> *</span>
+          {tr("Mode de rendez-vous")} <span aria-hidden="true"> *</span>
         </label>
         <select
           id="booking-appointmentMode"
@@ -45,15 +47,15 @@ export default function AppointmentModeFields({
             }
           }}
         >
-          <option value="">Choisir un mode de rendez-vous</option>
+          <option value="">{tr("Choisir un mode de rendez-vous")}</option>
           {modes.map((item) => (
-            <option key={item} value={item}>{APPOINTMENT_MODE_LABELS[item]}</option>
+            <option key={item} value={item}>{tr(APPOINTMENT_MODE_LABELS[item])}</option>
           ))}
         </select>
         {errors.appointmentMode && (
           <p id="booking-appointmentMode-error" className="booking__error">
             <span aria-hidden="true">⚠ </span>
-            {errors.appointmentMode}
+            {tr(errors.appointmentMode)}
           </p>
         )}
       </div>
@@ -62,7 +64,7 @@ export default function AppointmentModeFields({
       {mode === "domicile" && (
         <div className="booking__field">
           <label htmlFor="booking-appointmentAddress" className="booking__label">
-            Adresse du rendez-vous <span aria-hidden="true"> *</span>
+            {tr("Adresse du rendez-vous")} <span aria-hidden="true"> *</span>
           </label>
           <textarea
             id="booking-appointmentAddress"
@@ -81,7 +83,7 @@ export default function AppointmentModeFields({
           {errors.appointmentAddress && (
             <p id="booking-appointmentAddress-error" className="booking__error">
               <span aria-hidden="true">⚠ </span>
-              {errors.appointmentAddress}
+              {tr(errors.appointmentAddress)}
             </p>
           )}
         </div>

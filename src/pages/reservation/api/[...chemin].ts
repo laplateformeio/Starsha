@@ -17,9 +17,18 @@ import type { APIRoute } from "astro";
 import { getImage } from "astro:assets";
 import { mediaUrl } from "../../../lib/media";
 import { agendaReservation, demander, getCreneaux, getCreneauxDemande, getPrestations, getReglages, reserver } from "../../../modules/reservation/data";
-import { lien, t } from "../../../lib/langue";
+import { analyser, lien, t } from "../../../lib/langue";
 
 export const prerender = false;
+
+/**
+ * Chemin après /reservation/api/, lu dans l'adresse : en anglais (/en/booking/api/…), le middleware
+ * réécrit vers cette route mais Astro garde les paramètres de l'adresse d'origine.
+ */
+function cheminApi(url: URL) {
+	const fr = analyser(url.pathname)?.cheminFr ?? url.pathname;
+	return fr.replace(/^\/reservation\/api\/?/, "");
+}
 
 const json = (corps: unknown, status = 200) =>
 	new Response(JSON.stringify(corps), {
@@ -39,9 +48,10 @@ async function vignette(image: Record<string, any> | null, origine: string) {
 	}
 }
 
-export const GET: APIRoute = async ({ params, url }) => {
+export const GET: APIRoute = async ({ url }) => {
+	const chemin = cheminApi(url);
 	try {
-		const agenda = params.chemin?.match(/^agenda\/([0-9a-f-]{36})\.ics$/i);
+		const agenda = chemin.match(/^agenda\/([0-9a-f-]{36})\.ics$/i);
 		if (agenda) {
 			const fichier = await agendaReservation(agenda[1], url.origin);
 			if (!fichier) return json({ error: t("Réservation introuvable.") }, 404);
@@ -53,7 +63,7 @@ export const GET: APIRoute = async ({ params, url }) => {
 				},
 			});
 		}
-		switch (params.chemin) {
+		switch (chemin) {
 			case "globals/booking-settings": {
 				const r = await getReglages();
 				return json({
@@ -114,8 +124,9 @@ export const GET: APIRoute = async ({ params, url }) => {
 	}
 };
 
-export const POST: APIRoute = async ({ params, request, locals, url }) => {
-	if (params.chemin !== "booking" && params.chemin !== "demande") return json({ error: t("Page introuvable.") }, 404);
+export const POST: APIRoute = async ({ request, locals, url }) => {
+	const chemin = cheminApi(url);
+	if (chemin !== "booking" && chemin !== "demande") return json({ error: t("Page introuvable.") }, 404);
 	let corps: unknown;
 	try {
 		corps = await request.json();
@@ -124,7 +135,7 @@ export const POST: APIRoute = async ({ params, request, locals, url }) => {
 	}
 	if (!corps || typeof corps !== "object" || Array.isArray(corps)) return json({ error: t("Demande invalide.") }, 400);
 	try {
-		const traiter = params.chemin === "demande" ? demander : reserver;
+		const traiter = chemin === "demande" ? demander : reserver;
 		const { statut, corps: reponse } = await traiter(locals as any, corps as Record<string, unknown>, url.origin);
 		return json(reponse, statut);
 	} catch (err) {

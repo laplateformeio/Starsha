@@ -19,8 +19,8 @@ export function isOpenDay(day: Date, schedule: BookingSchedule): boolean {
   return schedule.openDates.includes(iso) || schedule.openDays.includes(day.getDay());
 }
 
-export const formatLong = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
+export const formatLong = (d: Date, locale = "fr-FR") =>
+  d.toLocaleDateString(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
