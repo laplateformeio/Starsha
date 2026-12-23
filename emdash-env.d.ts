@@ -60,6 +60,32 @@ export interface Apparence {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface ReglagesEmail {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  logo?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  couleur?: string;
+  signature?: string;
+  pied?: string;
+  intro_reservation_recue?: string;
+  intro_reservation_confirmee?: string;
+  intro_reservation_rappel?: string;
+  intro_reservation_annulee?: string;
+  intro_commande?: string;
+  intro_abonnement?: string;
+  intro_commande_envoyee?: string;
+  intro_inscription_agenda?: string;
+  intro_newsletter_bienvenue?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Hero {
   id: string;
   slug: string | null;
@@ -577,6 +603,7 @@ declare module "emdash" {
   interface EmDashCollections {
     infos: Info;
     apparence: Apparence;
+    reglages_emails: ReglagesEmail;
     heros: Hero;
     textes: Texte;
     reglages_sections: ReglagesSection;
