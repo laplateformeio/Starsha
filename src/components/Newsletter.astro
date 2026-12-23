@@ -32,6 +32,7 @@ const MESSAGES: Record<string, { texte: string; ok: boolean }> = {
 };
 const message = retour ? MESSAGES[retour] : null;
 const avecVisuel = bloc.image || (bloc.icone && bloc.icone !== "Aucune");
+import NoteDonnees from "./NoteDonnees.astro";
 ---
 
 <Section fond={fond} anchor={id} reglage={r}>
@@ -70,6 +71,7 @@ const avecVisuel = bloc.image || (bloc.icone && bloc.icone !== "Aucune");
 				</label>
 				{/* Champ piège pour les robots, invisible pour les visiteurs */}
 				<label class="absolute -left-[9999px]" aria-hidden="true">Site web <input name="site_web" tabindex="-1" autocomplete="off" /></label>
+				<NoteDonnees pour="newsletter" />
 				<div>
 					<button type="submit" class="rounded-bouton bg-primaire px-6 py-3 font-semibold text-primaire-texte hover:bg-primaire-fonce">{bloc.texteBouton}</button>
 				</div>

@@ -33,6 +33,7 @@ const mention = {
 	fichier: t("À télécharger tout de suite après le paiement"),
 	service: "",
 };
+import NoteDonnees from "./NoteDonnees.astro";
 ---
 
 <Section fond={fond} anchor={id} espacement={titre || intro ? "normal" : "reduit"}>
@@ -80,6 +81,7 @@ const mention = {
 				{t("Paiement sécurisé par Stripe : vos coordonnées bancaires ne passent jamais par notre site.")}
 				{reglages.cgv && <> {t("En achetant, vous acceptez nos")} <a class="underline" href={/^https?:/.test(reglages.cgv) ? reglages.cgv : lien(reglages.cgv)}>{t("conditions générales de vente")}</a>.</>}
 			</p>
+			<NoteDonnees pour="boutique" class="mt-2" />
 		)
 	}
 </Section>

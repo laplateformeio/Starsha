@@ -69,6 +69,7 @@ const messagesRetour = {
 	annule: t("Paiement annulé : votre réservation n'a pas été enregistrée et le créneau est libéré. Vous pouvez en choisir un autre."),
 };
 const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.telephone }) : t("Contactez-nous.");
+import NoteDonnees from "./NoteDonnees.astro";
 ---
 
 <Section fond={fond} anchor={id} largeur={reglages.mode !== "calcom" || reglages.calcomDansLaPage ? "normal" : "etroit"}>
@@ -79,6 +80,7 @@ const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.tel
 		) : config ? (
 			<>
 				<Booking client:visible config={config} />
+				{config.provider === "payload" && <NoteDonnees pour="reservation" class="mx-auto mt-4 max-w-[1040px]" />}
 				<noscript><p>{t("Le formulaire de réservation a besoin de JavaScript.")} {contact}</p></noscript>
 			</>
 		) : (

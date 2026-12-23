@@ -8,6 +8,7 @@
  * admin › Formulaires › « Demande de devis ». Créé par `pnpm forge setup-forms`.
  */
 import { Form } from "@emdash-cms/plugin-forms/ui";
+import NoteDonnees from "./NoteDonnees.astro";
 import "@emdash-cms/plugin-forms/styles";
 import { getSection } from "../lib/sections";
 import Section from "./ui/Section.astro";
@@ -29,6 +30,7 @@ const introFinale = r.intro ?? intro;
 	{(titreFinal || introFinale || r.surtitre) && <SectionHeader surtitre={r.surtitre} titre={titreFinal} intro={introFinale} />}
 	<div class:list={["carte forge-form mx-auto max-w-3xl rounded-carte border border-bordure p-6 md:p-10", import.meta.env.DEV && "forge-form-dev"]} data-etape={t("Étape {x} sur {y}")}>
 		<Form id={formulaireLangue(formulaire)} />
+		<NoteDonnees pour="devis" class="mt-4" />
 	</div>
 </Section>
 

@@ -92,6 +92,20 @@ if (forge.modules.includes("emails")) {
 	});
 }
 
+// Données personnelles (module donnees, obligatoire) : page « Demandes des personnes » (chercher, exporter,
+// effacer les données d'une personne) dans le dossier Données personnelles, nettoyage automatique chaque nuit.
+if (forge.modules.includes("donnees")) {
+	const pageDonnees = { path: "/", label: "Demandes des personnes", icon: "user-focus", group: "Données personnelles" };
+	plugins.push({
+		id: "forge-donnees",
+		version: "1.0.0",
+		entrypoint: fileURLToPath(new URL("./src/modules/donnees/plugin.ts", import.meta.url)),
+		options: {},
+		capabilities: ["content:read"],
+		adminPages: [pageDonnees],
+	});
+}
+
 // « Demander une maintenance » dans l'admin (module maintenance, obligatoire).
 // Adresse de La Forge : FORGE_EMAIL_MAINTENANCE dans le .env du site (jamais dans le code : le dépôt est public)
 if (forge.modules.includes("maintenance")) {

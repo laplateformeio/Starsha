@@ -92,8 +92,12 @@ async function envoyer(locals: Locals, message: { to: string; subject: string; t
 
 const lien = (origine: string, chemin: string, code: string) => new URL(`${adresse(chemin)}?code=${encodeURIComponent(code)}`, origine).href;
 
-/** Inscription depuis le formulaire : inscrit tout de suite, sans confirmation */
-export async function abonner(locals: Locals, demande: { email: string; source: string }, origine: string): Promise<"ok" | "deja" | "erreur"> {
+/**
+ * Inscription depuis le formulaire : inscrit tout de suite, sans confirmation (simple opt-in, légal en France :
+ * case non cochée par défaut + preuve gardée dans « consentement »). L'e-mail de bienvenue contient le lien
+ * de désinscription (« vous n'êtes pas à l'origine de cette inscription ? »).
+ */
+export async function abonner(locals: Locals, demande: { email: string; source: string; consentement?: string }, origine: string): Promise<"ok" | "deja" | "erreur"> {
 	const serveur = emdashServeur(locals);
 	const existant = await trouverParEmail(demande.email);
 	if (existant?.statut === STATUTS.inscrit) return "deja";
@@ -107,7 +111,7 @@ export async function abonner(locals: Locals, demande: { email: string; source: 
 		const res = await serveur.handleContentCreate("abonnes", {
 			slug: code,
 			status: "published",
-			data: { title: demande.email, statut: STATUTS.inscrit, source: demande.source, synchro: "" },
+			data: { title: demande.email, statut: STATUTS.inscrit, source: demande.source, synchro: "", consentement: demande.consentement ?? "" },
 		});
 		if (!res?.success) {
 			console.error("[newsletter] abonné non enregistré :", res?.error);
@@ -118,7 +122,7 @@ export async function abonner(locals: Locals, demande: { email: string; source: 
 		abonne = cree;
 	}
 	const synchro = await synchroniser(locals, abonne, "inscrire");
-	await serveur.handleContentUpdate("abonnes", abonne.id, { data: { statut: STATUTS.inscrit, source: demande.source, synchro } });
+	await serveur.handleContentUpdate("abonnes", abonne.id, { data: { statut: STATUTS.inscrit, source: demande.source, synchro, ...(demande.consentement ? { consentement: demande.consentement } : {}) } });
 
 	const bloc = await getBlocNewsletter();
 	if (bloc.bienvenue) {

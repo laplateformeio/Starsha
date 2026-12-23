@@ -5,6 +5,7 @@
 		"multilingue",
 		"infos",
 		"emails",
+		"donnees",
 		"maintenance",
 		"sections",
 		"etapes",
@@ -22,6 +23,7 @@
 		"reservation",
 		"paiement"
 	],
+	"mesureAudience": false,
 	"actifs": {
 		"multilingue": true,
 		"sections": true,

@@ -14,7 +14,13 @@ const env = (nom: string): string => {
 };
 
 type Abonne = { email: string };
-type Outil = { nom: string; inscrire: (a: Abonne) => Promise<void>; desinscrire: (a: Abonne) => Promise<void> };
+type Outil = {
+	nom: string;
+	inscrire: (a: Abonne) => Promise<void>;
+	desinscrire: (a: Abonne) => Promise<void>;
+	/** Effacement complet du contact (droit à l'effacement, page Données personnelles) */
+	supprimer: (a: Abonne) => Promise<void>;
+};
 
 async function appel(url: string, init: RequestInit, outil: string) {
 	const r = await fetch(url, { ...init, signal: AbortSignal.timeout(8000) });
@@ -51,6 +57,12 @@ const brevo: Outil = {
 			"Brevo",
 		);
 	},
+	async supprimer({ email }) {
+		await appel(`https://api.brevo.com/v3/contacts/${encodeURIComponent(email)}?identifierType=email_id`, { method: "DELETE", headers: { "api-key": env("BREVO_API_KEY") } }, "Brevo").catch((err) => {
+			// Contact absent de Brevo : rien à effacer
+			if (!/ 404 /.test(String(err?.message))) throw err;
+		});
+	},
 };
 
 const resend: Outil = {
@@ -78,6 +90,11 @@ const resend: Outil = {
 			"Resend",
 		);
 	},
+	async supprimer({ email }) {
+		await appel(`https://api.resend.com/contacts/${encodeURIComponent(email)}`, { method: "DELETE", headers: { authorization: `Bearer ${env("RESEND_API_KEY")}` } }, "Resend").catch((err) => {
+			if (!/ 404 /.test(String(err?.message))) throw err;
+		});
+	}
 };
 
 const OUTILS: Record<string, { outil: Outil; cle: string }> = {
