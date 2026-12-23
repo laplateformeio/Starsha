@@ -63,6 +63,7 @@ export const GET: APIRoute = async ({ params, url }) => {
 					autoConfirm: r.confirmationAuto,
 					appointmentModes: r.lieux,
 					splitName: r.prenomNom,
+					requestOnly: r.mode === "demande",
 					messageLabel: r.messageLibelle || undefined,
 					messagePlaceholder: r.messageAide || undefined,
 					placeLabel: r.lieuAffiche || undefined,

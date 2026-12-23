@@ -3,7 +3,7 @@
  * Formulaire de prise de rendez-vous (module reservation) — formulaire React repris
  * du projet laforge-booking, dans le mode choisi par le client (Réglages des réservations › Mode) :
  *   - Agenda du site : prestation → jour et créneau libre → coordonnées → confirmation ;
- *   - Demande : mêmes étapes, le visiteur propose un créneau que l'entreprise confirme ;
+ *   - Demande : même parcours, le visiteur propose un créneau que l'entreprise confirme ;
  *   - Cal.com : l'agenda Cal.com du client (dans la page ou dans une fenêtre).
  *   <Reservation />
  *   <Reservation fond="alterne" id="rendez-vous" />
@@ -11,8 +11,7 @@
  */
 import { lien, t } from "../lib/langue";
 import { getInfos } from "../modules/infos/data";
-import { getPrestations, getReglages } from "../modules/reservation/data";
-import { toBookingSchedule } from "../modules/reservation/logique/schedule";
+import { getReglages } from "../modules/reservation/data";
 import Section from "./ui/Section.astro";
 import Booking from "./reservation/Booking";
 import type { BookingConfig } from "./reservation/types";
@@ -33,33 +32,9 @@ const commun = {
 };
 
 let config: BookingConfig | null = null;
-if (reglages.mode === "agenda") {
+if (reglages.mode === "agenda" || reglages.mode === "demande") {
+	// Agenda du site et Demande : même parcours en 3 étapes (le serveur fait la différence)
 	config = { ...commun, provider: "payload", payload: { apiBase: "/reservation/api/booking" } };
-} else if (reglages.mode === "demande") {
-	const prestations = await getPrestations(reglages);
-	config = {
-		...commun,
-		provider: "request",
-		footnote: t("Il s'agit d'une demande : nous vous confirmons le rendez-vous par e-mail."),
-		services: prestations.map((p) => ({
-			id: p.id,
-			label: p.titre,
-			description: p.description || undefined,
-			duration: p.duree,
-			price: p.prix || undefined,
-			schedule: toBookingSchedule(p.disponibilites, p.exceptions),
-		})),
-		request: {
-			endpoint: "/reservation/api/demande",
-			slotsEndpoint: "/reservation/api/demande/slots",
-			slots: [],
-			minDelayDays: reglages.delaiMin,
-			maxDelayDays: reglages.delaiMax,
-			appointmentModes: reglages.lieux,
-			successMessage: reglages.messageAttente,
-		},
-	};
-	if (!prestations.length) config = null;
 } else if (reglages.calcom) {
 	config = {
 		...commun,
@@ -79,7 +54,7 @@ if (reglages.mode === "agenda") {
 const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.telephone }) : t("Contactez-nous.");
 ---
 
-<Section fond={fond} anchor={id} largeur={reglages.mode === "agenda" || (reglages.mode === "calcom" && reglages.calcomDansLaPage) ? "normal" : "etroit"}>
+<Section fond={fond} anchor={id} largeur={reglages.mode !== "calcom" || reglages.calcomDansLaPage ? "normal" : "etroit"}>
 	{
 		!reglages.ouvert ? (
 			<p class="text-center text-lg">{t("Les réservations en ligne sont fermées pour le moment.")} {contact}</p>

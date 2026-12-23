@@ -184,12 +184,13 @@ async function getReservationsDuJour(prestation: string, date: string): Promise<
 /** Créneaux libres d'une prestation à une date + jeton à renvoyer avec la réservation */
 export async function getCreneaux(prestationId: string, date: string) {
 	const reglages = await getReglages();
-	if (!reglages.ouvert || reglages.mode !== "agenda") return { erreur: t("Les réservations en ligne sont fermées pour le moment."), statut: 503 } as const;
+	if (!reglages.ouvert || reglages.mode === "calcom") return { erreur: t("Les réservations en ligne sont fermées pour le moment."), statut: 503 } as const;
 	if (!isValidISODate(date) || !isWithinBookingRange({ date, timeZone: FUSEAU, minDelayDays: reglages.delaiMin, maxAdvanceDays: reglages.delaiMax }))
 		return { erreur: t("Cette date est hors de la période de réservation."), statut: 400 } as const;
 	const prestation = (await getPrestations(reglages)).find((p) => p.id === prestationId);
 	if (!prestation) return { erreur: t("Prestation indisponible."), statut: 404 } as const;
-	const slots = creneauxLibres(prestation, date, await getReservationsDuJour(prestation.id, date));
+	// Mode Demande : tous les créneaux des horaires d'ouverture (les places ne sont pas comptées)
+	const slots = creneauxLibres(prestation, date, reglages.mode === "demande" ? [] : await getReservationsDuJour(prestation.id, date));
 	return { slots, reservationToken: createReservationToken(prestation.id, date, Date.now(), SECRET) } as const;
 }
 
@@ -224,6 +225,7 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 	const erreur = (statut: number, message: string, plus: Data = {}): Reponse => ({ statut, corps: { error: message, ...plus } });
 	const reglages = await getReglages();
 	if (!reglages.ouvert) return erreur(503, t("Les réservations en ligne sont fermées pour le moment."));
+	if (reglages.mode === "demande") return demander(locals, { ...corps, slot: corps.slot ?? corps.startTime }, origine);
 	if (reglages.mode !== "agenda") return erreur(404, t("Page introuvable."));
 
 	// Champ piège rempli : on répond comme si tout allait bien, sans rien enregistrer
@@ -356,7 +358,7 @@ export async function demander(locals: { emdash?: any }, corps: Data, origine: s
 	const lieu = reglages.lieux.length ? (valeurs.appointmentMode as AppointmentMode) : null;
 	const resultat = await enFile(async (): Promise<Reponse | "creee"> => {
 		const { entry: existante } = await getEntreeSysteme("reservations", requestToken);
-		if (existante) return { statut: 200, corps: { ok: true } };
+		if (existante) return { statut: 200, corps: { ok: true, id: requestToken, status: "pending", message: reglages.messageAttente } };
 		const res = await emdashServeur(locals).handleContentCreate("reservations", {
 			slug: requestToken,
 			status: "published",
@@ -414,7 +416,7 @@ export async function demander(locals: { emdash?: any }, corps: Data, origine: s
 		demande: true,
 		cle: requestToken,
 	});
-	return { statut: 201, corps: { ok: true } };
+	return { statut: 201, corps: { ok: true, id: requestToken, status: "pending", message: reglages.messageAttente } };
 }
 
 /**

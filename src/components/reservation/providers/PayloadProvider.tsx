@@ -75,6 +75,7 @@ function parseSettings(value: unknown): PayloadBookingSettings | undefined {
     autoConfirm: value.autoConfirm === true,
     successMessage: optionalString(value.successMessage),
     splitName: value.splitName === true,
+    requestOnly: value.requestOnly === true,
     messageLabel: optionalString(value.messageLabel),
     messagePlaceholder: optionalString(value.messagePlaceholder),
     placeLabel: optionalString(value.placeLabel),
@@ -753,7 +754,9 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
                   ? "Réessayer"
                   : service?.paymentRequired
                     ? "Continuer vers le paiement"
-                    : "Confirmer la réservation"
+                    : settings?.requestOnly
+                      ? "Envoyer ma demande"
+                      : "Confirmer la réservation"
               }
               onBack={goBack}
               onSubmit={submit}

@@ -70,6 +70,8 @@ export type PayloadBookingSettings = {
   appointmentModes?: ("salon" | "domicile" | "visio")[];
   /** Template La Forge : prénom et nom séparés, champ message, lieu affiché, infos pratiques */
   splitName?: boolean;
+  /** Mode Demande : le visiteur envoie une demande, rien n'est réservé avant confirmation */
+  requestOnly?: boolean;
   messageLabel?: string;
   messagePlaceholder?: string;
   placeLabel?: string;
