@@ -69,13 +69,13 @@ if (pluginsDemandes.has("@emdash-cms/plugin-forms")) {
 }
 
 // « Demander une maintenance » dans l'admin (module maintenance, obligatoire).
-// Adresse de La Forge : forge.config.json › maintenance.email (ou FORGE_EMAIL_MAINTENANCE dans .env)
+// Adresse de La Forge : FORGE_EMAIL_MAINTENANCE dans le .env du site (jamais dans le code : le dépôt est public)
 if (forge.modules.includes("maintenance")) {
 	plugins.push({
 		id: "forge-maintenance",
 		version: "1.0.0",
 		entrypoint: fileURLToPath(new URL("./src/modules/maintenance/plugin.ts", import.meta.url)),
-		options: { email: forge.maintenance?.email ?? "" },
+		options: {},
 		capabilities: ["email:send"],
 		adminPages: [{ path: "/", label: "Demander une maintenance", icon: "inbox" }],
 		adminWidgets: [{ id: "maintenance", size: "third", title: "Besoin d'aide ?" }],

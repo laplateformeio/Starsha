@@ -368,8 +368,8 @@ Le client choisit le type (bug, modification, nouvelle fonctionnalité, question
 - **Le client reçoit une copie.** Pour une capture d'écran, il répond à cette copie en la joignant (le formulaire de l'admin ne permet pas d'envoyer un fichier).
 
 **Adresse de La Forge** :
-- pour tous les clients : `forge.config.json` › `"maintenance": { "email": "contact@laforge.agency" }` ;
-- pour un seul site : `FORGE_EMAIL_MAINTENANCE` dans son `.env` (prioritaire).
+- `FORGE_EMAIL_MAINTENANCE` dans le `.env` de **chaque** site client (à remplir à la mise en ligne, comme les autres réglages du `.env`) ;
+- volontairement écrite **nulle part dans le code** : le dépôt est public, et une adresse dans le template recevrait les demandes de tous ceux qui le réutilisent.
 
 Tant qu'aucune adresse n'est réglée, le formulaire affiche « Adresse de La Forge non configurée » et n'envoie rien. Les e-mails partent par l'envoi d'e-mails du site (admin › Paramètres › E-mail, ou `EMAIL_SMTP_*`) ; en local, ils s'affichent dans le terminal.
 

@@ -38,8 +38,5 @@
 		"cookies": true,
 		"reservation": true,
 		"paiement": false
-	},
-	"maintenance": {
-		"email": "contact@laforge.agency"
 	}
 }

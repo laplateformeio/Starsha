@@ -6,15 +6,15 @@
  *  - Tableau de bord de l'admin : encadré « Besoin d'aide ? » avec un bouton vers ce formulaire.
  *  - À l'envoi : e-mail à La Forge (réponse directe au client) + copie au client.
  *
- * Adresse de La Forge, par ordre de priorité :
- *  1. FORGE_EMAIL_MAINTENANCE dans le .env du site ;
- *  2. forge.config.json › maintenance.email (transmis par astro.config.mjs).
+ * Adresse de La Forge : FORGE_EMAIL_MAINTENANCE dans le .env du site, et nulle part ailleurs.
+ * Le dépôt du template est public : une adresse écrite dans le code recevrait les demandes de
+ * maintenance de tous ceux qui réutilisent le template.
  * Les e-mails partent par l'envoi d'e-mails du site (admin › Paramètres › E-mail, ou EMAIL_SMTP_*).
  * Les écrans sont décrits en « Block Kit » (blocs JSON affichés par l'admin EmDash).
  */
 import { definePlugin } from "emdash";
 
-type Options = { email?: string };
+type Options = Record<string, never>;
 type Valeurs = Record<string, unknown>;
 
 const TYPES = [
@@ -74,7 +74,7 @@ export function createPlugin(options: Options = {}) {
 				permission: "plugins:read",
 				handler: async (ctx) => {
 					const action = (ctx.input ?? {}) as { type?: string; action_id?: string; values?: Valeurs };
-					const destinataire = (process.env.FORGE_EMAIL_MAINTENANCE || import.meta.env.FORGE_EMAIL_MAINTENANCE || options.email || "").trim();
+					const destinataire = (process.env.FORGE_EMAIL_MAINTENANCE || import.meta.env.FORGE_EMAIL_MAINTENANCE || "").trim();
 
 					// Encadré du tableau de bord
 					if (ctx.ui?.surface === "dashboard-widget") {
@@ -90,7 +90,7 @@ export function createPlugin(options: Options = {}) {
 						type: "banner",
 						variant: "alert",
 						title: "Adresse de La Forge non configurée",
-						description: "La demande ne peut pas être envoyée : contactez La Forge directement. (La Forge : renseigner forge.config.json › maintenance.email ou FORGE_EMAIL_MAINTENANCE.)",
+						description: "La demande ne peut pas être envoyée : contactez La Forge directement. (La Forge : renseigner FORGE_EMAIL_MAINTENANCE dans le .env du site, puis le redémarrer.)",
 					};
 
 					// Nouvelle demande après un envoi
