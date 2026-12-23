@@ -425,6 +425,8 @@ export interface Reservation {
   message?: string;
   prestation: string;
   place?: number;
+  rappel_envoye?: boolean;
+  langue?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -453,6 +455,7 @@ export interface ReglagesResa {
   lieu_affiche?: string;
   adresse_exacte?: string;
   infos_pratiques?: string;
+  rappel?: boolean;
   message_confirmee?: string;
   message_attente?: string;
   email_notification?: string;
@@ -460,6 +463,7 @@ export interface ReglagesResa {
   calcom_lien?: string;
   calcom_affichage?: "Dans la page" | "Dans une fenêtre (bouton)";
   calcom_bouton?: string;
+  traductions?: unknown;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;

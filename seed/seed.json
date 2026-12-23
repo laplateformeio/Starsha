@@ -1943,6 +1943,17 @@
 					"slug": "place",
 					"label": "Place sur le créneau (technique — ne pas modifier)",
 					"type": "integer"
+				},
+				{
+					"slug": "rappel_envoye",
+					"label": "Rappel de la veille envoyé (technique — ne pas modifier)",
+					"type": "boolean",
+					"defaultValue": false
+				},
+				{
+					"slug": "langue",
+					"label": "Langue du client (technique — ne pas modifier)",
+					"type": "string"
 				}
 			]
 		},
@@ -2138,6 +2149,13 @@
 					"type": "text"
 				},
 				{
+					"slug": "rappel",
+					"label": "Envoyer un rappel par e-mail la veille du rendez-vous · commun à toutes les langues",
+					"type": "boolean",
+					"defaultValue": true,
+					"translatable": false
+				},
+				{
 					"slug": "message_confirmee",
 					"label": "Message affiché quand la réservation est confirmée",
 					"type": "text"
@@ -2182,6 +2200,12 @@
 					"slug": "calcom_bouton",
 					"label": "Mode Cal.com, dans une fenêtre : texte du bouton (ex. « Choisir un créneau »)",
 					"type": "string"
+				},
+				{
+					"slug": "traductions",
+					"label": "Textes dans les autres langues (technique — réglés dans Gestion des réservations) · commun à toutes les langues",
+					"type": "json",
+					"translatable": false
 				}
 			]
 		}
@@ -5380,7 +5404,8 @@
 					"calcom_affichage": "Dans la page",
 					"prenom_nom": false,
 					"lieu_affiche": "",
-					"infos_pratiques": "Règlement sur place\nAnnulation gratuite jusqu'à 24h avant"
+					"infos_pratiques": "Règlement sur place\nAnnulation gratuite jusqu'à 24h avant",
+					"rappel": true
 				}
 			}
 		],
