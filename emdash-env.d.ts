@@ -374,7 +374,9 @@ export interface PrestationsResa {
   slug: string | null;
   status: string;
   title: string;
+  accroche?: string;
   description?: string;
+  image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
   duree: number;
   places?: number;
   prix_type?: "Pas de prix affiché" | "Gratuit" | "Prix fixe" | "À partir de";
@@ -445,6 +447,12 @@ export interface ReglagesResa {
   exceptions?: { "date": string; "type": "Fermé" | "Ouvert (horaires ci-dessous)"; "debut"?: string | null; "fin"?: string | null }[];
   delai_min?: number;
   delai_max?: number;
+  prenom_nom?: boolean;
+  message_libelle?: string;
+  message_aide?: string;
+  lieu_affiche?: string;
+  adresse_exacte?: string;
+  infos_pratiques?: string;
   message_confirmee?: string;
   message_attente?: string;
   email_notification?: string;

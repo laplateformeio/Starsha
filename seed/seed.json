@@ -1706,12 +1706,25 @@
 					"searchable": true
 				},
 				{
+					"slug": "accroche",
+					"label": "Accroche courte sous le nom (ex. « Détente profonde »)",
+					"type": "string",
+					"validation": {
+						"maxLength": 60
+					}
+				},
+				{
 					"slug": "description",
 					"label": "Description courte (affichée dans le formulaire)",
 					"type": "text",
 					"validation": {
 						"maxLength": 300
 					}
+				},
+				{
+					"slug": "image",
+					"label": "Photo (vignette dans le formulaire de réservation)",
+					"type": "image"
 				},
 				{
 					"slug": "duree",
@@ -2090,6 +2103,39 @@
 						"min": 1,
 						"max": 730
 					}
+				},
+				{
+					"slug": "prenom_nom",
+					"label": "Demander le prénom et le nom séparément · commun à toutes les langues",
+					"type": "boolean",
+					"defaultValue": false,
+					"translatable": false
+				},
+				{
+					"slug": "message_libelle",
+					"label": "Libellé du champ message (vide = « Message »)",
+					"type": "string"
+				},
+				{
+					"slug": "message_aide",
+					"label": "Texte d'aide du champ message (ex. « Zones sensibles, grossesse, allergies… »)",
+					"type": "string"
+				},
+				{
+					"slug": "lieu_affiche",
+					"label": "Lieu affiché dans le récapitulatif (ex. « Quartier Périer / Prado, Marseille »)",
+					"type": "string"
+				},
+				{
+					"slug": "adresse_exacte",
+					"label": "Adresse exacte — envoyée seulement dans l'e-mail de confirmation (jamais affichée sur le site) · commun à toutes les langues",
+					"type": "text",
+					"translatable": false
+				},
+				{
+					"slug": "infos_pratiques",
+					"label": "Infos pratiques du récapitulatif, une par ligne (ex. « Règlement sur place »)",
+					"type": "text"
 				},
 				{
 					"slug": "message_confirmee",
@@ -5218,7 +5264,8 @@
 					"duree": 30,
 					"places": 1,
 					"prix_type": "Gratuit",
-					"ordre": 1
+					"ordre": 1,
+					"accroche": "Faire connaissance"
 				}
 			},
 			{
@@ -5244,7 +5291,8 @@
 							"debut": "14:00",
 							"fin": "16:00"
 						}
-					]
+					],
+					"accroche": "En petit groupe"
 				}
 			}
 		],
@@ -5329,7 +5377,10 @@
 					"message_confirmee": "Votre réservation est confirmée. Vous allez recevoir un e-mail récapitulatif.",
 					"message_attente": "Votre demande est bien reçue. Nous la confirmons au plus vite par e-mail.",
 					"mode": "Agenda du site",
-					"calcom_affichage": "Dans la page"
+					"calcom_affichage": "Dans la page",
+					"prenom_nom": false,
+					"lieu_affiche": "",
+					"infos_pratiques": "Règlement sur place\nAnnulation gratuite jusqu'à 24h avant"
 				}
 			}
 		],
