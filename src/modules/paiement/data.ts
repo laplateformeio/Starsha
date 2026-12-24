@@ -231,7 +231,6 @@ export async function commandePayee(locals: { emdash?: any }, session: Data, ori
 			traitees.add(session.id);
 			return null;
 		}
-		traitees.add(session.id);
 		const code = LANGUES.includes(str(session.metadata?.langue)) ? str(session.metadata?.langue) : LANGUE_DEFAUT;
 		const produit = (await avecContexte({ langue: code, chemin: "/boutique" }, () => getProduits())).find((p) => p.id === produitId);
 		const abonnement = session.mode === "subscription";
@@ -254,6 +253,10 @@ export async function commandePayee(locals: { emdash?: any }, session: Data, ori
 			langue: code,
 			lien: cle,
 		});
+		// Pas enregistrée (base indisponible…) : rien d'autre n'est fait (ni stock, ni e-mails) et
+		// l'erreur remonte jusqu'au webhook, qui répond 500 : Stripe renverra la notification plus tard
+		if (!id) throw new Error(`commande ${session.id} non enregistrée`);
+		traitees.add(session.id);
 		// Stock (fiche d'origine) : un de moins
 		if (produit && produit.stock !== null) {
 			try {
@@ -285,7 +288,15 @@ export async function retourCommande(locals: { emdash?: any }, sessionId: string
 		return null;
 	}
 	if (!str(session.metadata?.produit)) return null;
-	const traitee = session.payment_status === "paid" ? await commandePayee(locals, session, origine) : null;
+	let traitee: Awaited<ReturnType<typeof commandePayee>> = null;
+	if (session.payment_status === "paid") {
+		try {
+			traitee = await commandePayee(locals, session, origine);
+		} catch (err) {
+			// Le paiement est bien fait : la commande sera enregistrée à la prochaine notification de Stripe
+			console.error("[paiement] commande non enregistrée au retour du client :", (err as Error)?.message ?? err);
+		}
+	}
 	const produit = (await getProduits()).find((p) => p.id === str(session.metadata?.produit)) ?? null;
 	// Clé des liens du client (téléchargement, espace abonné) : celle de la commande qui vient d'être
 	// enregistrée (une relecture dans la même requête donnerait l'ancienne version), sinon celle de sa fiche
@@ -383,8 +394,7 @@ export async function renouvellement(locals: { emdash?: any }, facture: Data) {
 		const lignes = await paiementsDeLAbonnement(abonnement);
 		const origine = lignes.find((l) => l.d.type === "Abonnement" && l.d.reference?.startsWith?.("cs_"))?.d;
 		if (!origine) return false; // abonnement créé ailleurs que sur le site
-		traitees.add(facture.id);
-		await enregistrerPaiement(locals, {
+		const id = await enregistrerPaiement(locals, {
 			reference: facture.id,
 			type: "Abonnement",
 			statut: STATUTS.renouvele,
@@ -399,6 +409,9 @@ export async function renouvellement(locals: { emdash?: any }, facture: Data) {
 			stripe_client: idDe(facture.customer),
 			langue: str(origine.langue),
 		});
+		// Pas enregistré : erreur → le webhook répond 500 et Stripe renverra la notification
+		if (!id) throw new Error(`renouvellement ${facture.id} non enregistré`);
+		traitees.add(facture.id);
 		// Abonnement réactivé après un échec de paiement
 		const premiere = lignes.find((l) => l.d.reference?.startsWith?.("cs_"));
 		if (premiere && str(premiere.d.statut) === STATUTS.echec)

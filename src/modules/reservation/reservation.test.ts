@@ -12,7 +12,8 @@ import { toBookingSchedule } from "./logique/schedule";
 import type { PayloadBookingAvailability, PayloadBookingReservation } from "./logique/types";
 import { isOpenDay } from "../../components/reservation/lib/dates";
 import { icsReservation, versUtc } from "./ics";
-import { euros, modePaiement, montantEnLigne } from "./paiement";
+import { DELAI_PLACE_GARDEE_MS, euros, modePaiement, montantEnLigne } from "./paiement";
+import { placeEncoreGardee } from "./data";
 import { validate, type FormValues } from "../../components/reservation/lib/validation";
 import { dateIso, ecrireFermetures, ecrireHoraires, fusionnerExceptions, heure, lienCalcom, lireFermetures, lireHoraires, versDisponibilites, versExceptions } from "./saisie";
 
@@ -231,5 +232,20 @@ describe("réservation — paiement en ligne", () => {
 		expect(montantEnLigne({ mode: "aucun", prixType: "Prix fixe", prix: 45 })).toBeNull();
 		expect(montantEnLigne({ mode: "acompte", prixType: "Prix fixe", prix: 1, acompte: 10 })).toBeNull(); // moins de 0,50 €
 		expect(euros(1350).replace(/\s/g, " ")).toBe("13,50 €");
+	});
+});
+
+describe("place gardée pendant le paiement", () => {
+	const maintenant = Date.parse("2026-12-24T10:00:00Z");
+	const il = (ms: number) => new Date(maintenant - ms).toISOString();
+	it("bloque la place pendant la page de paiement Stripe (30 min + marge)", async () => {
+		expect(await placeEncoreGardee({ createdAt: il(60_000), stripe_session: "cs_test_1" }, maintenant)).toBe(true);
+		expect(await placeEncoreGardee({ createdAt: il(DELAI_PLACE_GARDEE_MS), stripe_session: "cs_test_1" }, maintenant)).toBe(true);
+	});
+	it("libère la place d'une demande qui n'a jamais eu de page de paiement", async () => {
+		expect(await placeEncoreGardee({ createdAt: il(DELAI_PLACE_GARDEE_MS + 1000) }, maintenant)).toBe(false);
+	});
+	it("garde la place si la date de création est illisible (prudence)", async () => {
+		expect(await placeEncoreGardee({}, maintenant)).toBe(true);
 	});
 });

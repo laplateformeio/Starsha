@@ -186,7 +186,7 @@ async function getReservationsDuJour(prestation: string, date: string): Promise<
 		limit: 2000,
 		where: { prestation, date },
 	});
-	return (entries as any[]).map((e) => {
+	return Promise.all((entries as any[]).map(async (e) => {
 		const d: Data = e.data ?? {};
 		return {
 			id: String(d.id ?? e.id),
@@ -200,13 +200,39 @@ async function getReservationsDuJour(prestation: string, date: string): Promise<
 			email: str(d.email),
 			phone: str(d.telephone),
 			consent: true,
-			// Paiement en attente : la place est gardée le temps de la page de paiement Stripe, pas plus
-			status:
-				str(d.statut) === STATUTS.paiement && d.createdAt && Date.now() - Date.parse(String(d.createdAt)) > DELAI_PLACE_GARDEE_MS
-					? "cancelled"
-					: (STATUT_VERS_CODE[str(d.statut)] ?? "pending"),
+			// Paiement en attente : la place reste bloquée tant que Stripe n'a pas dit que le paiement n'aura pas lieu
+			status: str(d.statut) === STATUTS.paiement && !(await placeEncoreGardee(d)) ? "cancelled" : (STATUT_VERS_CODE[str(d.statut)] ?? "pending"),
 		};
-	});
+	}));
+}
+
+/** Pages de paiement Stripe déjà vérifiées dont l'état ne changera plus */
+const etatsDefinitifs = new Map<string, "payee" | "expiree">();
+
+/**
+ * Réservation « Paiement en attente » : sa place est-elle encore bloquée ?
+ *  - pendant la page de paiement (30 min + 5 min de marge) : oui, sans rien demander ;
+ *  - ensuite, on demande à Stripe : place libérée seulement si la page de paiement a expiré sans
+ *    paiement. Payée (notification de Stripe en retard), paiement en cours de validation par la
+ *    banque, ou Stripe injoignable : la place reste bloquée (prudence : jamais deux personnes sur une place).
+ */
+export async function placeEncoreGardee(d: Data, maintenant = Date.now()): Promise<boolean> {
+	const creee = Date.parse(String(d.createdAt ?? ""));
+	if (!Number.isFinite(creee) || maintenant - creee <= DELAI_PLACE_GARDEE_MS) return true;
+	const sessionId = str(d.stripe_session);
+	if (!sessionId || !stripeConfigure()) return false; // jamais arrivé jusqu'à la page de paiement
+	let etat = etatsDefinitifs.get(sessionId);
+	if (!etat) {
+		try {
+			const session = await stripe().checkout.sessions.retrieve(sessionId);
+			if (session.payment_status === "paid" || session.payment_status === "no_payment_required") etat = "payee";
+			else if (session.status === "expired") etat = "expiree";
+			if (etat) etatsDefinitifs.set(sessionId, etat);
+		} catch (err) {
+			console.warn("[reservation] paiement en attente non vérifié auprès de Stripe :", (err as Error)?.message ?? err);
+		}
+	}
+	return etat !== "expiree";
 }
 
 /** Créneaux libres d'une prestation à une date + jeton à renvoyer avec la réservation */
@@ -290,13 +316,31 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 	const message = statut === STATUTS.confirmee ? reglages.messageConfirmee : reglages.messageAttente;
 
 	let ficheId = "";
-	const resultat = await enFile(async (): Promise<Reponse | "creee"> => {
+	// Page de paiement Stripe : une seule à la fois par demande (double clic pendant que Stripe répond)
+	const ouvrir = (sessionExistante = "") => {
+		const enCours = ouverturesEnCours.get(requestToken);
+		if (enCours) return enCours;
+		const ouverture = ouvrirPaiement(locals, { cle: requestToken, ficheId, prestation, date, heure: startTime, valeurs, aPayer: aPayer!, origine, sessionExistante }).finally(() =>
+			ouverturesEnCours.delete(requestToken),
+		);
+		ouverturesEnCours.set(requestToken, ouverture);
+		return ouverture;
+	};
+	const resultat = await enFile(async (): Promise<Reponse | "creee" | { ouverture: Promise<Reponse> }> => {
 		// Même demande envoyée deux fois (double clic, réseau coupé) : on ne crée pas de doublon
 		const { entry: existante } = await getEntreeSysteme("reservations", requestToken);
 		if (existante) {
 			const d: Data = existante.data ?? {};
 			ficheId = String(d.id ?? existante.id);
-			if (str(d.statut) === STATUTS.paiement && aPayer) return "creee"; // nouvelle page de paiement pour la même demande
+			if (str(d.statut) === STATUTS.paiement && aPayer) {
+				// Retour sur le formulaire : même page de paiement si elle est encore ouverte
+				if (await placeEncoreGardee(d)) return { ouverture: ouvrir(str(d.stripe_session)) };
+				// Page de paiement expirée depuis : la place a pu être reprise entre-temps
+				const place = await placeLibre(prestation, ficheId, date, startTime, Number(d.place) || 1);
+				if (place === null) return erreur(409, t("Ce créneau vient d'être pris. Choisissez-en un autre."));
+				if (place !== Number(d.place)) await emdashServeur(locals).handleContentUpdate("reservations", ficheId, { data: { place } });
+				return { ouverture: ouvrir() };
+			}
 			return { statut: 200, corps: { id: requestToken, status: STATUT_VERS_CODE[str(d.statut)] ?? "pending", message } };
 		}
 		const reservations = await getReservationsDuJour(prestation.id, date);
@@ -336,12 +380,11 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 			return erreur(500, t("La réservation n'a pas pu être enregistrée."));
 		}
 		ficheId = String(res.data?.item?.id ?? res.data?.id ?? "");
-		return "creee";
+		// Paiement en ligne : page de paiement Stripe ; les e-mails partent quand le paiement est reçu
+		return aPayer ? { ouverture: ouvrir() } : "creee";
 	});
+	if (typeof resultat === "object" && "ouverture" in resultat) return resultat.ouverture;
 	if (resultat !== "creee") return resultat;
-
-	// Paiement en ligne : page de paiement Stripe ; les e-mails partent quand le paiement est reçu
-	if (aPayer) return ouvrirPaiement(locals, { cle: requestToken, ficheId, prestation, date, heure: startTime, valeurs, aPayer, origine });
 
 	await prevenir(locals, { prestation, date, heure: startTime, valeurs, lieu, statut, message, reglages, origine, cle: requestToken });
 	return {
@@ -357,14 +400,40 @@ async function ficheReservation(cle: string) {
 	return entry ? { id: String((entry.data as Data)?.id ?? entry.id), d: (entry.data ?? {}) as Data } : null;
 }
 
-/** Crée la page de paiement Stripe (30 min) et la note sur la réservation */
+const ouverturesEnCours = new Map<string, Promise<Reponse>>();
+
+/**
+ * Place libre pour une réservation déjà enregistrée (paiement arrivé tard, page de paiement rouverte) :
+ * sa place si personne d'autre ne l'a prise, sinon une autre place libre, sinon null (créneau complet).
+ */
+async function placeLibre(prestation: Prestation, ficheId: string, date: string, heure: string, placeActuelle: number): Promise<number | null> {
+	const autres = (await getReservationsDuJour(prestation.id, date)).filter(
+		(r) => r.id !== ficheId && r.status !== "cancelled" && appointmentsOverlap(r.startTime, heure, prestation.duree),
+	);
+	const prises = new Set(autres.map((r) => r.seatNumber));
+	if (placeActuelle >= 1 && placeActuelle <= prestation.places && !prises.has(placeActuelle)) return placeActuelle;
+	for (let place = 1; place <= prestation.places; place++) if (!prises.has(place)) return place;
+	return null;
+}
+
+/** Crée la page de paiement Stripe (30 min) et la note sur la réservation ; reprend celle encore ouverte */
 async function ouvrirPaiement(
 	locals: { emdash?: any },
-	r: { cle: string; ficheId: string; prestation: Prestation; date: string; heure: string; valeurs: FormValues; aPayer: number; origine: string },
+	r: { cle: string; ficheId: string; prestation: Prestation; date: string; heure: string; valeurs: FormValues; aPayer: number; origine: string; sessionExistante?: string },
 ): Promise<Reponse> {
 	const retour = (etat: string) => new URL(`${lien("/reservation")}?paiement=${etat}&r=${r.cle}`, r.origine).href;
 	const acompte = r.prestation.paiement === "acompte";
+	if (r.sessionExistante) {
+		try {
+			const existante = await stripe().checkout.sessions.retrieve(r.sessionExistante);
+			if (existante.payment_status === "paid") return { statut: 200, corps: { id: r.cle, status: "pending_payment", checkoutUrl: `${retour("ok")}&session=${existante.id}` } };
+			if (existante.status === "open" && existante.url) return { statut: 200, corps: { id: r.cle, status: "pending_payment", checkoutUrl: existante.url } };
+		} catch (err) {
+			console.warn("[reservation] page de paiement précédente non vérifiée :", (err as Error)?.message ?? err);
+		}
+	}
 	try {
+		// (sans clé d'idempotence maison : la bibliothèque Stripe en met une à ses propres nouvelles tentatives)
 		const session = await stripe().checkout.sessions.create(
 			{
 				mode: "payment",
@@ -389,7 +458,6 @@ async function ouvrirPaiement(
 				success_url: `${retour("ok")}&session={CHECKOUT_SESSION_ID}`,
 				cancel_url: retour("annule"),
 			},
-			{ idempotencyKey: `reservation-${r.cle}-${Math.floor(Date.now() / (DUREE_PAIEMENT_S * 1000))}` },
 		);
 		// (identifiant connu dès la création : relire la fiche ici rendrait la lecture mise en cache, vide)
 		if (r.ficheId) await emdashServeur(locals).handleContentUpdate("reservations", r.ficheId, { data: { stripe_session: session.id } });
@@ -404,52 +472,96 @@ async function ouvrirPaiement(
 
 const paiementsTraites = new Set<string>();
 
+const idPaiement = (v: unknown) => (typeof v === "string" ? v : ((v as { id?: string } | null)?.id ?? ""));
+
+type SessionPayee = { id: string; payment_status?: string | null; amount_total?: number | null; payment_intent?: unknown; metadata?: Record<string, string> | null };
+
 /**
  * Paiement reçu (webhook Stripe ou retour du visiteur) : réservation confirmée, e-mails envoyés.
  * Une seule fois, même si Stripe et le retour du visiteur arrivent en même temps.
+ * Filet de sécurité : si la place n'est plus libre (paiement arrivé après la libération de la place,
+ * ou deuxième paiement pour une réservation déjà payée), le paiement est remboursé tout de suite
+ * et le visiteur prévenu.
+ * Erreur d'enregistrement → exception : le webhook répond 500 et Stripe renverra la notification.
  */
-export async function paiementRecu(locals: { emdash?: any }, session: { id: string; payment_status?: string | null; amount_total?: number | null; payment_intent?: unknown; metadata?: Record<string, string> | null }, origine: string) {
+export async function paiementRecu(locals: { emdash?: any }, session: SessionPayee, origine: string) {
 	const cle = session.metadata?.reservation ?? "";
-	if (!UUID.test(cle) || session.payment_status !== "paid") return false;
-	const confirmee = await enFile(async () => {
+	if (!UUID.test(cle) || session.payment_status !== "paid") return false as const;
+	const intent = idPaiement(session.payment_intent);
+	const montant = Number(session.amount_total) || 0;
+	const issue = await enFile(async () => {
 		// Déjà traité par ce serveur (le webhook et le retour du visiteur arrivent souvent ensemble ;
 		// la lecture de la fiche peut dater du début de la requête)
 		if (paiementsTraites.has(session.id)) return null;
 		const fiche = await ficheReservation(cle);
-		if (!fiche || str(fiche.d.statut) !== STATUTS.paiement || (fiche.d.stripe_session && fiche.d.stripe_session !== session.id)) return null;
-		paiementsTraites.add(session.id);
+		if (!fiche) return null;
+		const statut = str(fiche.d.statut);
+		const sessionFiche = str(fiche.d.stripe_session);
+		// Déjà traité (autre serveur, ou avant un redémarrage)
+		if (sessionFiche === session.id && (statut === STATUTS.confirmee || str(fiche.d.paiement) === "Remboursé")) {
+			paiementsTraites.add(session.id);
+			return null;
+		}
 		const prestation = (await getPrestations()).find((p) => p.id === str(fiche.d.prestation));
-		const montant = Number(session.amount_total) || 0;
-		await emdashServeur(locals).handleContentUpdate("reservations", fiche.id, {
+		// En attente de paiement, ou libérée faute de paiement : on lui cherche une place.
+		// Sinon (déjà confirmée par un autre paiement, annulée par l'entreprise…) : pas de place.
+		const aConfirmer = statut === STATUTS.paiement || (statut === STATUTS.annulee && str(fiche.d.paiement) === "Non payé");
+		const placeActuelle = Number(fiche.d.place) || 1;
+		const place = !aConfirmer ? null : prestation ? await placeLibre(prestation, fiche.id, str(fiche.d.date), str(fiche.d.heure), placeActuelle) : placeActuelle;
+
+		if (place === null) {
+			const remb = await stripe().refunds.create({ payment_intent: intent, metadata: { reservation: cle } }, { idempotencyKey: `remboursement-${session.id}` });
+			// La fiche n'est modifiée que si ce paiement était le sien (pas une réservation confirmée par un autre paiement)
+			if (aConfirmer) {
+				const res = await emdashServeur(locals).handleContentUpdate("reservations", fiche.id, {
+					data: { statut: STATUTS.annulee, paiement: "Remboursé", montant_paye: montant / 100, stripe_session: session.id, stripe_paiement: intent },
+				});
+				if (!res?.success) console.error("[reservation] remboursement automatique non noté sur la réservation :", res?.error);
+			}
+			paiementsTraites.add(session.id);
+			return { rembourse: remb.amount, fiche, prestation, doublon: !aConfirmer };
+		}
+
+		const res = await emdashServeur(locals).handleContentUpdate("reservations", fiche.id, {
 			data: {
 				statut: STATUTS.confirmee,
+				place,
 				paiement: prestation?.paiement === "acompte" ? "Acompte payé" : "Payé",
 				montant_paye: montant / 100,
 				stripe_session: session.id,
-				stripe_paiement: typeof session.payment_intent === "string" ? session.payment_intent : ((session.payment_intent as { id?: string })?.id ?? ""),
+				stripe_paiement: intent,
 			},
 		});
-		return { fiche, prestation, montant };
+		if (!res?.success) throw new Error(`réservation ${cle} non confirmée : ${JSON.stringify(res?.error ?? "")}`);
+		paiementsTraites.add(session.id);
+		// Une autre page de paiement de la même demande est peut-être encore ouverte : fermée
+		if (sessionFiche && sessionFiche !== session.id) stripe().checkout.sessions.expire(sessionFiche).catch(() => undefined);
+		return { rembourse: 0, fiche, prestation, doublon: false };
 	});
+	if (!issue) return false as const;
+	const { fiche, prestation } = issue;
+
 	// Journal des paiements (rubrique Paiements du module paiement)
-	if (confirmee) {
-		await enregistrerPaiement(locals, {
-			reference: session.id,
-			type: "Réservation",
-			statut: "Payé",
-			produit: `${confirmee.prestation?.paiement === "acompte" ? "Acompte — " : ""}${str(confirmee.fiche.d.prestation_nom)} (${str(confirmee.fiche.d.date).split("-").reverse().join("/")} ${str(confirmee.fiche.d.heure)})`,
-			montant: confirmee.montant,
-			nom: str(confirmee.fiche.d.nom),
-			email: str(confirmee.fiche.d.email),
-			telephone: str(confirmee.fiche.d.telephone),
-			stripe_paiement: typeof session.payment_intent === "string" ? session.payment_intent : "",
-			lien: cle,
-		});
-	}
-	if (!confirmee?.prestation) return Boolean(confirmee);
-	// E-mails dans la langue du visiteur
-	const { fiche, prestation, montant } = confirmee;
+	await enregistrerPaiement(locals, {
+		reference: session.id,
+		type: "Réservation",
+		statut: issue.rembourse ? "Remboursé" : "Payé",
+		produit: `${prestation?.paiement === "acompte" ? "Acompte — " : ""}${str(fiche.d.prestation_nom)} (${str(fiche.d.date).split("-").reverse().join("/")} ${str(fiche.d.heure)})`,
+		montant,
+		nom: str(fiche.d.nom),
+		email: str(fiche.d.email),
+		telephone: str(fiche.d.telephone),
+		stripe_paiement: intent,
+		lien: cle,
+	});
+
 	const code = LANGUES.includes(str(fiche.d.langue)) ? str(fiche.d.langue) : LANGUE_DEFAUT;
+	if (issue.rembourse) {
+		await avecContexte({ langue: code, chemin: "/reservation" }, () => prevenirRemboursement(locals, { fiche: fiche.d, rembourse: issue.rembourse, doublon: issue.doublon, origine }));
+		return issue.doublon ? ("confirmee" as const) : ("remboursee" as const);
+	}
+	if (!prestation) return "confirmee" as const;
+	// E-mails dans la langue du visiteur
 	await avecContexte({ langue: code, chemin: "/reservation" }, async () => {
 		const reglages = await getReglages();
 		const p = (await getPrestations(reglages)).find((x) => x.id === prestation.id) ?? prestation;
@@ -471,16 +583,72 @@ export async function paiementRecu(locals: { emdash?: any }, session: { id: stri
 			paye: { montant, acompte: prestation.paiement === "acompte" },
 		});
 	});
-	return true;
+	return "confirmee" as const;
 }
 
-/** Page de paiement abandonnée ou expirée : la place est libérée (seulement si le paiement n'a pas eu lieu) */
-export async function paiementAbandonne(locals: { emdash?: any }, cle: string) {
+/** Paiement remboursé automatiquement (place reprise entre-temps, ou paiement en double) : visiteur et entreprise prévenus */
+async function prevenirRemboursement(locals: { emdash?: any }, r: { fiche: Data; rembourse: number; doublon: boolean; origine: string }) {
+	const infos = await getInfos();
+	const reglages = await getReglages();
+	const nomSite = infos.nomCommercial || new URL(r.origine).host;
+	const d = r.fiche;
+	const h = locale().startsWith("fr") ? str(d.heure).replace(":", "h") : str(d.heure);
+	const rdv = `${str(d.prestation_nom)} — ${t("{date} à {heure}", { date: dateLongue(str(d.date)), heure: h })}`;
+	const montant = euros(r.rembourse, locale());
+	await envoyer(locals, {
+		to: str(d.email),
+		replyTo: infos.email || undefined,
+		subject: r.doublon ? t("Paiement en double remboursé : {prestation}", { prestation: str(d.prestation_nom) }) : t("Créneau plus disponible : {prestation}", { prestation: str(d.prestation_nom) }),
+		text: [
+			t("Bonjour {nom},", { nom: str(d.nom) }),
+			"",
+			r.doublon
+				? t("Votre réservation était déjà payée : ce deuxième paiement vous est remboursé.")
+				: t("Désolés : votre paiement nous est parvenu trop tard et ce créneau a été réservé par quelqu'un d'autre entre-temps."),
+			marqueEmail("reservation-annulee", langue()),
+			"",
+			rdv,
+			"",
+			t("Votre paiement de {montant} vous est remboursé : comptez quelques jours selon votre banque.", { montant }),
+			...(r.doublon ? [] : ["", t("Pour choisir un autre créneau : {lien}", { lien: new URL(lien("/reservation"), r.origine).href })]),
+			"",
+			infos.telephone ? t("Une question ? Répondez à cet e-mail ou appelez-nous au {tel}.", { tel: infos.telephone }) : t("Une question ? Répondez simplement à cet e-mail."),
+			"",
+			nomSite,
+		].join("\n"),
+	});
+	const destinataire = reglages.emailNotification || infos.email;
+	if (!destinataire) return;
+	await envoyer(locals, {
+		to: destinataire,
+		replyTo: str(d.email) || undefined,
+		subject: `Paiement remboursé automatiquement : ${str(d.prestation_nom)}, ${dateLongue(str(d.date), "fr-FR")} à ${str(d.heure).replace(":", "h")}`,
+		text: [
+			r.doublon
+				? "Ce client a payé deux fois la même réservation : le deuxième paiement lui a été remboursé automatiquement. Sa réservation reste confirmée."
+				: "Ce paiement est arrivé alors que le créneau était déjà complet (place libérée après la fin de la page de paiement, puis reprise) : il a été remboursé automatiquement et le client a reçu un e-mail l'invitant à choisir un autre créneau.",
+			"",
+			`Montant remboursé : ${euros(r.rembourse)}`,
+			"",
+			str(d.nom),
+			str(d.email),
+			str(d.telephone),
+		].join("\n"),
+	});
+}
+
+/**
+ * Page de paiement abandonnée ou expirée : la place est libérée (seulement si le paiement n'a pas eu lieu).
+ * sessionEvenement : page de paiement dont parle la notification de Stripe ; si le visiteur en a ouvert
+ * une nouvelle depuis, la notification (ancienne) est ignorée.
+ */
+export async function paiementAbandonne(locals: { emdash?: any }, cle: string, sessionEvenement?: string) {
 	if (!UUID.test(cle)) return false;
 	return enFile(async () => {
 		const fiche = await ficheReservation(cle);
 		if (!fiche || str(fiche.d.statut) !== STATUTS.paiement) return false;
 		const sessionId = str(fiche.d.stripe_session);
+		if (sessionEvenement && sessionId && sessionId !== sessionEvenement) return false;
 		if (sessionId) {
 			try {
 				const session = await stripe().checkout.sessions.retrieve(sessionId);
@@ -506,13 +674,16 @@ export async function retourPaiement(locals: { emdash?: any }, etat: string | nu
 	const fiche = await ficheReservation(cle);
 	if (!fiche) return null;
 	if (str(fiche.d.statut) === STATUTS.confirmee) return "paye" as const;
+	if (str(fiche.d.paiement) === "Remboursé") return "rembourse" as const;
 	// Le webhook n'est peut-être pas encore arrivé : on demande à Stripe
 	const id = sessionId && /^cs_[\w]+$/.test(sessionId) ? sessionId : str(fiche.d.stripe_session);
 	if (!id) return "en-cours" as const;
 	try {
 		const session = await stripe().checkout.sessions.retrieve(id);
 		if (session.metadata?.reservation !== cle) return null;
-		if (await paiementRecu(locals, session, origine)) return "paye" as const;
+		const issue = await paiementRecu(locals, session, origine);
+		if (issue === "confirmee") return "paye" as const;
+		if (issue === "remboursee") return "rembourse" as const;
 	} catch (err) {
 		console.warn("[reservation] retour de paiement non vérifié :", (err as Error)?.message ?? err);
 	}
@@ -537,6 +708,8 @@ export async function demander(locals: { emdash?: any }, corps: Data, origine: s
 	const erreur = (statut: number, message: string): Reponse => ({ statut, corps: { error: message } });
 	const reglages = await getReglages();
 	if (!reglages.ouvert || reglages.mode !== "demande") return erreur(503, t("Les réservations en ligne sont fermées pour le moment."));
+	// Champ piège rempli (robot) : on répond comme si tout allait bien, sans rien enregistrer ni envoyer
+	if (str(corps.honeypot)) return { statut: 201, corps: { ok: true, id: str(corps.requestToken), status: "pending", message: reglages.messageAttente } };
 
 	const requestToken = str(corps.requestToken);
 	const date = str(corps.date);

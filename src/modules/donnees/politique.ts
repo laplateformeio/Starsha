@@ -35,8 +35,9 @@ export async function getPolitique(): Promise<{ rubriques: Rubrique[]; emailDroi
 	const responsable = [infos.legal.raisonSociale || infos.nomCommercial, infos.adresseComplete].filter(Boolean).join(", ");
 	const actif = (m: string) => moduleActif(m);
 	const mesure = (forge as { mesureAudience?: boolean }).mesureAudience === true;
-	const dureeFormulaire = (debut: string) => {
-		const f = formulaires.find((x) => x.nom.toLowerCase().startsWith(debut));
+	// Formulaire repéré par son slug (fixe), pas par son nom (modifiable : « Demande de devis »)
+	const dureeFormulaire = (slug: string) => {
+		const f = formulaires.find((x) => x.slug === slug);
 		return f && f.jours > 0 ? dureeJours(f.jours) : t("{n} ans", { n: 3 });
 	};
 

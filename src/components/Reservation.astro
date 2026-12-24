@@ -66,6 +66,7 @@ const retour = await retourPaiement(
 const messagesRetour = {
 	paye: t("Paiement reçu, merci ! Votre réservation est confirmée : un e-mail récapitulatif vient de vous être envoyé."),
 	"en-cours": t("Paiement en cours de vérification : vous recevrez l'e-mail de confirmation dans quelques minutes."),
+	rembourse: t("Désolés, ce créneau a été pris pendant votre paiement : vous êtes remboursé automatiquement et un e-mail vous a été envoyé. Vous pouvez choisir un autre créneau."),
 	annule: t("Paiement annulé : votre réservation n'a pas été enregistrée et le créneau est libéré. Vous pouvez en choisir un autre."),
 };
 const contact = infos.telephone ? t("Contactez-nous au {tel}.", { tel: infos.telephone }) : t("Contactez-nous.");
@@ -94,5 +95,6 @@ import NoteDonnees from "./NoteDonnees.astro";
 		max-width: 1040px; margin: 0 auto 1.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-carte, 14px);
 		background: color-mix(in srgb, var(--color-primaire, #1f4e4a) 10%, white); color: inherit; font-weight: 600;
 	}
-	.paiement-retour--annule { background: color-mix(in srgb, #b42318 9%, white); }
+	.paiement-retour--annule,
+	.paiement-retour--rembourse { background: color-mix(in srgb, #b42318 9%, white); }
 </style>

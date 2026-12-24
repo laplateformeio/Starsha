@@ -12,7 +12,7 @@ export async function traiterEvenementStripe(evenement: { type: string; data: { 
 	if (evenement.type === "checkout.session.completed" || evenement.type === "checkout.session.async_payment_succeeded") {
 		await paiementRecu(locals, session as any, origine);
 	} else if (evenement.type === "checkout.session.expired" || evenement.type === "checkout.session.async_payment_failed") {
-		await paiementAbandonne(locals, cle);
+		await paiementAbandonne(locals, cle, session.id);
 	}
 	return true;
 }

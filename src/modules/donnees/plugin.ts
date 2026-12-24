@@ -165,7 +165,7 @@ export function createPlugin() {
 									type: "banner",
 									variant: bilan.erreurs ? "alert" : "default",
 									title: bilan.erreurs ? "Effacement incomplet" : `Données de ${email} effacées`,
-									description: [supprimes.length ? `Supprimé — ${supprimes.join(", ")}.` : "", conserves.length ? `Gardé — ${conserves.join(", ")}.` : "", bilan.erreurs ? `${bilan.erreurs} élément(s) n'ont pas pu être effacés : recommencez, ou demandez une maintenance.` : "Vous pouvez confirmer à la personne que c'est fait."].filter(Boolean).join(" "),
+									description: [supprimes.length ? `Supprimé — ${supprimes.join(", ")}.` : "", conserves.length ? `Gardé — ${conserves.join(", ")}.` : "", bilan.outilEchec ? `${bilan.outilEchec} n'a pas répondu : l'inscription à la newsletter est gardée pour pouvoir réessayer.` : "", bilan.erreurs ? `${bilan.erreurs} élément(s) n'ont pas pu être effacés : recommencez, ou demandez une maintenance.` : "Vous pouvez confirmer à la personne que c'est fait."].filter(Boolean).join(" "),
 								}),
 							};
 						}
