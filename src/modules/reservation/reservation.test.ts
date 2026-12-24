@@ -7,6 +7,7 @@ import {
 	calculateAvailableSlots,
 	createReservationToken,
 	isValidReservationToken,
+	seatsTaken,
 } from "./logique/slot-utils";
 import { toBookingSchedule } from "./logique/schedule";
 import type { PayloadBookingAvailability, PayloadBookingReservation } from "./logique/types";
@@ -125,6 +126,40 @@ describe("réservation — créneaux (projet laforge-booking)", () => {
 		expect(isValidReservationToken({ token, serviceId: "01KABC", date, secret: "autre-secret-de-test", now: issuedAt + 4_000 })).toBe(false);
 		// Plus de 30 minutes : expiré
 		expect(isValidReservationToken({ token, serviceId: "01KABC", date, secret, now: issuedAt + 31 * 60_000 })).toBe(false);
+	});
+});
+
+describe("réservation — agenda commun et pause", () => {
+	const date = futureDate();
+	const rdv = (service: string, startTime: string, durationMinutes: number, plus: Partial<PayloadBookingReservation> = {}): PayloadBookingReservation => ({
+		id: `${service}-${startTime}`, service, serviceName: service, date, startTime, durationMinutes, seatNumber: 1,
+		name: "Client", email: "client@example.com", phone: "0612345678", consent: true, status: "pending", ...plus,
+	});
+	const libres = (reservations: PayloadBookingReservation[], plus: Record<string, unknown> = {}) =>
+		calculateAvailableSlots({
+			date, durationMinutes: 60, capacityPerSlot: 1, reservations, timeZone: "Europe/Paris",
+			availability: [{ ...scheduleFor(date)[0], startTime: "09:00", endTime: "17:00" }], ...plus,
+		}).map((s) => s.startTime);
+
+	it("une autre prestation bloque le créneau, seulement si l'agenda est commun", () => {
+		const reservations = [rdv("visage", "11:00", 45)];
+		expect(libres(reservations, { sharedAgendaFor: "dos" })).toEqual(["09:00", "10:00", "12:00", "13:00", "14:00", "15:00", "16:00"]);
+		// Rendez-vous annulé : le créneau est libre
+		expect(libres([rdv("visage", "11:00", 45, { status: "cancelled" })], { sharedAgendaFor: "dos" })).toHaveLength(8);
+	});
+	it("garde la pause avant et après chaque rendez-vous", () => {
+		// 11h-12h réservé, 1 h de pause : rien avant 10h (fin au plus tard) ni après 13h (début au plus tôt)
+		expect(libres([rdv("visage", "11:00", 60)], { sharedAgendaFor: "dos", pauseMinutes: 60 })).toEqual(["09:00", "13:00", "14:00", "15:00", "16:00"]);
+	});
+	it("compte la durée de chaque rendez-vous, pas celle de la prestation demandée", () => {
+		// 9h-10h30 réservé : 10h est pris, 11h est libre
+		expect(libres([rdv("pierres", "09:00", 90)], { sharedAgendaFor: "dos" })[0]).toBe("11:00");
+	});
+	it("laisse les autres places d'un même cours collectif", () => {
+		const reservations = [rdv("cours", "09:00", 60)];
+		const args = { startTime: "09:00", durationMinutes: 60, reservations, pauseMinutes: 60 };
+		expect(seatsTaken({ ...args, sharedAgendaFor: "cours" })).toEqual(new Set([1]));
+		expect(seatsTaken({ ...args, sharedAgendaFor: "dos" })).toBeNull();
 	});
 });
 

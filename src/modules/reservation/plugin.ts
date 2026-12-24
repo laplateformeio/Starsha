@@ -423,6 +423,8 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 
 			// Agenda du site et Demande
 			{ type: "toggle", action_id: "confirmation_auto", label: "Confirmer automatiquement", description: "Sinon, chaque réservation attend votre validation (onglet « À valider »).", initial_value: d.confirmation_auto === true, condition: seul("agenda") },
+			{ type: "toggle", action_id: "agenda_commun", label: "Un seul rendez-vous à la fois, toutes prestations confondues", description: "À allumer si vous travaillez seul·e : un rendez-vous pris bloque aussi les autres prestations à la même heure.", initial_value: d.agenda_commun === true, condition: seul("agenda") },
+			{ type: "number_input", action_id: "pause", label: "Pause entre deux rendez-vous, en minutes (0 = aucune, 60 = 1 h)", min: 0, max: 240, initial_value: Number(d.pause ?? 0), condition: seul("agenda") },
 			{
 				type: "checkbox",
 				action_id: "lieux",
@@ -644,6 +646,8 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 		const delaiMax = Math.round(Number(v.delai_max ?? 90));
 		if (!(delaiMin >= 0 && delaiMin <= 365)) erreurs.push("délai « au plus tard » entre 0 et 365 jours");
 		if (!(delaiMax >= 1 && delaiMax <= 730) || delaiMax < delaiMin) erreurs.push("délai « au plus tôt » entre 1 et 730 jours, et plus grand que « au plus tard »");
+		const pause = Math.round(Number(v.pause ?? 0));
+		if (mode === "agenda" && !(pause >= 0 && pause <= 240)) erreurs.push("pause entre deux rendez-vous : entre 0 et 240 minutes");
 		const email = texte(v.email_notification);
 		if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) erreurs.push("e-mail qui reçoit les réservations illisible");
 		const webhook = texte(v.webhook_demande);
@@ -664,7 +668,7 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 			lieu_affiche: texte(v.lieu_affiche).slice(0, 160),
 			adresse_exacte: texte(v.adresse_exacte).slice(0, 500),
 			infos_pratiques: texte(v.infos_pratiques).slice(0, 1000),
-			...(mode === "agenda" ? { confirmation_auto: v.confirmation_auto === true, message_confirmee: texte(v.message_confirmee) } : {}),
+			...(mode === "agenda" ? { confirmation_auto: v.confirmation_auto === true, agenda_commun: v.agenda_commun === true, pause, message_confirmee: texte(v.message_confirmee) } : {}),
 			...(mode === "demande" ? { webhook_demande: webhook } : {}),
 		});
 	}
