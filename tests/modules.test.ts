@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import forge from "../forge.config.json";
 import { cheminActif, moduleActif, moduleDeChemin, rubriquesDesModules } from "../src/lib/modules";
 
 afterEach(() => {
@@ -7,8 +8,10 @@ afterEach(() => {
 });
 
 describe("interrupteurs des modules", () => {
-	it("allumé par défaut, éteint par MODULE_<ID>=false dans .env", () => {
-		expect(moduleActif("blog")).toBe(true);
+	it("suit forge.config.json (allumé sans réglage), le .env est prioritaire", () => {
+		// Valeur lue dans le projet : le test passe aussi chez un client qui a éteint le blog
+		const actifs: Record<string, boolean> = forge.actifs;
+		expect(moduleActif("blog")).toBe(actifs.blog ?? true);
 		process.env.MODULE_BLOG = "false";
 		expect(moduleActif("blog")).toBe(false);
 		process.env.MODULE_BLOG = "true";
