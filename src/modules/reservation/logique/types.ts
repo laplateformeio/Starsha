@@ -6,6 +6,9 @@ export type PayloadBookingService = {
   /** Template La Forge : accroche et vignette */
   tagline?: string | null;
   image?: string | null;
+  /** Template La Forge : à qui s'adresse la prestation (absent = tout le monde) et son slug (lien direct) */
+  audience?: "elle" | "lui" | null;
+  slug?: string | null;
   /** Template La Forge : montant à régler en ligne, déjà mis en forme */
   payNow?: string | null;
   durationMinutes: number;
@@ -41,6 +44,8 @@ export type PayloadBookingReservation = {
   serviceName: string;
   date: string;
   startTime: string;
+  /** Template La Forge : durée du rendez-vous (absente : celle de la prestation demandée) */
+  durationMinutes?: number;
   seatNumber?: number | null;
   name: string;
   email: string;
