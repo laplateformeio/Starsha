@@ -333,6 +333,11 @@
 					"type": "integer"
 				},
 				{
+					"slug": "code_annulation",
+					"label": "Code du lien d'annulation (technique — ne pas modifier)",
+					"type": "string"
+				},
+				{
 					"slug": "rappel_envoye",
 					"label": "Rappel de la veille envoyé (technique — ne pas modifier)",
 					"type": "boolean",
@@ -508,6 +513,24 @@
 					"validation": {
 						"min": 0,
 						"max": 240
+					}
+				},
+				{
+					"slug": "annulation_en_ligne",
+					"label": "Le visiteur peut annuler lui-même (lien dans l'e-mail de confirmation)",
+					"type": "boolean",
+					"defaultValue": true,
+					"translatable": false
+				},
+				{
+					"slug": "annulation_delai",
+					"label": "Annulation possible jusqu'à … heures avant le rendez-vous",
+					"type": "integer",
+					"defaultValue": 24,
+					"translatable": false,
+					"validation": {
+						"min": 0,
+						"max": 720
 					}
 				},
 				{

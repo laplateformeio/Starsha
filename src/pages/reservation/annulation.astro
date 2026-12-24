@@ -1,0 +1,72 @@
+---
+/**
+ * /reservation/annulation?code=… — lien « Annuler mon rendez-vous » de l'e-mail de confirmation.
+ * On demande une confirmation (bouton) : certains logiciels de messagerie ouvrent les liens tout seuls.
+ */
+import { langue, lien, locale, t } from "../../lib/langue";
+import Layout from "../../layouts/Layout.astro";
+import { getInfos } from "../../modules/infos/data";
+import { annulerParVisiteur, dateLongue, rendezVousAAnnuler } from "../../modules/reservation/data";
+
+export const prerender = false;
+
+const code = Astro.url.searchParams.get("code") ?? "";
+const [{ etat: avant, fiche, delaiHeures }, infos] = await Promise.all([rendezVousAAnnuler(code), getInfos()]);
+let etat = avant;
+let panne = false;
+if (Astro.request.method === "POST" && avant === "possible") {
+	try {
+		etat = await annulerParVisiteur(Astro.locals as any, code, Astro.url.origin);
+	} catch (err) {
+		console.error("[reservation] annulation par le visiteur :", err);
+		panne = true;
+	}
+}
+const quand = fiche ? t("{date} à {heure}", { date: dateLongue(fiche.date), heure: locale().startsWith("fr") ? fiche.heure.replace(":", "h") : fiche.heure }) : "";
+const messages: Partial<Record<typeof etat, string>> = {
+	introuvable: t("Ce lien n'est pas valide. Vérifiez qu'il est complet, ou contactez-nous."),
+	annulee: t("Votre rendez-vous est annulé. Merci d'avoir prévenu !"),
+	passee: t("Ce rendez-vous est déjà passé."),
+	tard: t("Votre rendez-vous est dans moins de {n} h : il ne peut plus être annulé en ligne. Contactez-nous directement.", { n: delaiHeures }),
+	payee: t("Ce rendez-vous a été payé en ligne. Contactez-nous directement pour l'annuler."),
+};
+const contacter = panne || etat === "introuvable" || etat === "tard" || etat === "payee";
+Astro.response.headers.set("Cache-Control", "private, no-store");
+// Le code du lien ne part pas vers les autres sites (« same-origin » : le bouton d'annulation en a besoin)
+Astro.response.headers.set("Referrer-Policy", "same-origin");
+---
+
+<Layout title={t("Annuler mon rendez-vous")} robots="noindex, nofollow">
+	<section class="conteneur max-w-2xl py-16 md:py-24">
+		<h1 class="text-4xl md:text-5xl">{etat === "annulee" ? t("Rendez-vous annulé") : t("Annuler mon rendez-vous")}</h1>
+		{
+			fiche && (
+				<div class="carte mt-8 rounded-carte border border-bordure p-6">
+					<p class="text-lg font-semibold">{fiche.prestation}</p>
+					<p class:list={["mt-1 text-attenue", etat === "annulee" && "line-through"]}>{quand}</p>
+				</div>
+			)
+		}
+		{
+			panne ? (
+				<p class="mt-6" role="alert">{t("L'annulation n'a pas pu être enregistrée. Réessayez dans quelques minutes, ou contactez-nous.")}</p>
+			) : etat === "possible" ? (
+				<form method="post" action={`/reservation/annulation?code=${encodeURIComponent(code)}&langue=${langue()}`} class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+					<button type="submit" class="min-h-12 cursor-pointer rounded-bouton bg-primaire px-6 py-3 font-semibold text-primaire-texte hover:bg-primaire-fonce">{t("Oui, j'annule mon rendez-vous")}</button>
+					<a href={lien("/")} class="py-2 font-semibold underline underline-offset-4">{t("Non, je le garde")}</a>
+				</form>
+			) : (
+				<p class="mt-6 text-lg" role="status">{messages[etat]}</p>
+			)
+		}
+		{
+			contacter && (infos.telephone || infos.email) && (
+				<ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-semibold" role="list">
+					{infos.telephone && <li><a href={infos.telHref} class="underline underline-offset-4">{infos.telephone}</a></li>}
+					{infos.email && <li><a href={`mailto:${infos.email}`} class="underline underline-offset-4">{infos.email}</a></li>}
+				</ul>
+			)
+		}
+		{(etat === "annulee" || etat === "passee") && <p class="mt-6"><a href={lien("/reservation")} class="font-semibold text-primaire underline underline-offset-4">{t("Choisir un autre créneau")}</a></p>}
+	</section>
+</Layout>

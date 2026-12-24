@@ -16,6 +16,7 @@ import { icsReservation, versUtc } from "./ics";
 import { DELAI_PLACE_GARDEE_MS, euros, modePaiement, montantEnLigne } from "./paiement";
 import { placeEncoreGardee } from "./data";
 import { envoyerRappels } from "./plugin";
+import { CODE_ANNULATION, etatAnnulation, ligneAnnulation, reglesAnnulation } from "./annulation";
 import { validate, type FormValues } from "../../components/reservation/lib/validation";
 import { dateIso, ecrireFermetures, ecrireHoraires, fusionnerExceptions, heure, lienCalcom, lireFermetures, lireHoraires, versDisponibilites, versExceptions } from "./saisie";
 
@@ -321,5 +322,39 @@ describe("rappel de la veille", () => {
 		expect(await envois(0)).toBe(1);
 		expect(await envois(1)).toBe(0);
 		expect(await envois(0, 0)).toBe(0);
+	});
+});
+
+describe("annulation par le visiteur", () => {
+	const regles = { active: true, delaiHeures: 24 };
+	const rdv = { statut: "Confirmée", date: "2026-12-29", heure: "11:00", paye: false }; // 10h00 UTC
+	const a = (iso: string) => Date.parse(iso);
+	it("est possible jusqu'à 24 h avant, heure de Paris", () => {
+		expect(etatAnnulation(rdv, regles, a("2026-12-28T10:00:00Z"))).toBe("possible");
+		expect(etatAnnulation(rdv, regles, a("2026-12-28T10:00:01Z"))).toBe("tard");
+		expect(etatAnnulation(rdv, regles, a("2026-12-29T10:00:00Z"))).toBe("passee");
+		expect(etatAnnulation(rdv, { ...regles, delaiHeures: 0 }, a("2026-12-29T09:59:00Z"))).toBe("possible");
+	});
+	it("refuse les réservations annulées, payées en ligne, et tout si le réglage est éteint", () => {
+		const avant = a("2026-12-20T10:00:00Z");
+		expect(etatAnnulation({ ...rdv, statut: "Annulée" }, regles, avant)).toBe("annulee");
+		expect(etatAnnulation({ ...rdv, paye: true }, regles, avant)).toBe("payee");
+		expect(etatAnnulation(rdv, { ...regles, active: false }, avant)).toBe("introuvable");
+	});
+	it("lit les réglages : 24 h tant que rien n'est enregistré, 0 seulement s'il est choisi", () => {
+		expect(reglesAnnulation({})).toEqual({ active: true, delaiHeures: 24 });
+		expect(reglesAnnulation({ annulation_delai: null, annulation_en_ligne: null })).toEqual({ active: true, delaiHeures: 24 });
+		expect(reglesAnnulation({ annulation_delai: 0, annulation_en_ligne: 1 })).toEqual({ active: true, delaiHeures: 0 });
+		expect(reglesAnnulation({ annulation_delai: 48, annulation_en_ligne: 0 })).toEqual({ active: false, delaiHeures: 48 });
+	});
+	it("met le lien dans l'e-mail seulement s'il est utilisable", () => {
+		const date = futureDate();
+		const code = "a".repeat(32);
+		const args = { code, date, heure: "11:00", paye: false, origine: "https://exemple.fr", regles };
+		expect(ligneAnnulation(args)).toBe(`Annuler mon rendez-vous (jusqu'à 24 h avant) : https://exemple.fr/reservation/annulation?code=${code}`);
+		expect(ligneAnnulation({ ...args, paye: true })).toBe("");
+		expect(ligneAnnulation({ ...args, date: "2020-01-01" })).toBe("");
+		expect(ligneAnnulation({ ...args, code: "" })).toBe("");
+		expect(CODE_ANNULATION.test("court")).toBe(false);
 	});
 });
