@@ -25,7 +25,7 @@ export function versUtc(date: string, heure: string, fuseau = "Europe/Paris"): D
 }
 
 const icsDate = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-const icsTexte = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const icsTexte = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 const encodeur = new TextEncoder();
 
 /** Lignes de 75 octets au plus, repliées sans couper un caractère accentué */

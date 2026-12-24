@@ -217,6 +217,9 @@ describe("réservation — fichier agenda (.ics)", () => {
 		expect(ics).toContain("LOCATION:12 rue Test\\, 13008 Marseille");
 		expect(ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
 		expect(icsReservation({ uid: "x", date: "2026-12-23", heure: "10:00", duree: 30, titre: "A", organisateur: "B", annulee: true })).toContain("STATUS:CANCELLED");
+		// Retour chariot seul dans un texte : pas de ligne ajoutée au fichier agenda
+		const piege = icsReservation({ uid: "x", date: "2026-12-23", heure: "10:00", duree: 30, titre: "A\rATTENDEE:pirate@example.com", organisateur: "B" });
+		expect(piege.split(/\r\n|\r|\n/).some((l) => l.startsWith("ATTENDEE"))).toBe(false);
 	});
 });
 

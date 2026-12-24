@@ -19,7 +19,9 @@ const FENETRE = 10 * 60 * 1000; // 10 minutes
 export function origineAutorisee(request: Request, url: URL): boolean {
 	if (request.headers.get("sec-fetch-site") === "cross-site") return false;
 	const origine = request.headers.get("origin");
-	if (!origine || origine === "null") return true; // pas d'en-tête : outil en ligne de commande, vieux navigateur
+	if (!origine) return true; // pas d'en-tête : outil en ligne de commande, vieux navigateur
+	// « null » : page sans adresse (iframe isolée, fichier local), moyen classique d'envoyer un formulaire en douce
+	if (origine === "null") return false;
 	let hote: string;
 	try {
 		hote = new URL(origine).host;

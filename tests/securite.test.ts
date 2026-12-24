@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adresseIp, celluleCsv, cheminSur, limiteAtteinte } from "../src/lib/securite";
+import { adresseIp, celluleCsv, cheminSur, limiteAtteinte, origineAutorisee } from "../src/lib/securite";
 
 describe("cheminSur : retour limité aux pages du site", () => {
 	it("garde un chemin du site avec son ancre", () => {
@@ -39,5 +39,19 @@ describe("adresseIp : adresse ajoutée par le reverse proxy", () => {
 	});
 	it("sans proxy, prend l'adresse de la connexion", () => {
 		expect(adresseIp(requete(), () => "198.51.100.2")).toBe("198.51.100.2");
+	});
+});
+
+describe("origineAutorisee : formulaire envoyé depuis le site", () => {
+	const url = new URL("https://site.local/newsletter/inscription");
+	const requete = (entetes: Record<string, string>) => new Request(url, { method: "POST", headers: entetes });
+	it("accepte le site lui-même, et l'absence d'en-tête (outil en ligne de commande)", () => {
+		expect(origineAutorisee(requete({ origin: "https://site.local" }), url)).toBe(true);
+		expect(origineAutorisee(requete({}), url)).toBe(true);
+	});
+	it("refuse un autre site, une page sans adresse (iframe isolée) et un envoi signalé inter-sites", () => {
+		expect(origineAutorisee(requete({ origin: "https://evil.example" }), url)).toBe(false);
+		expect(origineAutorisee(requete({ origin: "null" }), url)).toBe(false);
+		expect(origineAutorisee(requete({ "sec-fetch-site": "cross-site" }), url)).toBe(false);
 	});
 });
