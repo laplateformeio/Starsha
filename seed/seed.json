@@ -38,7 +38,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre",
+					"label": "Titre — *mots entre étoiles* = en italique vert",
 					"type": "string"
 				},
 				{
@@ -114,7 +114,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre de la section (vide = titre prévu par le design)",
+					"label": "Titre de la section (vide = titre prévu par le design) — *mots entre étoiles* = en italique vert",
 					"type": "string"
 				},
 				{
@@ -562,7 +562,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre principal",
+					"label": "Titre principal — *mots entre étoiles* = en italique vert",
 					"type": "string",
 					"required": true
 				},
@@ -700,6 +700,7 @@
 							"Fleur",
 							"Feuille",
 							"Pousse",
+							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
 							"Soleil",
@@ -753,6 +754,7 @@
 							"Calendrier",
 							"Horloge",
 							"Téléphone",
+							"Enveloppe",
 							"Message",
 							"Globe",
 							"Lieu",
@@ -1009,6 +1011,7 @@
 							"Fleur",
 							"Feuille",
 							"Pousse",
+							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
 							"Soleil",
@@ -1062,6 +1065,7 @@
 							"Calendrier",
 							"Horloge",
 							"Téléphone",
+							"Enveloppe",
 							"Message",
 							"Globe",
 							"Lieu",
@@ -1253,7 +1257,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#b4471f"
+					"defaultValue": "#4f6b4c"
 				},
 				{
 					"slug": "couleur_secondaire",
@@ -1263,7 +1267,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#d8c3a5"
+					"defaultValue": "#a9c0a2"
 				},
 				{
 					"slug": "couleur_accent",
@@ -1273,7 +1277,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#1f2a2e"
+					"defaultValue": "#4f6b4c"
 				},
 				{
 					"slug": "couleur_fond",
@@ -1283,7 +1287,27 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#fffdfa"
+					"defaultValue": "#faf6f1"
+				},
+				{
+					"slug": "couleur_rose",
+					"label": "Couleur du haut des pages et des sections douces (rose)",
+					"type": "string",
+					"widget": "color:picker",
+					"validation": {
+						"pattern": "^#[0-9a-fA-F]{6}$"
+					},
+					"defaultValue": "#f3dcdb"
+				},
+				{
+					"slug": "couleur_petits_titres",
+					"label": "Couleur des petits titres en capitales (bordeaux)",
+					"type": "string",
+					"widget": "color:picker",
+					"validation": {
+						"pattern": "^#[0-9a-fA-F]{6}$"
+					},
+					"defaultValue": "#8b4a46"
 				},
 				{
 					"slug": "couleur_carte",
@@ -2885,13 +2909,13 @@
 	"content": {
 		"textes": [
 			{
-				"id": "accueil-atelier",
-				"slug": "accueil-atelier",
+				"id": "accueil-praticienne",
+				"slug": "accueil-praticienne",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Notre atelier",
-					"surtitre": "Notre atelier",
-					"titre": "Un savoir-faire artisanal, des outils modernes",
+					"title": "Accueil — Votre praticienne",
+					"surtitre": "Votre praticienne",
+					"titre": "Bonjour, je suis Starsha",
 					"contenu": [
 						{
 							"_type": "block",
@@ -2899,7 +2923,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Chaque projet est dessiné avec vous puis fabriqué dans notre atelier de 400 m², à Villeurbanne."
+									"text": "Formée au bien-être, j’ai fait du toucher bienveillant bien plus qu’un métier : une façon d’accompagner chacun vers un vrai moment de pause. Depuis plusieurs années, j’affine ma pratique avec une conviction simple : un bon massage commence par l’écoute."
 								}
 							]
 						},
@@ -2909,20 +2933,128 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Nous travaillons des bois issus de forêts gérées durablement et privilégions les finitions naturelles."
+									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce dédiée au calme et pensée pour que vous vous sentiez à l’aise dès que vous passez la porte. Chaque rendez-vous commence par un temps d’échange. J’adapte ensuite la pression, le rythme et les huiles à ce dont vous avez besoin ce jour-là : un relâchement profond, un moment de douceur ou simplement le plaisir de souffler."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Ici, pas d’agitation ni d’enchaînement minuté comme en institut. Vous trouverez un espace intime et chaleureux, une table chauffée, du linge en coton doux, et tout le temps qu’il faut pour vous retrouver."
 								}
 							]
 						}
 					],
 					"image": {
 						"$media": {
-							"file": "media/core/atelier.jpg",
-							"alt": "L'atelier",
-							"filename": "atelier.jpg"
+							"file": "media/core/praticienne.jpg",
+							"alt": "Starsha dans sa pièce de massage",
+							"filename": "praticienne.jpg"
 						}
-					},
-					"bouton_label": "Découvrir l'atelier",
-					"bouton_url": "/a-propos"
+					}
+				}
+			},
+			{
+				"id": "massages-elle",
+				"slug": "massages-elle",
+				"status": "published",
+				"data": {
+					"title": "Massages — onglet Pour elle",
+					"titre": "Des soins doux et enveloppants, pensés pour les femmes",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Des gestes lents, fluides et réconfortants aux huiles tiédies, pour relâcher la pression du quotidien et retrouver une sensation de légèreté."
+								}
+							]
+						}
+					],
+					"image": {
+						"$media": {
+							"file": "media/core/massages-elle.jpg",
+							"alt": "Fleurs, huiles et serviettes dans la pièce de massage",
+							"filename": "massages-elle.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "massages-lui",
+				"slug": "massages-lui",
+				"status": "published",
+				"data": {
+					"title": "Massages — onglet Pour lui",
+					"titre": "[Titre de l’onglet Pour lui — à compléter]",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Texte de présentation des soins pour hommes, à recevoir de Starsha]"
+								}
+							]
+						}
+					],
+					"image": {
+						"$media": {
+							"file": "media/core/massages-lui.jpg",
+							"alt": "Table de massage préparée avec un drap en coton",
+							"filename": "massages-lui.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "accueil-reservation",
+				"slug": "accueil-reservation",
+				"status": "published",
+				"data": {
+					"title": "Accueil — Réservez en trois instants",
+					"surtitre": "Réservation",
+					"titre": "Réservez en *trois instants*",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "h3",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Votre moment de calme vous attend"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Choisissez votre massage, le jour et l’heure : je vous confirme le rendez-vous par e-mail."
+								}
+							]
+						}
+					],
+					"bouton_label": "Choisir mon créneau",
+					"bouton_url": "/reservation"
+				}
+			},
+			{
+				"id": "contact-intro",
+				"slug": "contact-intro",
+				"status": "published",
+				"data": {
+					"title": "Contact — Écrire à Starsha",
+					"surtitre": "Contact",
+					"titre": "Écrire à Starsha"
 				}
 			},
 			{
@@ -2950,50 +3082,6 @@
 								{
 									"_type": "span",
 									"text": "Aujourd'hui, nous accompagnons particuliers et professionnels dans tous leurs projets de menuiserie intérieure."
-								}
-							]
-						}
-					]
-				}
-			},
-			{
-				"id": "appel-devis",
-				"slug": "appel-devis",
-				"status": "published",
-				"data": {
-					"title": "Appel à l'action — Devis",
-					"titre": "Un projet en tête ?",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Parlons-en : nous vous rappelons sous 48 h."
-								}
-							]
-						}
-					],
-					"bouton_label": "Demander un devis",
-					"bouton_url": "/contact"
-				}
-			},
-			{
-				"id": "contact-intro",
-				"slug": "contact-intro",
-				"status": "published",
-				"data": {
-					"title": "Contact — Introduction",
-					"titre": "Contactez-nous",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Une question, un projet ? Écrivez-nous, nous répondons sous 48 h."
 								}
 							]
 						}
@@ -3103,20 +3191,20 @@
 				"status": "published",
 				"data": {
 					"title": "Accueil",
-					"surtitre": "Menuisier à Lyon depuis 2008",
-					"titre": "Des meubles et agencements pensés pour durer",
-					"sous_titre": "Cuisines, dressings, bibliothèques et escaliers fabriqués dans notre atelier, posés chez vous.",
+					"surtitre": "Massages bien-être · Marseille",
+					"titre": "Offrez à votre corps un moment de *relaxation* et de *bien-être*.",
+					"sous_titre": "Envie de légèreté, de détente et d’un vrai coup de boost naturel ?\n\nLa madérothérapie vous offre un massage tonique, avec des outils en bois, pour dénouer les tensions et vous sentir plus vivant·e.",
 					"image": {
 						"$media": {
 							"file": "media/sections/hero.jpg",
-							"alt": "Atelier de menuiserie",
+							"alt": "Massage du bras à l’huile dans une pièce lumineuse",
 							"filename": "hero.jpg"
 						}
 					},
-					"bouton_label": "Demander un devis",
-					"bouton_url": "/contact",
-					"bouton2_label": "Nos réalisations",
-					"bouton2_url": "/#realisations"
+					"bouton_label": "Réserver un massage",
+					"bouton_url": "/reservation",
+					"bouton2_label": "Découvrir les massages",
+					"bouton2_url": "/services"
 				}
 			},
 			{
@@ -3416,9 +3504,9 @@
 				"slug": "etape-1",
 				"status": "published",
 				"data": {
-					"title": "Premier contact",
-					"description": "Vous nous expliquez votre projet par téléphone ou via le formulaire.",
-					"icone": "Téléphone",
+					"title": "Réservez en ligne",
+					"description": "Choisissez votre massage et votre créneau sur le site.",
+					"icone": "Calendrier",
 					"parcours": "principal",
 					"ordre": 1
 				}
@@ -3428,9 +3516,9 @@
 				"slug": "etape-2",
 				"status": "published",
 				"data": {
-					"title": "Visite et mesures",
-					"description": "Nous venons chez vous prendre les mesures et vous conseiller sur les matériaux.",
-					"icone": "Règle",
+					"title": "Recevez l’adresse",
+					"description": "Envoyée par e-mail dès la confirmation.",
+					"icone": "Enveloppe",
 					"parcours": "principal",
 					"ordre": 2
 				}
@@ -3440,9 +3528,9 @@
 				"slug": "etape-3",
 				"status": "published",
 				"data": {
-					"title": "Devis détaillé",
-					"description": "Vous recevez un devis clair, sans surprise, sous une semaine.",
-					"icone": "Coche",
+					"title": "Accueil et échange",
+					"description": "Une tisane, quelques questions : on adapte le massage à vos besoins.",
+					"icone": "Café",
 					"parcours": "principal",
 					"ordre": 3
 				}
@@ -3452,23 +3540,47 @@
 				"slug": "etape-4",
 				"status": "published",
 				"data": {
-					"title": "Fabrication à l'atelier",
-					"description": "Votre meuble est fabriqué sur mesure dans notre atelier.",
-					"icone": "Marteau",
+					"title": "Votre massage",
+					"description": "Un vrai moment de calme, rien que pour vous.",
+					"icone": "Fleur de lotus",
 					"parcours": "principal",
 					"ordre": 4
 				}
 			},
 			{
-				"id": "etape-5",
-				"slug": "etape-5",
+				"id": "resa-etape-1",
+				"slug": "reservation-1",
 				"status": "published",
 				"data": {
-					"title": "Pose et finitions",
-					"description": "Nous installons, ajustons et laissons tout propre derrière nous.",
-					"icone": "Maison",
-					"parcours": "principal",
-					"ordre": 5
+					"title": "Choisissez votre massage",
+					"description": "et le créneau qui vous convient, en ligne.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "resa-etape-2",
+				"slug": "reservation-2",
+				"status": "published",
+				"data": {
+					"title": "Recevez la confirmation",
+					"description": "avec l’adresse exacte, par e-mail.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "resa-etape-3",
+				"slug": "reservation-3",
+				"status": "published",
+				"data": {
+					"title": "Détendez-vous",
+					"description": "un temps d’échange, puis un vrai moment pour vous.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 3
 				}
 			}
 		],
@@ -3478,15 +3590,15 @@
 				"slug": "photo-1",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 1",
+					"title": "Flacons d’huiles et eucalyptus",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-1.jpg",
-							"alt": "Réalisation 1",
+							"alt": "Flacons d’huiles et eucalyptus",
 							"filename": "galerie-1.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 1
 				}
 			},
@@ -3495,15 +3607,15 @@
 				"slug": "photo-2",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 2",
+					"title": "Table de massage",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-2.jpg",
-							"alt": "Réalisation 2",
+							"alt": "Table de massage",
 							"filename": "galerie-2.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 2
 				}
 			},
@@ -3512,15 +3624,15 @@
 				"slug": "photo-3",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 3",
+					"title": "Moment de détente pendant un massage",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-3.jpg",
-							"alt": "Réalisation 3",
+							"alt": "Moment de détente pendant un massage",
 							"filename": "galerie-3.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 3
 				}
 			},
@@ -3529,15 +3641,15 @@
 				"slug": "photo-4",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 4",
+					"title": "Serviettes et huiles sur une table en bois",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-4.jpg",
-							"alt": "Réalisation 4",
+							"alt": "Serviettes et huiles sur une table en bois",
 							"filename": "galerie-4.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 4
 				}
 			},
@@ -3546,15 +3658,15 @@
 				"slug": "photo-5",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 5",
+					"title": "Pièce de massage lumineuse",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-5.jpg",
-							"alt": "Réalisation 5",
+							"alt": "Pièce de massage lumineuse",
 							"filename": "galerie-5.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 5
 				}
 			},
@@ -3563,15 +3675,15 @@
 				"slug": "photo-6",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 6",
+					"title": "Massage du dos et de la nuque",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-6.jpg",
-							"alt": "Réalisation 6",
+							"alt": "Massage du dos et de la nuque",
 							"filename": "galerie-6.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 6
 				}
 			}
@@ -3908,7 +4020,9 @@
 					"couleur_secondaire": "#a9c0a2",
 					"couleur_accent": "#4f6b4c",
 					"couleur_fond": "#faf6f1",
-					"couleur_carte": "#ffffff"
+					"couleur_carte": "#ffffff",
+					"couleur_rose": "#f3dcdb",
+					"couleur_petits_titres": "#8b4a46"
 				}
 			}
 		],
@@ -3921,11 +4035,11 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "Instagram",
-					"lien": "https://www.instagram.com/",
+					"lien": "https://www.instagram.com/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-1.jpg",
-							"alt": "Publication 1",
+							"alt": "Massage du bras à l’huile",
 							"filename": "publication-1.jpg"
 						}
 					},
@@ -3940,11 +4054,11 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "TikTok",
-					"lien": "https://www.tiktok.com/",
+					"lien": "https://www.tiktok.com/@starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-2.jpg",
-							"alt": "Publication 2",
+							"alt": "La pièce de massage",
 							"filename": "publication-2.jpg"
 						}
 					},
@@ -3956,14 +4070,14 @@
 				"slug": "publication-3",
 				"status": "published",
 				"data": {
-					"title": "[Titre de la photo]",
-					"type": "Photo",
+					"title": "[Titre de la vidéo]",
+					"type": "Vidéo",
 					"reseau": "Instagram",
-					"lien": "https://www.instagram.com/",
+					"lien": "https://www.instagram.com/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-3.jpg",
-							"alt": "Publication 3",
+							"alt": "Flacons d’huiles",
 							"filename": "publication-3.jpg"
 						}
 					},
@@ -3978,11 +4092,11 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "Snapchat",
-					"lien": "https://www.snapchat.com/",
+					"lien": "https://www.snapchat.com/add/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-4.jpg",
-							"alt": "Publication 4",
+							"alt": "Starsha dans sa pièce de massage",
 							"filename": "publication-4.jpg"
 						}
 					},
@@ -4180,7 +4294,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 75,
-					"ordre": 1
+					"ordre": 1,
+					"image": {
+						"$media": {
+							"file": "media/reservation/relaxant.jpg",
+							"alt": "Massage relaxant du dos",
+							"filename": "relaxant.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -4198,7 +4319,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 80,
-					"ordre": 2
+					"ordre": 2,
+					"image": {
+						"$media": {
+							"file": "media/reservation/maderotherapie.jpg",
+							"alt": "Outils en bois de madérothérapie",
+							"filename": "maderotherapie.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -4216,7 +4344,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 90,
-					"ordre": 3
+					"ordre": 3,
+					"image": {
+						"$media": {
+							"file": "media/reservation/pierres-chaudes.jpg",
+							"alt": "Pierres chaudes posées sur le dos",
+							"filename": "pierres-chaudes.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -4234,7 +4369,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 65,
-					"ordre": 4
+					"ordre": 4,
+					"image": {
+						"$media": {
+							"file": "media/reservation/visage.jpg",
+							"alt": "Soin du visage",
+							"filename": "visage.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -4252,7 +4394,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 45,
-					"ordre": 5
+					"ordre": 5,
+					"image": {
+						"$media": {
+							"file": "media/reservation/dos-nuque.jpg",
+							"alt": "Massage du dos et de la nuque",
+							"filename": "dos-nuque.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -4448,20 +4597,6 @@
 				}
 			},
 			{
-				"id": "section-a-propos-appel",
-				"slug": "a-propos-appel",
-				"status": "published",
-				"data": {
-					"title": "À propos — Appel à l'action (appel-devis)",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
 				"id": "section-contact-formulaire",
 				"slug": "contact-formulaire",
 				"status": "published",
@@ -4518,11 +4653,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-services",
-				"slug": "accueil-services",
+				"id": "section-accueil-praticienne",
+				"slug": "accueil-praticienne",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Ce que nous faisons",
+					"title": "Accueil — Texte + image (accueil-praticienne)",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -4532,11 +4667,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-offre",
-				"slug": "accueil-offre",
+				"id": "section-accueil-massages",
+				"slug": "accueil-massages",
 				"status": "published",
 				"data": {
-					"title": "Accueil — CompteARebours",
+					"title": "Accueil — Des massages pensés *pour vous*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -4550,7 +4685,7 @@
 				"slug": "accueil-etapes",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Votre projet, étape par étape",
+					"title": "Accueil — Comment se passe *votre séance*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -4560,53 +4695,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-chiffres",
-				"slug": "accueil-chiffres",
+				"id": "section-accueil-reservation",
+				"slug": "accueil-reservation",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Chiffres clés",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-atelier",
-				"slug": "accueil-atelier",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Texte + image (accueil-atelier)",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-realisations",
-				"slug": "accueil-realisations",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Nos réalisations",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-agenda",
-				"slug": "accueil-agenda",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Prochains rendez-vous",
+					"title": "Accueil — AppelReservation",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -4620,7 +4713,7 @@
 				"slug": "accueil-reseaux",
 				"status": "published",
 				"data": {
-					"title": "Accueil — En coulisses, en vidéo",
+					"title": "Accueil — En coulisses, *en vidéo*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -4630,81 +4723,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-temoignages",
-				"slug": "accueil-temoignages",
+				"id": "section-accueil-contact",
+				"slug": "accueil-contact",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Ils nous ont fait confiance",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-partenaires",
-				"slug": "accueil-partenaires",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Nos partenaires",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-articles",
-				"slug": "accueil-articles",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Nos derniers articles",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-faq",
-				"slug": "accueil-faq",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Questions fréquentes",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-newsletter",
-				"slug": "accueil-newsletter",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Newsletter",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-appel",
-				"slug": "accueil-appel",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Appel à l'action (appel-devis)",
+					"title": "Accueil — Formulaire de contact",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -4733,20 +4756,6 @@
 				"status": "published",
 				"data": {
 					"title": "Services — Questions fréquentes",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-services-appel",
-				"slug": "services-appel",
-				"status": "published",
-				"data": {
-					"title": "Services — Appel à l'action (appel-devis)",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
