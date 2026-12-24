@@ -451,6 +451,7 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 				initial_value: ecrireFermetures(d.exceptions),
 				condition: hors("calcom"),
 			},
+			{ type: "number_input", action_id: "pas", label: "Proposer un départ toutes les … minutes (30 = 9h, 9h30, 10h… ; 0 = selon la durée de chaque prestation)", min: 0, max: 240, initial_value: Number(d.pas ?? 0), condition: hors("calcom") },
 			{ type: "number_input", action_id: "delai_min", label: "Réservation au plus tard … jours avant (0 = le jour même)", min: 0, max: 365, initial_value: Number(d.delai_min ?? 0), condition: hors("calcom") },
 			{ type: "number_input", action_id: "delai_max", label: "Réservation au plus tôt … jours à l'avance", min: 1, max: 730, initial_value: Number(d.delai_max ?? 90), condition: hors("calcom") },
 			{ type: "toggle", action_id: "rappel", label: "Envoyer un rappel par e-mail la veille du rendez-vous", description: "Aux réservations confirmées, environ 24 h avant (une seule fois).", initial_value: coche(d.rappel, true), condition: hors("calcom") },
@@ -650,6 +651,8 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 		if (!(delaiMax >= 1 && delaiMax <= 730) || delaiMax < delaiMin) erreurs.push("délai « au plus tôt » entre 1 et 730 jours, et plus grand que « au plus tard »");
 		const pause = Math.round(Number(v.pause ?? 0));
 		if (mode === "agenda" && !(pause >= 0 && pause <= 240)) erreurs.push("pause entre deux rendez-vous : entre 0 et 240 minutes");
+		const pas = Math.round(Number(v.pas ?? 0));
+		if (!(pas === 0 || (pas >= 5 && pas <= 240))) erreurs.push("départ toutes les … minutes : 0, ou entre 5 et 240");
 		const email = texte(v.email_notification);
 		if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) erreurs.push("e-mail qui reçoit les réservations illisible");
 		const webhook = texte(v.webhook_demande);
@@ -659,6 +662,7 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 			lieux: Array.isArray(v.lieux) ? (v.lieux as string[]).filter((l) => LIEUX.includes(l)) : [],
 			horaires: horaires.lignes,
 			exceptions: fermetures.lignes,
+			pas,
 			delai_min: delaiMin,
 			delai_max: delaiMax,
 			message_attente: texte(v.message_attente),

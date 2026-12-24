@@ -73,6 +73,8 @@ export function calculateAvailableSlots(args: {
   reservations: PayloadBookingReservation[];
   timeZone: string;
   now?: Date;
+  /** Template La Forge : un départ possible toutes les X minutes (absent ou 0 = la durée du rendez-vous) */
+  stepMinutes?: number;
   /** Template La Forge : temps libre gardé entre deux rendez-vous */
   pauseMinutes?: number;
   /** Template La Forge : agenda commun, un seul rendez-vous à la fois toutes prestations confondues */
@@ -107,13 +109,14 @@ export function calculateAvailableSlots(args: {
     return seats === null ? 0 : Math.max(0, capacityPerSlot - seats.size);
   };
 
+  const step = args.stepMinutes && args.stepMinutes > 0 ? args.stepMinutes : durationMinutes;
   const times = new Set<string>();
   for (const item of openings) {
     const start = minutesOfDay(item.startTime);
     const end = minutesOfDay(item.endTime);
     if (start === undefined || end === undefined || end <= start) continue;
 
-    for (let cursor = start; cursor + durationMinutes <= end; cursor += durationMinutes) {
+    for (let cursor = start; cursor + durationMinutes <= end; cursor += step) {
       const startTime = formatTime(cursor);
       if (date === nowAtSite.date && cursor <= nowAtSite.minutes) continue;
       times.add(startTime);

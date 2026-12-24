@@ -2369,6 +2369,17 @@
 					}
 				},
 				{
+					"slug": "pas",
+					"label": "Proposer un départ toutes les … minutes (0 = selon la durée de chaque prestation) · commun à toutes les langues",
+					"type": "integer",
+					"defaultValue": 0,
+					"translatable": false,
+					"validation": {
+						"min": 0,
+						"max": 240
+					}
+				},
+				{
 					"slug": "delai_min",
 					"label": "Réservation au plus tard … jours avant (0 = possible le jour même)",
 					"type": "integer",
