@@ -7,6 +7,7 @@ import {
 	calculateAvailableSlots,
 	createReservationToken,
 	isValidReservationToken,
+	seatsTaken,
 } from "./logique/slot-utils";
 import { toBookingSchedule } from "./logique/schedule";
 import type { PayloadBookingAvailability, PayloadBookingReservation } from "./logique/types";
@@ -14,6 +15,7 @@ import { isOpenDay } from "../../components/reservation/lib/dates";
 import { icsReservation, versUtc } from "./ics";
 import { DELAI_PLACE_GARDEE_MS, euros, modePaiement, montantEnLigne } from "./paiement";
 import { placeEncoreGardee } from "./data";
+import { envoyerRappels } from "./plugin";
 import { validate, type FormValues } from "../../components/reservation/lib/validation";
 import { dateIso, ecrireFermetures, ecrireHoraires, fusionnerExceptions, heure, lienCalcom, lireFermetures, lireHoraires, versDisponibilites, versExceptions } from "./saisie";
 
@@ -125,6 +127,40 @@ describe("réservation — créneaux (projet laforge-booking)", () => {
 		expect(isValidReservationToken({ token, serviceId: "01KABC", date, secret: "autre-secret-de-test", now: issuedAt + 4_000 })).toBe(false);
 		// Plus de 30 minutes : expiré
 		expect(isValidReservationToken({ token, serviceId: "01KABC", date, secret, now: issuedAt + 31 * 60_000 })).toBe(false);
+	});
+});
+
+describe("réservation — agenda commun et pause", () => {
+	const date = futureDate();
+	const rdv = (service: string, startTime: string, durationMinutes: number, plus: Partial<PayloadBookingReservation> = {}): PayloadBookingReservation => ({
+		id: `${service}-${startTime}`, service, serviceName: service, date, startTime, durationMinutes, seatNumber: 1,
+		name: "Client", email: "client@example.com", phone: "0612345678", consent: true, status: "pending", ...plus,
+	});
+	const libres = (reservations: PayloadBookingReservation[], plus: Record<string, unknown> = {}) =>
+		calculateAvailableSlots({
+			date, durationMinutes: 60, capacityPerSlot: 1, reservations, timeZone: "Europe/Paris",
+			availability: [{ ...scheduleFor(date)[0], startTime: "09:00", endTime: "17:00" }], ...plus,
+		}).map((s) => s.startTime);
+
+	it("une autre prestation bloque le créneau, seulement si l'agenda est commun", () => {
+		const reservations = [rdv("visage", "11:00", 45)];
+		expect(libres(reservations, { sharedAgendaFor: "dos" })).toEqual(["09:00", "10:00", "12:00", "13:00", "14:00", "15:00", "16:00"]);
+		// Rendez-vous annulé : le créneau est libre
+		expect(libres([rdv("visage", "11:00", 45, { status: "cancelled" })], { sharedAgendaFor: "dos" })).toHaveLength(8);
+	});
+	it("garde la pause avant et après chaque rendez-vous", () => {
+		// 11h-12h réservé, 1 h de pause : rien avant 10h (fin au plus tard) ni après 13h (début au plus tôt)
+		expect(libres([rdv("visage", "11:00", 60)], { sharedAgendaFor: "dos", pauseMinutes: 60 })).toEqual(["09:00", "13:00", "14:00", "15:00", "16:00"]);
+	});
+	it("compte la durée de chaque rendez-vous, pas celle de la prestation demandée", () => {
+		// 9h-10h30 réservé : 10h est pris, 11h est libre
+		expect(libres([rdv("pierres", "09:00", 90)], { sharedAgendaFor: "dos" })[0]).toBe("11:00");
+	});
+	it("laisse les autres places d'un même cours collectif", () => {
+		const reservations = [rdv("cours", "09:00", 60)];
+		const args = { startTime: "09:00", durationMinutes: 60, reservations, pauseMinutes: 60 };
+		expect(seatsTaken({ ...args, sharedAgendaFor: "cours" })).toEqual(new Set([1]));
+		expect(seatsTaken({ ...args, sharedAgendaFor: "dos" })).toBeNull();
 	});
 });
 
@@ -250,5 +286,34 @@ describe("place gardée pendant le paiement", () => {
 	});
 	it("garde la place si la date de création est illisible (prudence)", async () => {
 		expect(await placeEncoreGardee({}, maintenant)).toBe(true);
+	});
+});
+
+describe("rappel de la veille", () => {
+	const maintenant = Date.parse("2026-12-28T10:00:00Z");
+	/** L'API des plugins renvoie les cases à cocher en 1 / 0 */
+	const envois = async (rappel_envoye: unknown, rappel: unknown = 1) => {
+		const sujets: string[] = [];
+		const reservation = {
+			id: "r1", slug: "r1", createdAt: "2026-12-01T10:00:00Z",
+			data: { statut: "Confirmée", date: "2026-12-29", heure: "09:30", nom: "Camille", email: "camille@example.com", prestation_nom: "Massage", rappel_envoye },
+		};
+		const ctx = {
+			log: { info() {}, warn() {}, error() {} },
+			site: { url: "https://exemple.fr", name: "Exemple" },
+			email: { send: async (m: { subject: string }) => void sujets.push(m.subject) },
+			content: {
+				list: async (c: string) => ({ items: c === "reservations" ? [reservation] : c === "reglages_resa" ? [{ id: "g", data: { rappel } }] : [] }),
+				get: async () => null,
+				update: async () => null,
+			},
+		};
+		await envoyerRappels(ctx as unknown as Parameters<typeof envoyerRappels>[0], maintenant);
+		return sujets.length;
+	};
+	it("part une seule fois, et jamais si le réglage est éteint", async () => {
+		expect(await envois(0)).toBe(1);
+		expect(await envois(1)).toBe(0);
+		expect(await envois(0, 0)).toBe(0);
 	});
 });

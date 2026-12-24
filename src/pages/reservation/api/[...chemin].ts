@@ -100,6 +100,8 @@ export const GET: APIRoute = async ({ url }) => {
 				return json({
 					docs: prestations.map((p, i) => ({
 						id: p.id,
+						slug: p.slug,
+						audience: p.public ?? undefined,
 						title: p.titre,
 						tagline: p.accroche || undefined,
 						image: vignettes[i],

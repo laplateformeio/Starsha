@@ -73,6 +73,10 @@ export function calculateAvailableSlots(args: {
   reservations: PayloadBookingReservation[];
   timeZone: string;
   now?: Date;
+  /** Template La Forge : temps libre gardé entre deux rendez-vous */
+  pauseMinutes?: number;
+  /** Template La Forge : agenda commun, un seul rendez-vous à la fois toutes prestations confondues */
+  sharedAgendaFor?: string;
 }): AvailableSlot[] {
   const { date, durationMinutes, capacityPerSlot, availability, reservations, timeZone } = args;
   if (
@@ -91,19 +95,17 @@ export function calculateAvailableSlots(args: {
   const nowAtSite = nowInTimeZone(timeZone, args.now ?? new Date());
   if (date < nowAtSite.date) return [];
 
-  const booked = reservations.filter(
-    (reservation) =>
-      reservation.status !== "cancelled" && reservation.date === date && reservation.seatNumber,
-  );
-  // Une réservation hors grille occupe sa place sur tous les créneaux qu’elle chevauche.
-  const occupiedSeats = (startTime: string) =>
-    new Set(
-      booked
-        .filter((reservation) =>
-          appointmentsOverlap(reservation.startTime, startTime, durationMinutes),
-        )
-        .map((reservation) => reservation.seatNumber),
-    ).size;
+  const booked = reservations.filter((reservation) => reservation.date === date);
+  const freeSeats = (startTime: string) => {
+    const seats = seatsTaken({
+      startTime,
+      durationMinutes,
+      reservations: booked,
+      pauseMinutes: args.pauseMinutes,
+      sharedAgendaFor: args.sharedAgendaFor,
+    });
+    return seats === null ? 0 : Math.max(0, capacityPerSlot - seats.size);
+  };
 
   const times = new Set<string>();
   for (const item of openings) {
@@ -120,13 +122,7 @@ export function calculateAvailableSlots(args: {
 
   return [...times]
     .sort()
-    .map((startTime) => ({
-      startTime,
-      remainingSeats: Math.max(
-        0,
-        capacityPerSlot - occupiedSeats(startTime),
-      ),
-    }))
+    .map((startTime) => ({ startTime, remainingSeats: freeSeats(startTime) }))
     .filter((slot) => slot.remainingSeats > 0);
 }
 
@@ -163,15 +159,58 @@ export function isWithinAvailability(args: {
   });
 }
 
+/** Deux rendez-vous se gênent-ils ? (chacun sa durée, avec une pause à respecter entre les deux) */
 export function appointmentsOverlap(
   firstStart: string,
   secondStart: string,
-  durationMinutes: number,
+  firstDuration: number,
+  secondDuration = firstDuration,
+  pauseMinutes = 0,
 ): boolean {
   const first = minutesOfDay(firstStart);
   const second = minutesOfDay(secondStart);
   if (first === undefined || second === undefined) return firstStart === secondStart;
-  return Math.abs(first - second) < durationMinutes;
+  return (
+    first < second + secondDuration + pauseMinutes &&
+    second < first + firstDuration + pauseMinutes
+  );
+}
+
+/**
+ * Places déjà prises pour un rendez-vous à cette heure ; null = créneau bloqué.
+ * Une réservation hors grille occupe sa place sur tous les créneaux qu’elle chevauche.
+ * Agenda commun (sharedAgendaFor = prestation demandée) : tout autre rendez-vous qui chevauche bloque
+ * le créneau, quelle que soit sa prestation. Seule exception : le même cours collectif, à la même heure.
+ */
+export function seatsTaken(args: {
+  startTime: string;
+  durationMinutes: number;
+  reservations: PayloadBookingReservation[];
+  pauseMinutes?: number;
+  sharedAgendaFor?: string;
+}): Set<number> | null {
+  const seats = new Set<number>();
+  for (const reservation of args.reservations) {
+    if (reservation.status === "cancelled") continue;
+    if (
+      !appointmentsOverlap(
+        reservation.startTime,
+        args.startTime,
+        reservation.durationMinutes || args.durationMinutes,
+        args.durationMinutes,
+        args.pauseMinutes,
+      )
+    ) {
+      continue;
+    }
+    if (args.sharedAgendaFor !== undefined) {
+      const sameSession =
+        reservation.service === args.sharedAgendaFor && reservation.startTime === args.startTime;
+      if (!sameSession || !reservation.seatNumber) return null;
+    }
+    if (reservation.seatNumber) seats.add(reservation.seatNumber);
+  }
+  return seats;
 }
 
 export function createReservationToken(

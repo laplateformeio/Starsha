@@ -32,12 +32,12 @@ import {
 	type FormValues,
 } from "../../components/reservation/lib/validation";
 import {
-	appointmentsOverlap,
 	calculateAvailableSlots,
 	createReservationToken,
 	isValidISODate,
 	isValidReservationToken,
 	isWithinBookingRange,
+	seatsTaken,
 	type AvailableSlot,
 } from "./logique/slot-utils";
 import type {
@@ -91,6 +91,10 @@ export async function getReglages() {
 		ouvert: d.ouvert !== false,
 		titre: texte("titre_formulaire"),
 		confirmationAuto: d.confirmation_auto === true,
+		/** Un seul rendez-vous à la fois, toutes prestations confondues (mode Agenda du site) */
+		agendaCommun: d.agenda_commun === true,
+		/** Minutes libres gardées entre deux rendez-vous (mode Agenda du site) */
+		pause: entier(d.pause, 0, 0, 240),
 		lieux: lieux as AppointmentMode[],
 		horaires: d.horaires,
 		exceptions: versExceptions(d.exceptions),
@@ -114,8 +118,20 @@ export async function getReglages() {
 }
 export type Reglages = Awaited<ReturnType<typeof getReglages>>;
 
+/** « Pour qui ? » de l'admin → code ; toute autre valeur = tout le monde (null) */
+export type Public = "elle" | "lui";
+const PUBLICS: Record<string, Public> = { "Pour elle": "elle", "Pour lui": "lui" };
+/** Texte de l'admin, un élément par ligne → liste */
+const lignes = (v: unknown) => str(v).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
 export type Prestation = {
 	id: string;
+	/** Slug de la fiche : lien direct /reservation?prestation=<slug> */
+	slug: string;
+	/** À qui s'adresse la prestation (null = tout le monde) */
+	public: Public | null;
+	ustensiles: string[];
+	produits: string[];
 	titre: string;
 	description: string;
 	/** Nom dans la langue par défaut (fiche de réservation, e-mails à l'entreprise) */
@@ -142,7 +158,9 @@ export async function getPrestations(reglages?: Reglages): Promise<Prestation[]>
 		getCollectionTraduite("prestations_resa", { status: "published", limit: 200 }),
 		getCollectionSysteme("prestations_resa", { status: "published", limit: 200 }),
 	]);
-	const titresDefaut = new Map((parDefaut as any[]).map((e) => [String(e.data?.translationGroup || e.data?.id || e.id), str(e.data?.title)]));
+	// Le public est ajouté au nom : « Massage du dos (pour lui) » se distingue de « Massage du dos (pour elle) » dans l'admin
+	const nomComplet = (d: Data) => `${str(d.title)}${PUBLICS[str(d.public)] ? ` (${str(d.public).toLowerCase()})` : ""}`;
+	const titresDefaut = new Map((parDefaut as any[]).map((e) => [String(e.data?.translationGroup || e.data?.id || e.id), nomComplet(e.data ?? {})]));
 	return (entries as any[])
 		.map((e) => {
 			const d: Data = e.data ?? {};
@@ -151,8 +169,12 @@ export async function getPrestations(reglages?: Reglages): Promise<Prestation[]>
 			return {
 				ordre: Number.isFinite(Number(d.ordre)) && d.ordre !== null ? Number(d.ordre) : 999,
 				id,
+				slug: String(e.slugDefaut ?? e.id),
+				public: PUBLICS[str(d.public)] ?? null,
+				ustensiles: lignes(d.ustensiles),
+				produits: lignes(d.produits),
 				titre: str(d.title),
-				titreDefaut: titresDefaut.get(id) || str(d.title),
+				titreDefaut: titresDefaut.get(id) || nomComplet(d),
 				description: str(d.description),
 				accroche: str(d.accroche),
 				image: d.image && typeof d.image === "object" ? d.image : null,
@@ -179,21 +201,30 @@ const STATUT_VERS_CODE: Record<string, PayloadBookingReservation["status"]> = {
 	[STATUTS.paiement]: "pending_payment",
 };
 
-/** Réservations d'une prestation à une date (annulées comprises : le calcul les ignore) */
-async function getReservationsDuJour(prestation: string, date: string): Promise<PayloadBookingReservation[]> {
-	const { entries } = await getCollectionSysteme("reservations", {
-		status: "published",
-		limit: 2000,
-		where: { prestation, date },
-	});
+/**
+ * Réservations d'une prestation à une date (annulées comprises : le calcul les ignore).
+ * Agenda commun : celles de toutes les prestations.
+ */
+async function getReservationsDuJour(prestation: string, date: string, reglages: Reglages): Promise<PayloadBookingReservation[]> {
+	const [{ entries }, prestations] = await Promise.all([
+		getCollectionSysteme("reservations", {
+			status: "published",
+			limit: 2000,
+			where: reglages.agendaCommun ? { date } : { prestation, date },
+		}),
+		getPrestations(reglages),
+	]);
+	const durees = new Map(prestations.map((p) => [p.id, p.duree]));
 	return Promise.all((entries as any[]).map(async (e) => {
 		const d: Data = e.data ?? {};
 		return {
 			id: String(d.id ?? e.id),
-			service: prestation,
+			service: str(d.prestation),
 			serviceName: str(d.prestation_nom),
 			date: str(d.date),
 			startTime: str(d.heure),
+			// Durée notée à la réservation (elle ne change pas si la prestation est modifiée ensuite)
+			durationMinutes: Number(d.duree) || durees.get(str(d.prestation)),
 			// Une demande (mode Demande) n'a pas de place : elle ne bloque pas le créneau
 			seatNumber: Number(d.place) || null,
 			name: str(d.nom),
@@ -244,11 +275,23 @@ export async function getCreneaux(prestationId: string, date: string) {
 	const prestation = (await getPrestations(reglages)).find((p) => p.id === prestationId);
 	if (!prestation) return { erreur: t("Prestation indisponible."), statut: 404 } as const;
 	// Mode Demande : tous les créneaux des horaires d'ouverture (les places ne sont pas comptées)
-	const slots = creneauxLibres(prestation, date, reglages.mode === "demande" ? [] : await getReservationsDuJour(prestation.id, date));
+	const slots = creneauxLibres(prestation, date, reglages.mode === "demande" ? [] : await getReservationsDuJour(prestation.id, date, reglages), reglages);
 	return { slots, reservationToken: createReservationToken(prestation.id, date, Date.now(), SECRET) } as const;
 }
 
-function creneauxLibres(p: Prestation, date: string, reservations: PayloadBookingReservation[]): AvailableSlot[] {
+/** Règles de l'agenda (pause, agenda commun) pour le calcul des places */
+const reglesAgenda = (p: Prestation, r: Reglages) => ({ pauseMinutes: r.pause, sharedAgendaFor: r.agendaCommun ? p.id : undefined });
+
+/** Première place libre à cette heure (la place préférée si elle l'est), null si le créneau est complet ou bloqué */
+function premierePlace(p: Prestation, heure: string, reservations: PayloadBookingReservation[], reglages: Reglages, preferee = 0): number | null {
+	const prises = seatsTaken({ startTime: heure, durationMinutes: p.duree, reservations, ...reglesAgenda(p, reglages) });
+	if (!prises) return null;
+	if (preferee >= 1 && preferee <= p.places && !prises.has(preferee)) return preferee;
+	for (let place = 1; place <= p.places; place++) if (!prises.has(place)) return place;
+	return null;
+}
+
+function creneauxLibres(p: Prestation, date: string, reservations: PayloadBookingReservation[], reglages: Reglages): AvailableSlot[] {
 	return calculateAvailableSlots({
 		date,
 		durationMinutes: p.duree,
@@ -257,6 +300,7 @@ function creneauxLibres(p: Prestation, date: string, reservations: PayloadBookin
 		exceptions: p.exceptions,
 		reservations,
 		timeZone: FUSEAU,
+		...reglesAgenda(p, reglages),
 	});
 }
 
@@ -336,24 +380,18 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 				// Retour sur le formulaire : même page de paiement si elle est encore ouverte
 				if (await placeEncoreGardee(d)) return { ouverture: ouvrir(str(d.stripe_session)) };
 				// Page de paiement expirée depuis : la place a pu être reprise entre-temps
-				const place = await placeLibre(prestation, ficheId, date, startTime, Number(d.place) || 1);
+				const place = await placeLibre(prestation, ficheId, date, startTime, Number(d.place) || 1, reglages);
 				if (place === null) return erreur(409, t("Ce créneau vient d'être pris. Choisissez-en un autre."));
 				if (place !== Number(d.place)) await emdashServeur(locals).handleContentUpdate("reservations", ficheId, { data: { place } });
 				return { ouverture: ouvrir() };
 			}
 			return { statut: 200, corps: { id: requestToken, status: STATUT_VERS_CODE[str(d.statut)] ?? "pending", message } };
 		}
-		const reservations = await getReservationsDuJour(prestation.id, date);
-		if (!creneauxLibres(prestation, date, reservations).some((s) => s.startTime === startTime))
+		const reservations = await getReservationsDuJour(prestation.id, date, reglages);
+		if (!creneauxLibres(prestation, date, reservations, reglages).some((s) => s.startTime === startTime))
 			return erreur(409, t("Ce créneau vient d'être pris. Choisissez-en un autre."));
-		const prises = new Set(
-			reservations
-				.filter((r) => r.status !== "cancelled" && appointmentsOverlap(r.startTime, startTime, prestation.duree))
-				.map((r) => r.seatNumber),
-		);
-		let place = 1;
-		while (prises.has(place)) place += 1;
-		if (place > prestation.places) return erreur(409, t("Ce créneau vient d'être pris. Choisissez-en un autre."));
+		const place = premierePlace(prestation, startTime, reservations, reglages);
+		if (place === null) return erreur(409, t("Ce créneau vient d'être pris. Choisissez-en un autre."));
 
 		const res = await emdashServeur(locals).handleContentCreate("reservations", {
 			slug: requestToken,
@@ -372,6 +410,7 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 				adresse: lieu === "domicile" ? valeurs.appointmentAddress : "",
 				message: valeurs.message,
 				prestation: prestation.id,
+				duree: prestation.duree,
 				place,
 			},
 		});
@@ -406,14 +445,9 @@ const ouverturesEnCours = new Map<string, Promise<Reponse>>();
  * Place libre pour une réservation déjà enregistrée (paiement arrivé tard, page de paiement rouverte) :
  * sa place si personne d'autre ne l'a prise, sinon une autre place libre, sinon null (créneau complet).
  */
-async function placeLibre(prestation: Prestation, ficheId: string, date: string, heure: string, placeActuelle: number): Promise<number | null> {
-	const autres = (await getReservationsDuJour(prestation.id, date)).filter(
-		(r) => r.id !== ficheId && r.status !== "cancelled" && appointmentsOverlap(r.startTime, heure, prestation.duree),
-	);
-	const prises = new Set(autres.map((r) => r.seatNumber));
-	if (placeActuelle >= 1 && placeActuelle <= prestation.places && !prises.has(placeActuelle)) return placeActuelle;
-	for (let place = 1; place <= prestation.places; place++) if (!prises.has(place)) return place;
-	return null;
+async function placeLibre(prestation: Prestation, ficheId: string, date: string, heure: string, placeActuelle: number, reglages: Reglages): Promise<number | null> {
+	const autres = (await getReservationsDuJour(prestation.id, date, reglages)).filter((r) => r.id !== ficheId);
+	return premierePlace(prestation, heure, autres, reglages, placeActuelle);
 }
 
 /** Crée la page de paiement Stripe (30 min) et la note sur la réservation ; reprend celle encore ouverte */
@@ -507,7 +541,7 @@ export async function paiementRecu(locals: { emdash?: any }, session: SessionPay
 		// Sinon (déjà confirmée par un autre paiement, annulée par l'entreprise…) : pas de place.
 		const aConfirmer = statut === STATUTS.paiement || (statut === STATUTS.annulee && str(fiche.d.paiement) === "Non payé");
 		const placeActuelle = Number(fiche.d.place) || 1;
-		const place = !aConfirmer ? null : prestation ? await placeLibre(prestation, fiche.id, str(fiche.d.date), str(fiche.d.heure), placeActuelle) : placeActuelle;
+		const place = !aConfirmer ? null : prestation ? await placeLibre(prestation, fiche.id, str(fiche.d.date), str(fiche.d.heure), placeActuelle, await getReglages()) : placeActuelle;
 
 		if (place === null) {
 			const remb = await stripe().refunds.create({ payment_intent: intent, metadata: { reservation: cle } }, { idempotencyKey: `remboursement-${session.id}` });
@@ -700,7 +734,7 @@ export async function getCreneauxDemande(prestationId: string, date: string) {
 		return { erreur: t("Cette date est hors de la période de réservation."), statut: 400 } as const;
 	const prestation = (await getPrestations(reglages)).find((p) => p.id === prestationId);
 	if (!prestation) return { erreur: t("Prestation indisponible."), statut: 404 } as const;
-	return { slots: creneauxLibres(prestation, date, []).map(({ startTime }) => ({ startTime })) } as const;
+	return { slots: creneauxLibres(prestation, date, [], reglages).map(({ startTime }) => ({ startTime })) } as const;
 }
 
 /** POST du formulaire en mode Demande (même contenu que la demande envoyée au webhook dans son projet) */
@@ -731,7 +765,7 @@ export async function demander(locals: { emdash?: any }, corps: Data, origine: s
 	if (!prestation) return erreur(404, t("Prestation indisponible."));
 	if (!isWithinBookingRange({ date, timeZone: FUSEAU, minDelayDays: reglages.delaiMin, maxAdvanceDays: reglages.delaiMax }))
 		return erreur(400, t("Cette date est hors de la période de réservation."));
-	if (!creneauxLibres(prestation, date, []).some((c) => c.startTime === heureChoisie))
+	if (!creneauxLibres(prestation, date, [], reglages).some((c) => c.startTime === heureChoisie))
 		return erreur(409, t("Ce créneau n'est pas proposé ce jour-là. Choisissez-en un autre."));
 
 	const lieu = reglages.lieux.length ? (valeurs.appointmentMode as AppointmentMode) : null;
@@ -755,6 +789,7 @@ export async function demander(locals: { emdash?: any }, corps: Data, origine: s
 				adresse: lieu === "domicile" ? valeurs.appointmentAddress : "",
 				message: valeurs.message,
 				prestation: prestation.id,
+				duree: prestation.duree,
 			},
 		});
 		if (!res?.success) {
@@ -860,7 +895,7 @@ export async function agendaReservation(cle: string, origine: string) {
 		uid: `${cle}@${new URL(origine).host}`,
 		date: str(d.date),
 		heure: str(d.heure),
-		duree: prestation?.duree ?? 60,
+		duree: Number(d.duree) || prestation?.duree || 60,
 		titre: `${str(d.prestation_nom)} — ${nomSite}`,
 		lieu: lieuDuRendezVous(reglages, { confirmee: statut === STATUTS.confirmee, mode, adresseVisiteur: str(d.adresse) }),
 		description: statut === STATUTS.attente ? "En attente de confirmation." : infos.telephone ? `Un empêchement ? ${infos.telephone}` : "",

@@ -35,9 +35,33 @@
 					}
 				},
 				{
+					"slug": "public",
+					"label": "Pour qui ? (avec au moins une prestation « Pour elle » et une « Pour lui », des onglets apparaissent)",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Tout le monde",
+							"Pour elle",
+							"Pour lui"
+						]
+					},
+					"defaultValue": "Tout le monde",
+					"translatable": false
+				},
+				{
 					"slug": "image",
 					"label": "Photo (vignette dans le formulaire de réservation)",
 					"type": "image"
+				},
+				{
+					"slug": "ustensiles",
+					"label": "Ustensiles utilisés, un par ligne (facultatif — ex. « Rouleaux en bois »)",
+					"type": "text"
+				},
+				{
+					"slug": "produits",
+					"label": "Produits utilisés, un par ligne (facultatif — ex. « Huile végétale bio »)",
+					"type": "text"
 				},
 				{
 					"slug": "duree",
@@ -299,6 +323,11 @@
 					"required": true
 				},
 				{
+					"slug": "duree",
+					"label": "Durée en minutes (technique — ne pas modifier)",
+					"type": "integer"
+				},
+				{
 					"slug": "place",
 					"label": "Place sur le créneau (technique — ne pas modifier)",
 					"type": "integer"
@@ -363,6 +392,24 @@
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
+				},
+				{
+					"slug": "agenda_commun",
+					"label": "Un seul rendez-vous à la fois, toutes prestations confondues (pour une personne qui travaille seule)",
+					"type": "boolean",
+					"defaultValue": false,
+					"translatable": false
+				},
+				{
+					"slug": "pause",
+					"label": "Pause entre deux rendez-vous, en minutes (0 = aucune)",
+					"type": "integer",
+					"defaultValue": 0,
+					"translatable": false,
+					"validation": {
+						"min": 0,
+						"max": 240
+					}
 				},
 				{
 					"slug": "lieux",
