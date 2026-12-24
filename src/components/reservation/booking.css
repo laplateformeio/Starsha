@@ -257,3 +257,10 @@
 /* Confirmation : Ajouter à mon agenda / Nouvelle réservation */
 .booking__actions--success { justify-content: flex-start; flex-wrap: wrap; margin-top: 20px; }
 .booking__actions--success .booking__btn { text-decoration: none; }
+
+/* Pendant le chargement des prestations (page servie avant le JavaScript) : place réservée à peu près
+   à la hauteur du formulaire, pour que le bas de la page ne saute pas quand il s'affiche (CLS) */
+.booking__body:has(> .booking__hint:only-child) { min-height: 29rem; justify-content: center; }
+@media (min-width: 768px) {
+	.booking__body:has(> .booking__hint:only-child) { min-height: 19rem; }
+}

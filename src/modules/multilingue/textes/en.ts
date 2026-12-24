@@ -274,6 +274,7 @@ export default {
 	"Nos prochains rendez-vous.": "Our upcoming events.",
 	"Nos réalisations": "Our work",
 	"Note : {note} sur 5": "Rating: {note} out of 5",
+	"Nous joindre": "Contact us",
 	"Nous n'avons pas encore la confirmation du paiement. Si vous avez payé, vous recevrez un e-mail dans quelques minutes.": "We have not received the payment confirmation yet. If you paid, you will receive an email within a few minutes.",
 	"Nous ne collectons que les données utiles à chaque service, uniquement quand vous les saisissez vous-même :": "We only collect the data needed for each service, and only when you enter it yourself:",
 	"Nous vous prévenons dès l'envoi de votre colis.": "We will let you know as soon as your parcel is shipped.",

@@ -1,5 +1,5 @@
 ---
-/** Bouton d'appel flottant, visible uniquement sur mobile. */
+/** Bouton d'appel flottant, visible uniquement sur mobile (zone « aside » nommée : repère pour les lecteurs d'écran). */
 import { t } from "../lib/langue";
 import Icon from "./ui/Icon.astro";
 interface Props { infos: import("../modules/infos/data").Infos }
@@ -8,7 +8,7 @@ const { infos } = Astro.props;
 
 {
 	infos?.telHref && (
-		<div class="fixed right-4 bottom-4 z-30 flex flex-col gap-3 md:hidden" data-forge-call>
+		<aside class="fixed right-4 bottom-4 z-30 flex flex-col gap-3 md:hidden" aria-label={t("Nous joindre")} data-forge-call>
 			{infos.whatsappHref && (
 				<a href={infos.whatsappHref} target="_blank" rel="noopener noreferrer" class="grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg" aria-label={t("Écrire sur WhatsApp")}>
 					<Icon name="chat" class="size-6" />
@@ -17,6 +17,6 @@ const { infos } = Astro.props;
 			<a href={infos.telHref} class="grid size-14 place-items-center rounded-full bg-primaire text-primaire-texte shadow-lg" aria-label={t("Appeler le {numero}", { numero: infos.telephone })}>
 				<Icon name="phone" class="size-6" />
 			</a>
-		</div>
+		</aside>
 	)
 }

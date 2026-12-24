@@ -17,6 +17,11 @@ import Booking from "./reservation/Booking";
 import type { BookingConfig } from "./reservation/types";
 import { moduleActif } from "../lib/modules";
 
+// Code du formulaire (lu au moment du build) : seules les phrases qu'il contient sont envoyées au
+// navigateur, pas tout le dictionnaire de la langue (≈ 50 Ko de moins dans la page en anglais)
+const sources = Object.values(import.meta.glob("./reservation/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true }) as Record<string, string>).join("\n");
+const phrasesDuFormulaire = (dico: Record<string, string>) => Object.fromEntries(Object.entries(dico).filter(([phrase]) => sources.includes(phrase)));
+
 // Module « reservation » éteint (forge.config.json › actifs, ou MODULE_RESERVATION=false dans .env) : rien n'est affiché
 if (!moduleActif("reservation")) return;
 
@@ -30,7 +35,7 @@ const commun = {
 	privacyUrl: lien("/politique-de-confidentialite"),
 	fallback: { phone: infos.telephone || undefined, email: infos.email || undefined },
 	// Langue de la page : textes du formulaire et format des dates
-	textes: dictionnaire(),
+	textes: phrasesDuFormulaire(dictionnaire()),
 	locale: locale(),
 };
 
