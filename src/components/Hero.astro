@@ -41,6 +41,7 @@ const suivre = reseaux && infos.reseaux.length > 0;
 							<Button href={h.bouton2_url} label={h.bouton2_label} variante="secondaire" class="min-h-12" />
 						</div>
 					)}
+					<slot />
 					{suivre && (
 						<div class:list={["mt-6 flex flex-wrap items-center gap-3", !h.image && "justify-center"]}>
 							<p class="text-sm text-attenue">{t("Suivez-moi")}</p>

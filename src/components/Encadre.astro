@@ -1,0 +1,25 @@
+---
+/**
+ * Encadré d'information (ex. « Bon à savoir »).
+ * Contenu : admin › Textes de page › fiche `texte`.
+ */
+import { getSection } from "../lib/sections";
+import { titreRiche } from "../lib/titre";
+import { PortableText } from "emdash/ui";
+import { getTexte } from "../modules/core/data";
+import Section from "./ui/Section.astro";
+interface Props { texte: string; fond?: string; id?: string; section?: string }
+const { texte, fond, id, section } = Astro.props;
+const [t, r] = await Promise.all([getTexte(texte), getSection(section)]);
+---
+
+{
+	t && (
+		<Section fond={fond} anchor={id} reglage={r} espacement="reduit" class="pb-2! md:pb-4!">
+			<div class="carte mx-auto max-w-3xl rounded-[2rem] border border-bordure p-7 shadow-sm md:p-10">
+				{(r.titre ?? t.titre) && <h2 class="text-3xl font-semibold" set:html={titreRiche(r.titre ?? t.titre)} />}
+				{t.contenu && <div class="prose-forge mt-4 text-base!"><PortableText value={t.contenu} /></div>}
+			</div>
+		</Section>
+	)
+}

@@ -114,7 +114,7 @@
 				},
 				{
 					"slug": "parcours",
-					"label": "Parcours — où s'affiche ce bloc : « principal » (Comment se passe votre séance), « reservation » (Réservez en trois instants), « ecoute » et « table » (page La praticienne)",
+					"label": "Parcours — où s'affiche ce bloc : « principal » (Comment se passe votre séance), « reservation » (Réservez en trois instants), « ecoute » et « table » (page La praticienne), « produits » (page Les massages)",
 					"type": "string",
 					"defaultValue": "principal",
 					"translatable": false
@@ -163,7 +163,7 @@
 				"status": "published",
 				"data": {
 					"title": "Accueil et échange",
-					"description": "Une tisane, quelques questions : on adapte le massage à vos besoins.",
+					"description": "Une tisane, quelques questions : on adapte le massage à vos besoins.",
 					"icone": "Café",
 					"parcours": "principal",
 					"ordre": 3
@@ -247,7 +247,7 @@
 				"status": "published",
 				"data": {
 					"title": "Une présence bienveillante",
-					"description": "Aucun jugement, aucune obligation de parler : ici, vous avancez à votre rythme.",
+					"description": "Aucun jugement, aucune obligation de parler : ici, vous avancez à votre rythme.",
 					"icone": "Cœur",
 					"parcours": "ecoute",
 					"ordre": 3
@@ -299,6 +299,42 @@
 					"icone": "Lune",
 					"parcours": "table",
 					"ordre": 4
+				}
+			},
+			{
+				"id": "produits-1",
+				"slug": "produits-1",
+				"status": "published",
+				"data": {
+					"title": "Huiles végétales bio",
+					"description": "Amande douce, jojoba, abricot… Nourrissantes, elles laissent la peau douce sans film gras.",
+					"icone": "Goutte",
+					"parcours": "produits",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "produits-2",
+				"slug": "produits-2",
+				"status": "published",
+				"data": {
+					"title": "Des outils naturels",
+					"description": "Bois, pierre : des matières nobles, nettoyées et désinfectées après chaque passage.",
+					"icone": "Pousse",
+					"parcours": "produits",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "produits-3",
+				"slug": "produits-3",
+				"status": "published",
+				"data": {
+					"title": "Adapté à vous",
+					"description": "Peau sensible, envie d’un parfum ou au contraire d’un soin neutre : on choisit ensemble.",
+					"icone": "Cœur",
+					"parcours": "produits",
+					"ordre": 3
 				}
 			}
 		]

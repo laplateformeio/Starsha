@@ -450,7 +450,7 @@
 					"title": "Accueil",
 					"surtitre": "Massages bien-être · Marseille",
 					"titre": "Offrez à votre corps un moment de *relaxation* et de *bien-être*.",
-					"sous_titre": "Envie de légèreté, de détente et d’un vrai coup de boost naturel ?\n\nLa madérothérapie vous offre un massage tonique, avec des outils en bois, pour dénouer les tensions et vous sentir plus vivant·e.",
+					"sous_titre": "Envie de légèreté, de détente et d’un vrai coup de boost naturel ?\n\nLa madérothérapie vous offre un massage tonique, avec des outils en bois, pour dénouer les tensions et vous sentir plus vivant·e.",
 					"image": {
 						"$media": {
 							"file": "media/sections/hero.jpg",
@@ -461,7 +461,7 @@
 					"bouton_label": "Réserver un massage",
 					"bouton_url": "/reservation",
 					"bouton2_label": "Découvrir les massages",
-					"bouton2_url": "/services"
+					"bouton2_url": "/les-massages"
 				}
 			},
 			{
@@ -472,7 +472,7 @@
 					"title": "La praticienne",
 					"surtitre": "Massages bien-être · Marseille",
 					"titre": "Des mains *attentives*, un lieu pensé pour *vous*.",
-					"sous_titre": "Je m’appelle Starsha. Formée au massage bien-être, j’ai fait du toucher bienveillant bien plus qu’un métier : une façon d’accompagner chacun vers un vrai moment de pause.\n\nPas de grand discours ici : je préfère que vous découvriez ma pratique allongé·e sur la table, les yeux fermés.",
+					"sous_titre": "Je m’appelle Starsha. Formée au massage bien-être, j’ai fait du toucher bienveillant bien plus qu’un métier : une façon d’accompagner chacun vers un vrai moment de pause.\n\nPas de grand discours ici : je préfère que vous découvriez ma pratique allongé·e sur la table, les yeux fermés.",
 					"image": {
 						"$media": {
 							"file": "media/sections/praticienne.jpg",
@@ -485,232 +485,21 @@
 				}
 			},
 			{
-				"id": "services",
-				"slug": "services",
+				"id": "les-massages",
+				"slug": "les-massages",
 				"status": "published",
 				"data": {
-					"title": "Services",
-					"surtitre": "Services",
-					"titre": "Nos prestations",
-					"sous_titre": "Conception, fabrication et pose, pour les particuliers et les professionnels."
+					"title": "Les massages",
+					"surtitre": "Les massages · Marseille",
+					"titre": "Un soin pour chaque *envie*, chaque besoin.",
+					"sous_titre": "Douceur enveloppante ou massage plus tonique : découvrez chaque soin, les outils que j’utilise et les produits qui touchent votre peau. Rien de caché, tout est choisi avec soin."
 				}
 			}
 		],
-		"services": [
-			{
-				"id": "service-1",
-				"slug": "service-1",
-				"status": "published",
-				"data": {
-					"title": "Agencement intérieur",
-					"description": "Dressings, placards, bibliothèques et rangements sur mesure.",
-					"accueil": true,
-					"ordre": 1,
-					"icone": "Canapé",
-					"prix_type": "À partir de",
-					"prix_montant": 1500,
-					"duree_valeur": 4,
-					"duree_max": 6,
-					"duree_unite": "semaines"
-				}
-			},
-			{
-				"id": "service-2",
-				"slug": "service-2",
-				"status": "published",
-				"data": {
-					"title": "Cuisines",
-					"description": "Conception et fabrication de cuisines en bois massif ou plaqué.",
-					"accueil": true,
-					"ordre": 2,
-					"icone": "Couverts",
-					"prix_type": "Sur devis"
-				}
-			},
-			{
-				"id": "service-3",
-				"slug": "service-3",
-				"status": "published",
-				"data": {
-					"title": "Escaliers",
-					"description": "Escaliers droits, quart tournant ou suspendus, adaptés à votre espace.",
-					"accueil": true,
-					"ordre": 3,
-					"icone": "Maison",
-					"prix_type": "À partir de",
-					"prix_montant": 3000,
-					"duree_valeur": 2,
-					"duree_max": 3,
-					"duree_unite": "semaines"
-				}
-			},
-			{
-				"id": "service-4",
-				"slug": "service-4",
-				"status": "published",
-				"data": {
-					"title": "Portes et fenêtres",
-					"description": "Menuiseries intérieures et extérieures en bois.",
-					"accueil": false,
-					"ordre": 4,
-					"icone": "Porte"
-				}
-			},
-			{
-				"id": "service-5",
-				"slug": "service-5",
-				"status": "published",
-				"data": {
-					"title": "Aménagement de commerces",
-					"description": "Comptoirs, présentoirs, mobilier de boutique.",
-					"accueil": false,
-					"ordre": 5,
-					"icone": "Boutique"
-				}
-			},
-			{
-				"id": "service-6",
-				"slug": "service-6",
-				"status": "published",
-				"data": {
-					"title": "Restauration",
-					"description": "Remise en état de meubles anciens.",
-					"accueil": false,
-					"ordre": 6,
-					"icone": "Pinceau"
-				}
-			}
-		],
-		"chiffres": [
-			{
-				"id": "chiffre-1",
-				"slug": "chiffre-1",
-				"status": "published",
-				"data": {
-					"title": "d'expérience",
-					"valeur": "15",
-					"suffixe": " ans",
-					"ordre": 1
-				}
-			},
-			{
-				"id": "chiffre-2",
-				"slug": "chiffre-2",
-				"status": "published",
-				"data": {
-					"title": "projets réalisés",
-					"valeur": "400",
-					"suffixe": "+",
-					"ordre": 2
-				}
-			},
-			{
-				"id": "chiffre-3",
-				"slug": "chiffre-3",
-				"status": "published",
-				"data": {
-					"title": "note moyenne Google",
-					"valeur": "4,9",
-					"suffixe": "/5",
-					"ordre": 3
-				}
-			},
-			{
-				"id": "chiffre-4",
-				"slug": "chiffre-4",
-				"status": "published",
-				"data": {
-					"title": "fabriqué en atelier",
-					"valeur": "100",
-					"suffixe": " %",
-					"ordre": 4
-				}
-			}
-		],
-		"temoignages": [
-			{
-				"id": "temoignage-1",
-				"slug": "temoignage-1",
-				"status": "published",
-				"data": {
-					"title": "Claire D.",
-					"citation": "Un travail soigné, des délais tenus et une équipe à l'écoute du début à la fin.",
-					"detail": "Dressing sur mesure",
-					"note": "5",
-					"ordre": 1
-				}
-			},
-			{
-				"id": "temoignage-2",
-				"slug": "temoignage-2",
-				"status": "published",
-				"data": {
-					"title": "Thomas et Julie",
-					"citation": "Notre cuisine est exactement comme nous l'avions imaginée. Merci !",
-					"detail": "Cuisine en chêne",
-					"note": "5",
-					"ordre": 2
-				}
-			},
-			{
-				"id": "temoignage-3",
-				"slug": "temoignage-3",
-				"status": "published",
-				"data": {
-					"title": "Marc L.",
-					"citation": "Très bon conseil sur le choix des essences et des finitions.",
-					"detail": "Bibliothèque",
-					"note": "5",
-					"ordre": 3
-				}
-			}
-		],
-		"faq": [
-			{
-				"id": "faq-1",
-				"slug": "faq-1",
-				"status": "published",
-				"data": {
-					"title": "Le devis est-il gratuit ?",
-					"reponse": "Oui, le déplacement et le devis sont gratuits dans un rayon de 40 km autour de Lyon.",
-					"rubrique": "general",
-					"ordre": 1
-				}
-			},
-			{
-				"id": "faq-2",
-				"slug": "faq-2",
-				"status": "published",
-				"data": {
-					"title": "Quels sont les délais ?",
-					"reponse": "Comptez en moyenne 6 à 8 semaines entre la validation du devis et la pose.",
-					"rubrique": "general",
-					"ordre": 2
-				}
-			},
-			{
-				"id": "faq-3",
-				"slug": "faq-3",
-				"status": "published",
-				"data": {
-					"title": "Intervenez-vous en dehors de Lyon ?",
-					"reponse": "Oui, dans tout le Rhône et les départements limitrophes.",
-					"rubrique": "general",
-					"ordre": 3
-				}
-			},
-			{
-				"id": "faq-4",
-				"slug": "faq-4",
-				"status": "published",
-				"data": {
-					"title": "Proposez-vous la pose ?",
-					"reponse": "Oui, toutes nos réalisations sont posées par notre équipe.",
-					"rubrique": "services",
-					"ordre": 4
-				}
-			}
-		],
+		"services": [],
+		"chiffres": [],
+		"temoignages": [],
+		"faq": [],
 		"equipe": []
 	}
 }

@@ -157,7 +157,7 @@
 				{
 					"type": "custom",
 					"label": "Les massages",
-					"url": "/services"
+					"url": "/les-massages"
 				},
 				{
 					"type": "custom",
@@ -200,7 +200,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Formée au bien-être, j’ai fait du toucher bienveillant bien plus qu’un métier : une façon d’accompagner chacun vers un vrai moment de pause. Depuis plusieurs années, j’affine ma pratique avec une conviction simple : un bon massage commence par l’écoute."
+									"text": "Formée au bien-être, j’ai fait du toucher bienveillant bien plus qu’un métier : une façon d’accompagner chacun vers un vrai moment de pause. Depuis plusieurs années, j’affine ma pratique avec une conviction simple : un bon massage commence par l’écoute."
 								}
 							]
 						},
@@ -210,7 +210,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce dédiée au calme et pensée pour que vous vous sentiez à l’aise dès que vous passez la porte. Chaque rendez-vous commence par un temps d’échange. J’adapte ensuite la pression, le rythme et les huiles à ce dont vous avez besoin ce jour-là : un relâchement profond, un moment de douceur ou simplement le plaisir de souffler."
+									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce dédiée au calme et pensée pour que vous vous sentiez à l’aise dès que vous passez la porte. Chaque rendez-vous commence par un temps d’échange. J’adapte ensuite la pression, le rythme et les huiles à ce dont vous avez besoin ce jour-là : un relâchement profond, un moment de douceur ou simplement le plaisir de souffler."
 								}
 							]
 						},
@@ -315,7 +315,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Choisissez votre massage, le jour et l’heure : je vous confirme le rendez-vous par e-mail."
+									"text": "Choisissez votre massage, le jour et l’heure : je vous confirme le rendez-vous par e-mail."
 								}
 							]
 						}
@@ -339,7 +339,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce entièrement dédiée au massage. Loin de l’agitation des instituts, pas d’enchaînement minuté ni de cabine voisine : juste le calme, une lumière douce et tout le temps qu’il faut."
+									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce entièrement dédiée au massage. Loin de l’agitation des instituts, pas d’enchaînement minuté ni de cabine voisine : juste le calme, une lumière douce et tout le temps qu’il faut."
 								}
 							]
 						}
@@ -381,7 +381,7 @@
 				"status": "published",
 				"data": {
 					"title": "La praticienne — Appel à réserver",
-					"titre": "Envie d’une *vraie pause* ?",
+					"titre": "Envie d’une *vraie pause* ?",
 					"contenu": [
 						{
 							"_type": "block",
@@ -389,13 +389,69 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Choisissez votre massage et votre créneau : je vous confirme le rendez-vous par e-mail."
+									"text": "Choisissez votre massage et votre créneau : je vous confirme le rendez-vous par e-mail."
 								}
 							]
 						}
 					],
 					"bouton_label": "Réserver un massage",
 					"bouton_url": "/reservation"
+				}
+			},
+			{
+				"id": "massages-bon-a-savoir",
+				"slug": "massages-bon-a-savoir",
+				"status": "published",
+				"data": {
+					"title": "Les massages — Bon à savoir",
+					"titre": "Bon à savoir",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Ces massages sont des soins de bien-être et de détente, sans visée médicale ou thérapeutique."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Si vous êtes enceinte, si vous suivez un traitement ou si vous avez un souci de santé, contactez-moi avant de réserver : nous adapterons le soin, ou je vous conseillerai de demander l’avis de votre médecin."
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "massages-appel",
+				"slug": "massages-appel",
+				"status": "published",
+				"data": {
+					"title": "Les massages — Vous hésitez ?",
+					"titre": "Vous hésitez *entre deux soins* ?",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Écrivez-moi : je vous aiderai à choisir le massage qui correspond le mieux à votre envie du moment."
+								}
+							]
+						}
+					],
+					"bouton_label": "Réserver un massage",
+					"bouton_url": "/reservation",
+					"bouton2_label": "Me contacter",
+					"bouton2_url": "/contact"
 				}
 			},
 			{

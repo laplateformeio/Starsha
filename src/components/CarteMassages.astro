@@ -84,7 +84,7 @@ const tarifs = prix.length ? (min === max ? t("Tarif : {prix} €.", { prix: min
 								</li>
 							))}
 						</ul>
-						{reste && <div class="mt-7 text-center"><Button href="/services" label={t("Voir tous les massages")} variante="secondaire" /></div>}
+						{reste && <div class="mt-7 text-center"><Button href={`/les-massages#pour-${code}`} label={t("Voir tous les massages")} variante="secondaire" /></div>}
 					</div>
 				))}
 			</Onglets>

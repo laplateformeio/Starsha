@@ -835,7 +835,7 @@
 					"rappel": true,
 					"agenda_commun": true,
 					"pause": 60,
-					"message_libelle": "Une précision utile pour votre confort ?",
+					"message_libelle": "Une précision utile pour votre confort ?",
 					"message_aide": "Première fois, préférence de pression, question…",
 					"pas": 30
 				}

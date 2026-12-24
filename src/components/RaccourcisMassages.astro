@@ -1,0 +1,18 @@
+---
+/** Raccourcis vers chaque soin (haut de la page des massages) : ceux de l'onglet affiché. */
+import { t } from "../lib/langue";
+import { ancreSoin, getSoinsParPublic, nomCourt } from "../lib/soins";
+const onglets = await getSoinsParPublic();
+---
+
+{
+	onglets.map(({ code, nom, soins }, i) => (
+		<nav class="mt-8 lg:-mx-20" aria-label={t("Aller à un massage")} data-raccourcis={nom} hidden={i > 0}>
+			<ul class="flex flex-wrap justify-center gap-2.5" role="list">
+				{soins.map((s) => (
+					<li><a href={`#${ancreSoin(code, s)}`} class="creme inline-flex min-h-11 items-center rounded-bouton px-5 text-sm font-medium transition-colors hover:bg-primaire hover:text-primaire-texte">{nomCourt(s.titre)}</a></li>
+				))}
+			</ul>
+		</nav>
+	))
+}
