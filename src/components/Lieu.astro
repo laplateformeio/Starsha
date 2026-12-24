@@ -1,0 +1,43 @@
+---
+/**
+ * Présentation du lieu : titre et texte centrés, puis les photos (une grande, une étroite, et ainsi de suite).
+ *   <Lieu texte="praticienne-lieu" album="Le lieu" section="praticienne-lieu" />
+ * Contenu : admin › Textes de page › fiche `texte` ; admin › Galerie photos, album `album`.
+ */
+import { getSection } from "../lib/sections";
+import { titreRiche } from "../lib/titre";
+import { Image, PortableText } from "emdash/ui";
+import { getTexte } from "../modules/core/data";
+import { getPhotos } from "../modules/galerie/data";
+import Section from "./ui/Section.astro";
+import { moduleActif } from "../lib/modules";
+interface Props { texte: string; album: string; fond?: string; id?: string; section?: string }
+const { texte, album, fond, id, section } = Astro.props;
+const [t, r, photos] = await Promise.all([getTexte(texte), getSection(section), moduleActif("galerie") ? getPhotos(album) : []]);
+/** Grande puis étroite, puis l'inverse à la ligne suivante ; une dernière photo seule prend toute la largeur */
+const large = (i: number) => (i % 4 === 0 || i % 4 === 3);
+---
+
+{
+	t && (
+		<Section fond={fond} anchor={id} reglage={r} espacement="reduit">
+			<div class="mx-auto max-w-2xl text-center">
+				{(r.surtitre ?? t.surtitre) && <p class="mb-3 text-xs font-bold tracking-[0.18em] text-bordeaux uppercase">{r.surtitre ?? t.surtitre}</p>}
+				{(r.titre ?? t.titre) && <h2 class="text-4xl md:text-5xl" set:html={titreRiche(r.titre ?? t.titre)} />}
+				{t.contenu && <div class="prose-forge mt-5 text-base!"><PortableText value={t.contenu} /></div>}
+			</div>
+			{photos.length > 0 && (
+				<ul class="mt-9 grid gap-4 md:mt-12 md:grid-cols-3 md:gap-6" role="list">
+					{photos.map((p, i) => {
+						const seule = i === photos.length - 1 && i % 2 === 0;
+						return (
+							<li class:list={["rounded-carte bg-carte p-2 shadow-sm", seule ? "md:col-span-3" : large(i) && "md:col-span-2"]}>
+								<Image image={p.image} class="aspect-[16/10] w-full rounded-2xl object-cover md:aspect-auto md:h-96" />
+							</li>
+						);
+					})}
+				</ul>
+			)}
+		</Section>
+	)
+}

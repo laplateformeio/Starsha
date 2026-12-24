@@ -4,16 +4,58 @@
 	"pages": [
 		{
 			"fields": [
-				{ "id": "nom", "type": "text", "label": "Nom et prénom", "name": "nom", "required": true, "width": "half" },
-				{ "id": "telephone", "type": "tel", "label": "Téléphone", "name": "telephone", "required": false, "width": "half" },
-				{ "id": "email", "type": "email", "label": "E-mail", "name": "email", "required": true, "width": "full" },
-				{ "id": "message", "type": "textarea", "label": "Votre message", "name": "message", "required": true, "width": "full", "validation": { "maxLength": 5000 } },
-				{ "id": "rgpd", "type": "checkbox", "label": "J'accepte que mes données soient utilisées pour répondre à ma demande (voir la politique de confidentialité).", "name": "rgpd", "required": true, "width": "full" }
+				{
+					"id": "nom",
+					"type": "text",
+					"label": "Nom",
+					"name": "nom",
+					"placeholder": "Votre nom",
+					"required": true,
+					"width": "full"
+				},
+				{
+					"id": "email",
+					"type": "email",
+					"label": "E-mail",
+					"name": "email",
+					"placeholder": "vous@exemple.fr",
+					"required": true,
+					"width": "half"
+				},
+				{
+					"id": "telephone",
+					"type": "tel",
+					"label": "Téléphone",
+					"name": "telephone",
+					"placeholder": "06 XX XX XX XX",
+					"required": false,
+					"width": "half"
+				},
+				{
+					"id": "message",
+					"type": "textarea",
+					"label": "Message",
+					"name": "message",
+					"placeholder": "Vos questions ou disponibilités…",
+					"required": true,
+					"width": "full",
+					"validation": {
+						"maxLength": 5000
+					}
+				},
+				{
+					"id": "rgpd",
+					"type": "checkbox",
+					"label": "J’accepte que mes informations soient utilisées uniquement pour me recontacter au sujet de ma demande.",
+					"name": "rgpd",
+					"required": true,
+					"width": "full"
+				}
 			]
 		}
 	],
 	"settings": {
-		"confirmationMessage": "Merci, votre message a bien été envoyé. Nous vous répondons rapidement.",
+		"confirmationMessage": "Merci, votre message est bien envoyé. Je vous réponds rapidement.",
 		"notifyEmails": [],
 		"digestEnabled": false,
 		"digestHour": 9,

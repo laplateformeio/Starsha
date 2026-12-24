@@ -1,0 +1,50 @@
+---
+/**
+ * « Suivez-moi en coulisses » : une carte par réseau, avec le nom du compte.
+ *   <CartesReseaux section="contact-reseaux" titre="Suivez-moi *en coulisses*" fond="rose" />
+ * Contenu :
+ *   - réseaux et liens : admin › Informations de l'entreprise › Réseaux sociaux ;
+ *   - petit texte de chaque carte : admin › Étapes, parcours « reseaux » (titre = nom du réseau, ex. « Instagram »).
+ */
+import { t } from "../lib/langue";
+import { getSection } from "../lib/sections";
+import { getInfos } from "../modules/infos/data";
+import { getEtapes } from "../modules/etapes/data";
+import { moduleActif } from "../lib/modules";
+import { iconeReseau, nomDuCompte } from "../lib/reseaux";
+import Section from "./ui/Section.astro";
+import SectionHeader from "./ui/SectionHeader.astro";
+interface Props { titre?: string; surtitre?: string; intro?: string; fond?: string; id?: string; section?: string }
+const { titre, surtitre, intro, fond, id, section } = Astro.props;
+const [infos, textes, r] = await Promise.all([getInfos(), moduleActif("etapes") ? getEtapes("reseaux") : [], getSection(section)]);
+const texteDe = (nom: string) => textes.find((e) => String(e.title).trim().toLowerCase() === nom.toLowerCase())?.description as string | undefined;
+const colonnes = { 1: "max-w-md mx-auto", 2: "md:grid-cols-2", 4: "sm:grid-cols-2 lg:grid-cols-4" }[infos.reseaux.length as 1 | 2 | 4] ?? "md:grid-cols-3";
+---
+
+{
+	infos.reseaux.length > 0 && (
+		<Section fond={fond} anchor={id} reglage={r} espacement="reduit">
+			<div class="-mb-3 md:-mb-5"><SectionHeader surtitre={r.surtitre ?? surtitre} titre={r.titre ?? titre} intro={r.intro ?? intro} align="centre" /></div>
+			<ul class:list={["grid gap-4 md:gap-6", colonnes]} role="list">
+				{infos.reseaux.map((x) => {
+					const icone = iconeReseau(x.reseau, 20);
+					const compte = nomDuCompte(x.url);
+					const texte = texteDe(x.label);
+					return (
+						<li>
+							<a href={x.url} target="_blank" rel="noopener noreferrer" class="creme group flex h-full flex-col rounded-carte p-6 shadow-[0_14px_30px_-18px] shadow-bordeaux/35 transition-transform hover:-translate-y-1 md:p-7" aria-label={t("{reseau} : {compte} (nouvel onglet)", { reseau: x.label, compte: compte || x.label })}>
+								<span class="flex items-center justify-between">
+									<span class="grid size-11 place-items-center rounded-full bg-rose text-primaire">{icone ? <Fragment set:html={icone} /> : <span class="font-titre text-xl font-bold">{x.label.charAt(0)}</span>}</span>
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-attenue transition-colors group-hover:text-primaire" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" /></svg>
+								</span>
+								<h3 class="mt-4 text-[1.65rem] font-semibold">{x.label}</h3>
+								{compte && <span class="text-sm font-medium break-all text-primaire">{compte}</span>}
+								{texte && <span class="mt-3 text-[0.95rem] text-attenue">{texte}</span>}
+							</a>
+						</li>
+					);
+				})}
+			</ul>
+		</Section>
+	)
+}

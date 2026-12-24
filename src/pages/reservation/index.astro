@@ -1,11 +1,14 @@
 ---
+/** Page « Prendre rendez-vous ». Titre et texte : admin › En-têtes de page › « reservation ». */
 import { t } from "../../lib/langue";
+import { descriptionHero } from "../../lib/seo";
 import Layout from "../../layouts/Layout.astro";
-import TitrePage from "../../components/TitrePage.astro";
+import Hero from "../../components/Hero.astro";
 import Reservation from "../../components/Reservation.astro";
 ---
 
-<Layout title={t("Réservation")} description={t("Réservez votre rendez-vous en ligne : choisissez la prestation, le jour et l'heure qui vous conviennent.")}>
-	<TitrePage titre={t("Réservation en ligne")} intro={t("Choisissez la prestation, puis le jour et l'heure qui vous conviennent.")} />
-	<Reservation />
+<Layout title={t("Prendre rendez-vous")} description={await descriptionHero("reservation")}>
+	<Hero page="reservation" fond="accent" />
+	{/* Le formulaire remonte sur le bandeau vert */}
+	<div class="relative -mt-36 md:-mt-44"><Reservation /></div>
 </Layout>

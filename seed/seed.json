@@ -3,13 +3,13 @@
 	"version": "1",
 	"defaultLocale": "fr",
 	"meta": {
-		"name": "Démo La Forge",
-		"description": "Site vitrine Démo La Forge — template La Forge",
+		"name": "Star Beauty's Ritual",
+		"description": "Site vitrine Star Beauty's Ritual — template La Forge",
 		"author": "La Forge"
 	},
 	"settings": {
-		"title": "Atelier Démo",
-		"tagline": "Menuiserie sur mesure à Lyon et alentours",
+		"title": "Star Beauty’s Ritual",
+		"tagline": "Massages bien-être sur rendez-vous, dans un cocon de calme à Marseille",
 		"seo": {
 			"titleSeparator": "—"
 		},
@@ -38,7 +38,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre",
+					"label": "Titre — *mots entre étoiles* = en italique vert",
 					"type": "string"
 				},
 				{
@@ -49,7 +49,7 @@
 				},
 				{
 					"slug": "image",
-					"label": "Image · commun à toutes les langues",
+					"label": "Image",
 					"type": "image",
 					"translatable": false
 				},
@@ -60,7 +60,7 @@
 				},
 				{
 					"slug": "bouton_url",
-					"label": "Bouton — lien (/page, https://…, tel:…) · commun à toutes les langues",
+					"label": "Bouton — lien (/page, https://…, tel:…)",
 					"type": "string",
 					"validation": {
 						"pattern": "^(?:$|(?:https?://|mailto:|tel:|/(?!/)|#).+)$"
@@ -74,7 +74,7 @@
 				},
 				{
 					"slug": "bouton2_url",
-					"label": "Bouton secondaire — lien · commun à toutes les langues",
+					"label": "Bouton secondaire — lien",
 					"type": "string",
 					"validation": {
 						"pattern": "^(?:$|(?:https?://|mailto:|tel:|/(?!/)|#).+)$"
@@ -102,7 +102,7 @@
 				},
 				{
 					"slug": "afficher",
-					"label": "Afficher cette section sur le site · commun à toutes les langues",
+					"label": "Afficher cette section sur le site",
 					"type": "boolean",
 					"defaultValue": true,
 					"translatable": false
@@ -114,7 +114,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre de la section (vide = titre prévu par le design)",
+					"label": "Titre de la section (vide = titre prévu par le design) — *mots entre étoiles* = en italique vert",
 					"type": "string"
 				},
 				{
@@ -124,7 +124,7 @@
 				},
 				{
 					"slug": "fond",
-					"label": "Fond de la section · commun à toutes les langues",
+					"label": "Fond de la section",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -137,7 +137,7 @@
 				},
 				{
 					"slug": "couleur_fond",
-					"label": "Couleur libre du fond (utilisée si « Couleur libre » est choisi ; le texte s'adapte automatiquement) · commun à toutes les langues",
+					"label": "Couleur libre du fond (utilisée si « Couleur libre » est choisi ; le texte s'adapte automatiquement)",
 					"type": "string",
 					"widget": "color:picker",
 					"validation": {
@@ -167,7 +167,7 @@
 				},
 				{
 					"slug": "nom_commercial",
-					"label": "Nom commercial · commun à toutes les langues",
+					"label": "Nom commercial",
 					"type": "string",
 					"translatable": false
 				},
@@ -178,7 +178,7 @@
 				},
 				{
 					"slug": "type_activite",
-					"label": "Type d'activité (pour Google — réglé par La Forge) · commun à toutes les langues",
+					"label": "Type d'activité (pour Google — réglé par La Forge)",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -200,49 +200,49 @@
 				},
 				{
 					"slug": "logo",
-					"label": "Logo (affiché dans l'en-tête — PNG transparent ou SVG) · commun à toutes les langues",
+					"label": "Logo (affiché dans l'en-tête — PNG transparent ou SVG)",
 					"type": "image",
 					"translatable": false
 				},
 				{
 					"slug": "favicon",
-					"label": "Favicon (petite icône de l'onglet du navigateur — image carrée, 512 × 512 px) · commun à toutes les langues",
+					"label": "Favicon (petite icône de l'onglet du navigateur — image carrée, 512 × 512 px)",
 					"type": "image",
 					"translatable": false
 				},
 				{
 					"slug": "telephone",
-					"label": "Téléphone (ex. 04 78 00 00 00) · commun à toutes les langues",
+					"label": "Téléphone (ex. 04 78 00 00 00)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "email",
-					"label": "E-mail de contact · commun à toutes les langues",
+					"label": "E-mail de contact",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "whatsapp",
-					"label": "Numéro WhatsApp au format international (ex. 33612345678, facultatif) · commun à toutes les langues",
+					"label": "Numéro WhatsApp au format international (ex. 33612345678, facultatif)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "adresse",
-					"label": "Adresse (rue) · commun à toutes les langues",
+					"label": "Adresse (rue)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "code_postal",
-					"label": "Code postal · commun à toutes les langues",
+					"label": "Code postal",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "ville",
-					"label": "Ville · commun à toutes les langues",
+					"label": "Ville",
 					"type": "string",
 					"translatable": false
 				},
@@ -280,7 +280,7 @@
 				},
 				{
 					"slug": "reseaux",
-					"label": "Réseaux sociaux · commun à toutes les langues",
+					"label": "Réseaux sociaux",
 					"type": "repeater",
 					"validation": {
 						"maxItems": 10,
@@ -314,43 +314,43 @@
 				},
 				{
 					"slug": "raison_sociale",
-					"label": "Raison sociale · commun à toutes les langues",
+					"label": "Raison sociale",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "forme_juridique",
-					"label": "Forme juridique (SARL, SAS, EI…) · commun à toutes les langues",
+					"label": "Forme juridique (SARL, SAS, EI…)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "capital",
-					"label": "Capital social (facultatif) · commun à toutes les langues",
+					"label": "Capital social (facultatif)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "siret",
-					"label": "SIRET · commun à toutes les langues",
+					"label": "SIRET",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "rcs",
-					"label": "RCS / RM (facultatif) · commun à toutes les langues",
+					"label": "RCS / RM (facultatif)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "tva",
-					"label": "N° TVA intracommunautaire (facultatif) · commun à toutes les langues",
+					"label": "N° TVA intracommunautaire (facultatif)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "directeur_publication",
-					"label": "Directeur·rice de la publication · commun à toutes les langues",
+					"label": "Directeur·rice de la publication",
 					"type": "string",
 					"translatable": false
 				},
@@ -379,13 +379,13 @@
 				},
 				{
 					"slug": "logo",
-					"label": "Logo en haut des e-mails (vide = logo de « Informations de l'entreprise ») · commun à toutes les langues",
+					"label": "Logo en haut des e-mails (vide = logo de « Informations de l'entreprise »)",
 					"type": "image",
 					"translatable": false
 				},
 				{
 					"slug": "couleur",
-					"label": "Couleur du bandeau et des boutons, ex. #b4471f (vide = couleur principale du site) · commun à toutes les langues",
+					"label": "Couleur du bandeau et des boutons, ex. #b4471f (vide = couleur principale du site)",
 					"type": "string",
 					"translatable": false
 				},
@@ -490,13 +490,13 @@
 				},
 				{
 					"slug": "email_droits",
-					"label": "E-mail pour exercer ses droits (affiché dans la politique de confidentialité ; vide = e-mail de l'entreprise) · commun à toutes les langues",
+					"label": "E-mail pour exercer ses droits (affiché dans la politique de confidentialité ; vide = e-mail de l'entreprise)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "duree_reservations",
-					"label": "Réservations : supprimées … mois après le rendez-vous (CNIL : 36) · commun à toutes les langues",
+					"label": "Réservations : supprimées … mois après le rendez-vous (CNIL : 36)",
 					"type": "integer",
 					"defaultValue": 36,
 					"translatable": false,
@@ -507,7 +507,7 @@
 				},
 				{
 					"slug": "duree_inscriptions",
-					"label": "Inscriptions aux événements : supprimées … mois après l'événement (CNIL : 36) · commun à toutes les langues",
+					"label": "Inscriptions aux événements : supprimées … mois après l'événement (CNIL : 36)",
 					"type": "integer",
 					"defaultValue": 36,
 					"translatable": false,
@@ -518,7 +518,7 @@
 				},
 				{
 					"slug": "duree_paiements",
-					"label": "Paiements : supprimés … mois après le paiement (10 ans minimum, obligation comptable : 120) · commun à toutes les langues",
+					"label": "Paiements : supprimés … mois après le paiement (10 ans minimum, obligation comptable : 120)",
 					"type": "integer",
 					"defaultValue": 120,
 					"translatable": false,
@@ -529,7 +529,7 @@
 				},
 				{
 					"slug": "duree_desinscrits",
-					"label": "Désinscrits de la newsletter : supprimés … jours après la désinscription (0 = la nuit suivante) · commun à toutes les langues",
+					"label": "Désinscrits de la newsletter : supprimés … jours après la désinscription (0 = la nuit suivante)",
 					"type": "integer",
 					"defaultValue": 0,
 					"translatable": false,
@@ -562,7 +562,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre principal",
+					"label": "Titre principal — *mots entre étoiles* = en italique vert",
 					"type": "string",
 					"required": true
 				},
@@ -573,7 +573,7 @@
 				},
 				{
 					"slug": "image",
-					"label": "Image de fond · commun à toutes les langues",
+					"label": "Image de fond",
 					"type": "image",
 					"translatable": false
 				},
@@ -584,7 +584,7 @@
 				},
 				{
 					"slug": "bouton_url",
-					"label": "Bouton principal — lien · commun à toutes les langues",
+					"label": "Bouton principal — lien",
 					"type": "string",
 					"validation": {
 						"pattern": "^(?:$|(?:https?://|mailto:|tel:|/(?!/)|#).+)$"
@@ -598,7 +598,7 @@
 				},
 				{
 					"slug": "bouton2_url",
-					"label": "Bouton secondaire — lien · commun à toutes les langues",
+					"label": "Bouton secondaire — lien",
 					"type": "string",
 					"validation": {
 						"pattern": "^(?:$|(?:https?://|mailto:|tel:|/(?!/)|#).+)$"
@@ -639,7 +639,7 @@
 				},
 				{
 					"slug": "prix_type",
-					"label": "Prix affiché · commun à toutes les langues",
+					"label": "Prix affiché",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -654,25 +654,25 @@
 				},
 				{
 					"slug": "prix_montant",
-					"label": "Montant en euros (ex. 1500 ou 49,90) — s'affiche « 1 500 € » en français, « €1,500 » en anglais · commun à toutes les langues",
+					"label": "Montant en euros (ex. 1500 ou 49,90) — s'affiche « 1 500 € » en français, « €1,500 » en anglais",
 					"type": "number",
 					"translatable": false
 				},
 				{
 					"slug": "duree_valeur",
-					"label": "Durée (ex. 45, ou 1,5 pour 1 h 30) — vide = non affichée · commun à toutes les langues",
+					"label": "Durée (ex. 45, ou 1,5 pour 1 h 30) — vide = non affichée",
 					"type": "number",
 					"translatable": false
 				},
 				{
 					"slug": "duree_max",
-					"label": "Durée maximum (facultatif, pour « 4 à 6 semaines ») · commun à toutes les langues",
+					"label": "Durée maximum (facultatif, pour « 4 à 6 semaines »)",
 					"type": "number",
 					"translatable": false
 				},
 				{
 					"slug": "duree_unite",
-					"label": "Unité de la durée · commun à toutes les langues",
+					"label": "Unité de la durée",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -688,7 +688,7 @@
 				},
 				{
 					"slug": "icone",
-					"label": "Icône (voir toutes les icônes sur la page /icones du site) · commun à toutes les langues",
+					"label": "Icône (voir toutes les icônes sur la page /icones du site)",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -700,6 +700,13 @@
 							"Fleur",
 							"Feuille",
 							"Pousse",
+							"Oreille (écoute)",
+							"Curseurs (sur mesure)",
+							"Vagues (douceur)",
+							"Table chauffée",
+							"Métro, train",
+							"Carte bancaire",
+							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
 							"Soleil",
@@ -753,6 +760,7 @@
 							"Calendrier",
 							"Horloge",
 							"Téléphone",
+							"Enveloppe",
 							"Message",
 							"Globe",
 							"Lieu",
@@ -766,25 +774,25 @@
 				},
 				{
 					"slug": "icone_image",
-					"label": "Icône personnalisée (facultatif — remplace celle de la liste ; SVG ou PNG transparent, carré) · commun à toutes les langues",
+					"label": "Icône personnalisée (facultatif — remplace celle de la liste ; SVG ou PNG transparent, carré)",
 					"type": "image",
 					"translatable": false
 				},
 				{
 					"slug": "image",
-					"label": "Image (facultatif) · commun à toutes les langues",
+					"label": "Image (facultatif)",
 					"type": "image",
 					"translatable": false
 				},
 				{
 					"slug": "accueil",
-					"label": "Afficher sur la page d'accueil · commun à toutes les langues",
+					"label": "Afficher sur la page d'accueil",
 					"type": "boolean",
 					"translatable": false
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (petit nombre = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (petit nombre = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -810,7 +818,7 @@
 				},
 				{
 					"slug": "valeur",
-					"label": "Valeur (ex. 400) · commun à toutes les langues",
+					"label": "Valeur (ex. 400)",
 					"type": "string",
 					"required": true,
 					"translatable": false
@@ -822,7 +830,7 @@
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (petit nombre = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (petit nombre = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -842,7 +850,7 @@
 			"fields": [
 				{
 					"slug": "title",
-					"label": "Auteur · commun à toutes les langues",
+					"label": "Auteur",
 					"type": "string",
 					"required": true,
 					"translatable": false
@@ -860,7 +868,7 @@
 				},
 				{
 					"slug": "note",
-					"label": "Note sur 5 · commun à toutes les langues",
+					"label": "Note sur 5",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -875,13 +883,13 @@
 				},
 				{
 					"slug": "photo",
-					"label": "Photo (facultatif) · commun à toutes les langues",
+					"label": "Photo (facultatif)",
 					"type": "image",
 					"translatable": false
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (petit nombre = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (petit nombre = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -915,13 +923,13 @@
 				},
 				{
 					"slug": "rubrique",
-					"label": "Rubrique (ex. general, services — laisser « general » par défaut) · commun à toutes les langues",
+					"label": "Rubrique (ex. general, services — laisser « general » par défaut)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (petit nombre = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (petit nombre = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -941,7 +949,7 @@
 			"fields": [
 				{
 					"slug": "title",
-					"label": "Nom · commun à toutes les langues",
+					"label": "Nom",
 					"type": "string",
 					"required": true,
 					"translatable": false
@@ -953,7 +961,7 @@
 				},
 				{
 					"slug": "photo",
-					"label": "Photo · commun à toutes les langues",
+					"label": "Photo",
 					"type": "image",
 					"translatable": false
 				},
@@ -964,7 +972,7 @@
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (petit nombre = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (petit nombre = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -997,7 +1005,7 @@
 				},
 				{
 					"slug": "icone",
-					"label": "Icône (voir toutes les icônes sur la page /icones du site) — « Aucune » = le numéro de l'étape · commun à toutes les langues",
+					"label": "Icône (voir toutes les icônes sur la page /icones du site) — « Aucune » = le numéro de l'étape",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1009,6 +1017,13 @@
 							"Fleur",
 							"Feuille",
 							"Pousse",
+							"Oreille (écoute)",
+							"Curseurs (sur mesure)",
+							"Vagues (douceur)",
+							"Table chauffée",
+							"Métro, train",
+							"Carte bancaire",
+							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
 							"Soleil",
@@ -1062,6 +1077,7 @@
 							"Calendrier",
 							"Horloge",
 							"Téléphone",
+							"Enveloppe",
 							"Message",
 							"Globe",
 							"Lieu",
@@ -1075,20 +1091,20 @@
 				},
 				{
 					"slug": "icone_image",
-					"label": "Icône personnalisée (facultatif — remplace celle de la liste) · commun à toutes les langues",
+					"label": "Icône personnalisée (facultatif — remplace celle de la liste)",
 					"type": "image",
 					"translatable": false
 				},
 				{
 					"slug": "parcours",
-					"label": "Parcours (laisser « principal » — à changer seulement si le site a plusieurs suites d'étapes) · commun à toutes les langues",
+					"label": "Parcours — où s'affiche ce bloc : « principal » (Comment se passe votre séance), « reservation » (Réservez en trois instants), « ecoute » et « table » (page La praticienne), « produits » (page Les massages), « venue » et « reseaux » (page Contact)",
 					"type": "string",
 					"defaultValue": "principal",
 					"translatable": false
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre (1 = première étape) · commun à toutes les langues",
+					"label": "Ordre (1 = première étape)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -1114,20 +1130,20 @@
 				},
 				{
 					"slug": "image",
-					"label": "Photo · commun à toutes les langues",
+					"label": "Photo",
 					"type": "image",
 					"required": true,
 					"translatable": false
 				},
 				{
 					"slug": "album",
-					"label": "Album (ex. realisations — laisser vide pour l'album principal) · commun à toutes les langues",
+					"label": "Album — où s'affiche la photo : « Pour elle », « Pour lui » (accueil) ou « Le lieu » (page La praticienne)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (petit nombre = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (petit nombre = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -1146,14 +1162,14 @@
 			"fields": [
 				{
 					"slug": "title",
-					"label": "Nom · commun à toutes les langues",
+					"label": "Nom",
 					"type": "string",
 					"required": true,
 					"translatable": false
 				},
 				{
 					"slug": "logo",
-					"label": "Logo · commun à toutes les langues",
+					"label": "Logo",
 					"type": "image",
 					"translatable": false
 				},
@@ -1164,13 +1180,13 @@
 				},
 				{
 					"slug": "url",
-					"label": "Site web · commun à toutes les langues",
+					"label": "Site web",
 					"type": "url",
 					"translatable": false
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (petit = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (petit = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -1210,7 +1226,7 @@
 				},
 				{
 					"slug": "image",
-					"label": "Image à la une · commun à toutes les langues",
+					"label": "Image à la une",
 					"type": "image",
 					"translatable": false
 				},
@@ -1253,7 +1269,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#b4471f"
+					"defaultValue": "#4f6b4c"
 				},
 				{
 					"slug": "couleur_secondaire",
@@ -1263,7 +1279,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#d8c3a5"
+					"defaultValue": "#a9c0a2"
 				},
 				{
 					"slug": "couleur_accent",
@@ -1273,7 +1289,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#1f2a2e"
+					"defaultValue": "#4f6b4c"
 				},
 				{
 					"slug": "couleur_fond",
@@ -1283,7 +1299,27 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#fffdfa"
+					"defaultValue": "#faf6f1"
+				},
+				{
+					"slug": "couleur_rose",
+					"label": "Couleur du haut des pages et des sections douces (rose)",
+					"type": "string",
+					"widget": "color:picker",
+					"validation": {
+						"pattern": "^#[0-9a-fA-F]{6}$"
+					},
+					"defaultValue": "#f3dcdb"
+				},
+				{
+					"slug": "couleur_petits_titres",
+					"label": "Couleur des petits titres en capitales (bordeaux)",
+					"type": "string",
+					"widget": "color:picker",
+					"validation": {
+						"pattern": "^#[0-9a-fA-F]{6}$"
+					},
+					"defaultValue": "#8b4a46"
 				},
 				{
 					"slug": "couleur_carte",
@@ -1315,7 +1351,7 @@
 				},
 				{
 					"slug": "type",
-					"label": "Type · commun à toutes les langues",
+					"label": "Type",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1328,7 +1364,7 @@
 				},
 				{
 					"slug": "reseau",
-					"label": "Réseau · commun à toutes les langues",
+					"label": "Réseau",
 					"type": "select",
 					"required": true,
 					"validation": {
@@ -1344,20 +1380,20 @@
 				},
 				{
 					"slug": "lien",
-					"label": "Lien de la publication (copier le lien depuis l'application ou le site du réseau) · commun à toutes les langues",
+					"label": "Lien de la publication (copier le lien depuis l'application ou le site du réseau)",
 					"type": "url",
 					"required": true,
 					"translatable": false
 				},
 				{
 					"slug": "image",
-					"label": "Image / miniature (obligatoire pour Instagram, Snapchat et Facebook ; automatique pour TikTok et YouTube si vide) · commun à toutes les langues",
+					"label": "Image / miniature (obligatoire pour Instagram, Snapchat et Facebook ; automatique pour TikTok et YouTube si vide)",
 					"type": "image",
 					"translatable": false
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (petit nombre = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (petit nombre = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -1388,27 +1424,27 @@
 				},
 				{
 					"slug": "debut",
-					"label": "Début (date et heure) · commun à toutes les langues",
+					"label": "Début (date et heure)",
 					"type": "datetime",
 					"required": true,
 					"translatable": false
 				},
 				{
 					"slug": "fin",
-					"label": "Fin (facultatif — même jour ou plusieurs jours) · commun à toutes les langues",
+					"label": "Fin (facultatif — même jour ou plusieurs jours)",
 					"type": "datetime",
 					"translatable": false
 				},
 				{
 					"slug": "journee",
-					"label": "Toute la journée (n'affiche pas les heures) · commun à toutes les langues",
+					"label": "Toute la journée (n'affiche pas les heures)",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
 				},
 				{
 					"slug": "recurrence",
-					"label": "Se répète · commun à toutes les langues",
+					"label": "Se répète",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1424,13 +1460,13 @@
 				},
 				{
 					"slug": "recurrence_fin",
-					"label": "Se répète jusqu'au (vide = sur les 12 prochains mois) · commun à toutes les langues",
+					"label": "Se répète jusqu'au (vide = sur les 12 prochains mois)",
 					"type": "datetime",
 					"translatable": false
 				},
 				{
 					"slug": "dates_exclues",
-					"label": "Dates à sauter (une par ligne, ex. 14/04/2027) — vacances, jours fériés… · commun à toutes les langues",
+					"label": "Dates à sauter (une par ligne, ex. 14/04/2027) — vacances, jours fériés…",
 					"type": "text",
 					"translatable": false
 				},
@@ -1445,7 +1481,7 @@
 				},
 				{
 					"slug": "image",
-					"label": "Image · commun à toutes les langues",
+					"label": "Image",
 					"type": "image",
 					"translatable": false
 				},
@@ -1456,20 +1492,20 @@
 				},
 				{
 					"slug": "adresse",
-					"label": "Adresse du lieu — vide = adresse de l'entreprise · commun à toutes les langues",
+					"label": "Adresse du lieu — vide = adresse de l'entreprise",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "en_ligne",
-					"label": "Événement en ligne (visio) · commun à toutes les langues",
+					"label": "Événement en ligne (visio)",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
 				},
 				{
 					"slug": "prix_type",
-					"label": "Prix · commun à toutes les langues",
+					"label": "Prix",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1484,39 +1520,39 @@
 				},
 				{
 					"slug": "prix_montant",
-					"label": "Montant en euros (ex. 25 ou 12,50) · commun à toutes les langues",
+					"label": "Montant en euros (ex. 25 ou 12,50)",
 					"type": "number",
 					"translatable": false
 				},
 				{
 					"slug": "inscription_site",
-					"label": "Inscription sur le site (gratuite : nom, e-mail, téléphone) · commun à toutes les langues",
+					"label": "Inscription sur le site (gratuite : nom, e-mail, téléphone)",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
 				},
 				{
 					"slug": "places",
-					"label": "Nombre de places par date (vide = illimité) — au-delà, liste d'attente · commun à toutes les langues",
+					"label": "Nombre de places par date (vide = illimité) — au-delà, liste d'attente",
 					"type": "integer",
 					"translatable": false
 				},
 				{
 					"slug": "lien_inscription",
-					"label": "Lien d'inscription externe / billetterie (HelloAsso, Billetweb… — pour les événements payants) · commun à toutes les langues",
+					"label": "Lien d'inscription externe / billetterie (HelloAsso, Billetweb… — pour les événements payants)",
 					"type": "url",
 					"translatable": false
 				},
 				{
 					"slug": "complet",
-					"label": "Complet (ferme les inscriptions sur toutes les dates) · commun à toutes les langues",
+					"label": "Complet (ferme les inscriptions sur toutes les dates)",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
 				},
 				{
 					"slug": "annule",
-					"label": "Annulé · commun à toutes les langues",
+					"label": "Annulé",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
@@ -1619,7 +1655,7 @@
 				},
 				{
 					"slug": "icone",
-					"label": "Icône (voir la page /icones du site) — ignorée s'il y a une image · commun à toutes les langues",
+					"label": "Icône (voir la page /icones du site) — ignorée s'il y a une image",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1697,7 +1733,7 @@
 				},
 				{
 					"slug": "image",
-					"label": "Image (facultatif — remplace l'icône) · commun à toutes les langues",
+					"label": "Image (facultatif — remplace l'icône)",
 					"type": "image",
 					"translatable": false
 				},
@@ -1715,7 +1751,7 @@
 				},
 				{
 					"slug": "email_bienvenue",
-					"label": "Envoyer un e-mail de bienvenue (avec lien de désinscription) · commun à toutes les langues",
+					"label": "Envoyer un e-mail de bienvenue (avec lien de désinscription)",
 					"type": "boolean",
 					"defaultValue": true,
 					"translatable": false
@@ -1786,7 +1822,7 @@
 				},
 				{
 					"slug": "afficher",
-					"label": "Offre active (affiche le bloc compte à rebours dans la page) · commun à toutes les langues",
+					"label": "Offre active (affiche le bloc compte à rebours dans la page)",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
@@ -1812,7 +1848,7 @@
 				},
 				{
 					"slug": "fin",
-					"label": "Fin de l'offre (date et heure) — compte à rebours ; le bloc disparaît tout seul après. Vide = pas de compte à rebours · commun à toutes les langues",
+					"label": "Fin de l'offre (date et heure) — compte à rebours ; le bloc disparaît tout seul après. Vide = pas de compte à rebours",
 					"type": "datetime",
 					"translatable": false
 				},
@@ -1823,13 +1859,13 @@
 				},
 				{
 					"slug": "lien",
-					"label": "Lien du bouton (ex. /devis ou /agenda/atelier) · commun à toutes les langues",
+					"label": "Lien du bouton (ex. /devis ou /agenda/atelier)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "fond",
-					"label": "Couleur · commun à toutes les langues",
+					"label": "Couleur",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1843,7 +1879,7 @@
 				},
 				{
 					"slug": "couleur",
-					"label": "Couleur libre · commun à toutes les langues",
+					"label": "Couleur libre",
 					"type": "string",
 					"widget": "color:picker",
 					"validation": {
@@ -1853,14 +1889,14 @@
 				},
 				{
 					"slug": "bandeau_haut",
-					"label": "Afficher aussi un bandeau en haut de toutes les pages · commun à toutes les langues",
+					"label": "Afficher aussi un bandeau en haut de toutes les pages",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
 				},
 				{
 					"slug": "fermable",
-					"label": "Bandeau du haut : le visiteur peut le fermer (croix) · commun à toutes les langues",
+					"label": "Bandeau du haut : le visiteur peut le fermer (croix)",
 					"type": "boolean",
 					"defaultValue": true,
 					"translatable": false
@@ -1905,7 +1941,7 @@
 				},
 				{
 					"slug": "public",
-					"label": "Pour qui ? (avec au moins une prestation « Pour elle » et une « Pour lui », des onglets apparaissent) · commun à toutes les langues",
+					"label": "Pour qui ? (avec au moins une prestation « Pour elle » et une « Pour lui », des onglets apparaissent)",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1934,7 +1970,7 @@
 				},
 				{
 					"slug": "duree",
-					"label": "Durée d'un rendez-vous (en minutes) · commun à toutes les langues",
+					"label": "Durée d'un rendez-vous (en minutes)",
 					"type": "integer",
 					"required": true,
 					"defaultValue": 60,
@@ -1946,7 +1982,7 @@
 				},
 				{
 					"slug": "places",
-					"label": "Personnes en même temps sur un créneau (1 = rendez-vous individuel) · commun à toutes les langues",
+					"label": "Personnes en même temps sur un créneau (1 = rendez-vous individuel)",
 					"type": "integer",
 					"defaultValue": 1,
 					"translatable": false,
@@ -1957,7 +1993,7 @@
 				},
 				{
 					"slug": "prix_type",
-					"label": "Prix · commun à toutes les langues",
+					"label": "Prix",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1972,13 +2008,13 @@
 				},
 				{
 					"slug": "prix_montant",
-					"label": "Montant en euros (ex. 45 ou 39,90) · commun à toutes les langues",
+					"label": "Montant en euros (ex. 45 ou 39,90)",
 					"type": "number",
 					"translatable": false
 				},
 				{
 					"slug": "paiement",
-					"label": "Paiement en ligne à la réservation (module Paiement allumé et clés Stripe dans le .env ; prix fixe obligatoire) · commun à toutes les langues",
+					"label": "Paiement en ligne à la réservation (module Paiement allumé et clés Stripe dans le .env ; prix fixe obligatoire)",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -1992,7 +2028,7 @@
 				},
 				{
 					"slug": "acompte",
-					"label": "Acompte en % du prix (si « Acompte ») · commun à toutes les langues",
+					"label": "Acompte en % du prix (si « Acompte »)",
 					"type": "integer",
 					"defaultValue": 30,
 					"translatable": false,
@@ -2003,13 +2039,13 @@
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (1 = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (1 = en premier)",
 					"type": "integer",
 					"translatable": false
 				},
 				{
 					"slug": "horaires",
-					"label": "Horaires propres à cette prestation — vide = horaires généraux (Réglages des réservations) · commun à toutes les langues",
+					"label": "Horaires propres à cette prestation — vide = horaires généraux (Réglages des réservations)",
 					"type": "repeater",
 					"translatable": false,
 					"validation": {
@@ -2047,7 +2083,7 @@
 				},
 				{
 					"slug": "exceptions",
-					"label": "Jours particuliers pour cette prestation (fermeture ou ouverture exceptionnelle) · commun à toutes les langues",
+					"label": "Jours particuliers pour cette prestation (fermeture ou ouverture exceptionnelle)",
 					"type": "repeater",
 					"translatable": false,
 					"validation": {
@@ -2236,14 +2272,14 @@
 				},
 				{
 					"slug": "ouvert",
-					"label": "Réservations en ligne ouvertes · commun à toutes les langues",
+					"label": "Réservations en ligne ouvertes",
 					"type": "boolean",
 					"defaultValue": true,
 					"translatable": false
 				},
 				{
 					"slug": "mode",
-					"label": "Mode de réservation — Agenda du site : le site montre les créneaux libres et bloque les places · Demande : le visiteur propose un créneau, vous confirmez (votre agenda est tenu ailleurs) · Cal.com : votre agenda Cal.com s'affiche · commun à toutes les langues",
+					"label": "Mode de réservation — Agenda du site : le site montre les créneaux libres et bloque les places · Demande : le visiteur propose un créneau, vous confirmez (votre agenda est tenu ailleurs) · Cal.com : votre agenda Cal.com s'affiche",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -2262,21 +2298,21 @@
 				},
 				{
 					"slug": "confirmation_auto",
-					"label": "Confirmer automatiquement (sinon, chaque demande attend votre validation) · commun à toutes les langues",
+					"label": "Confirmer automatiquement (sinon, chaque demande attend votre validation)",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
 				},
 				{
 					"slug": "agenda_commun",
-					"label": "Un seul rendez-vous à la fois, toutes prestations confondues (pour une personne qui travaille seule) · commun à toutes les langues",
+					"label": "Un seul rendez-vous à la fois, toutes prestations confondues (pour une personne qui travaille seule)",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
 				},
 				{
 					"slug": "pause",
-					"label": "Pause entre deux rendez-vous, en minutes (0 = aucune) · commun à toutes les langues",
+					"label": "Pause entre deux rendez-vous, en minutes (0 = aucune)",
 					"type": "integer",
 					"defaultValue": 0,
 					"translatable": false,
@@ -2287,7 +2323,7 @@
 				},
 				{
 					"slug": "lieux",
-					"label": "Lieux du rendez-vous proposés au client (aucun = la question n'est pas posée) · commun à toutes les langues",
+					"label": "Lieux du rendez-vous proposés au client (aucun = la question n'est pas posée)",
 					"type": "multiSelect",
 					"validation": {
 						"options": [
@@ -2300,7 +2336,7 @@
 				},
 				{
 					"slug": "horaires",
-					"label": "Horaires généraux (toutes les prestations sans horaires propres) · commun à toutes les langues",
+					"label": "Horaires généraux (toutes les prestations sans horaires propres)",
 					"type": "repeater",
 					"translatable": false,
 					"validation": {
@@ -2338,7 +2374,7 @@
 				},
 				{
 					"slug": "exceptions",
-					"label": "Jours de fermeture et ouvertures exceptionnelles (toutes les prestations) · commun à toutes les langues",
+					"label": "Jours de fermeture et ouvertures exceptionnelles (toutes les prestations)",
 					"type": "repeater",
 					"translatable": false,
 					"validation": {
@@ -2375,7 +2411,7 @@
 				},
 				{
 					"slug": "pas",
-					"label": "Proposer un départ toutes les … minutes (0 = selon la durée de chaque prestation) · commun à toutes les langues",
+					"label": "Proposer un départ toutes les … minutes (0 = selon la durée de chaque prestation)",
 					"type": "integer",
 					"defaultValue": 0,
 					"translatable": false,
@@ -2404,7 +2440,7 @@
 				},
 				{
 					"slug": "delai_min",
-					"label": "Réservation au plus tard … jours avant (0 = possible le jour même) · commun à toutes les langues",
+					"label": "Réservation au plus tard … jours avant (0 = possible le jour même)",
 					"type": "integer",
 					"defaultValue": 0,
 					"translatable": false,
@@ -2415,7 +2451,7 @@
 				},
 				{
 					"slug": "delai_max",
-					"label": "Réservation au plus tôt … jours à l'avance · commun à toutes les langues",
+					"label": "Réservation au plus tôt … jours à l'avance",
 					"type": "integer",
 					"defaultValue": 90,
 					"translatable": false,
@@ -2426,7 +2462,7 @@
 				},
 				{
 					"slug": "prenom_nom",
-					"label": "Demander le prénom et le nom séparément · commun à toutes les langues",
+					"label": "Demander le prénom et le nom séparément",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
@@ -2448,7 +2484,7 @@
 				},
 				{
 					"slug": "adresse_exacte",
-					"label": "Adresse exacte — envoyée seulement dans l'e-mail de confirmation (jamais affichée sur le site) · commun à toutes les langues",
+					"label": "Adresse exacte — envoyée seulement dans l'e-mail de confirmation (jamais affichée sur le site)",
 					"type": "text",
 					"translatable": false
 				},
@@ -2459,7 +2495,7 @@
 				},
 				{
 					"slug": "rappel",
-					"label": "Envoyer un rappel par e-mail la veille du rendez-vous · commun à toutes les langues",
+					"label": "Envoyer un rappel par e-mail la veille du rendez-vous",
 					"type": "boolean",
 					"defaultValue": true,
 					"translatable": false
@@ -2476,25 +2512,25 @@
 				},
 				{
 					"slug": "email_notification",
-					"label": "E-mail qui reçoit les nouvelles réservations (vide = e-mail de l'entreprise) · commun à toutes les langues",
+					"label": "E-mail qui reçoit les nouvelles réservations (vide = e-mail de l'entreprise)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "webhook_demande",
-					"label": "Mode Demande : envoyer aussi chaque demande à cette adresse (webhook Zapier, Make, CRM… — facultatif, https://) · commun à toutes les langues",
+					"label": "Mode Demande : envoyer aussi chaque demande à cette adresse (webhook Zapier, Make, CRM… — facultatif, https://)",
 					"type": "url",
 					"translatable": false
 				},
 				{
 					"slug": "calcom_lien",
-					"label": "Mode Cal.com : lien de votre page de réservation Cal.com (ex. https://cal.com/atelier/30min) · commun à toutes les langues",
+					"label": "Mode Cal.com : lien de votre page de réservation Cal.com (ex. https://cal.com/atelier/30min)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "calcom_affichage",
-					"label": "Mode Cal.com : affichage du calendrier · commun à toutes les langues",
+					"label": "Mode Cal.com : affichage du calendrier",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -2512,7 +2548,7 @@
 				},
 				{
 					"slug": "traductions",
-					"label": "Textes dans les autres langues (technique — réglés dans Gestion des réservations) · commun à toutes les langues",
+					"label": "Textes dans les autres langues (technique — réglés dans Gestion des réservations)",
 					"type": "json",
 					"translatable": false
 				}
@@ -2551,7 +2587,7 @@
 				},
 				{
 					"slug": "prix",
-					"label": "Prix en euros, TTC (ex. 45 ou 39,90) · commun à toutes les langues",
+					"label": "Prix en euros, TTC (ex. 45 ou 39,90)",
 					"type": "number",
 					"required": true,
 					"translatable": false,
@@ -2561,7 +2597,7 @@
 				},
 				{
 					"slug": "vente",
-					"label": "Type de paiement · commun à toutes les langues",
+					"label": "Type de paiement",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -2575,7 +2611,7 @@
 				},
 				{
 					"slug": "nature",
-					"label": "Ce que reçoit l'acheteur · commun à toutes les langues",
+					"label": "Ce que reçoit l'acheteur",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -2589,7 +2625,7 @@
 				},
 				{
 					"slug": "frais_port",
-					"label": "Frais de livraison en euros (objet à livrer ; 0 = offerts) · commun à toutes les langues",
+					"label": "Frais de livraison en euros (objet à livrer ; 0 = offerts)",
 					"type": "number",
 					"defaultValue": 0,
 					"translatable": false,
@@ -2599,13 +2635,13 @@
 				},
 				{
 					"slug": "fichier",
-					"label": "Fichier envoyé après le paiement (fichier à télécharger) · commun à toutes les langues",
+					"label": "Fichier envoyé après le paiement (fichier à télécharger)",
 					"type": "file",
 					"translatable": false
 				},
 				{
 					"slug": "stock",
-					"label": "Stock (vide = illimité ; 0 = épuisé) · commun à toutes les langues",
+					"label": "Stock (vide = illimité ; 0 = épuisé)",
 					"type": "integer",
 					"translatable": false,
 					"validation": {
@@ -2614,7 +2650,7 @@
 				},
 				{
 					"slug": "ordre",
-					"label": "Ordre d'affichage (1 = en premier) · commun à toutes les langues",
+					"label": "Ordre d'affichage (1 = en premier)",
 					"type": "integer",
 					"translatable": false
 				}
@@ -2750,13 +2786,13 @@
 				},
 				{
 					"slug": "cgv",
-					"label": "Lien des conditions générales de vente (obligatoires pour vendre : page du site ou lien https://…) · commun à toutes les langues",
+					"label": "Lien des conditions générales de vente (obligatoires pour vendre : page du site ou lien https://…)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "pays",
-					"label": "Pays de livraison · commun à toutes les langues",
+					"label": "Pays de livraison",
 					"type": "multiSelect",
 					"validation": {
 						"options": [
@@ -2779,20 +2815,20 @@
 				},
 				{
 					"slug": "jours_telechargement",
-					"label": "Lien de téléchargement valable … jours · commun à toutes les langues",
+					"label": "Lien de téléchargement valable … jours",
 					"type": "integer",
 					"defaultValue": 30,
 					"translatable": false
 				},
 				{
 					"slug": "email_notification",
-					"label": "E-mail qui reçoit les ventes (vide = e-mail de l'entreprise) · commun à toutes les langues",
+					"label": "E-mail qui reçoit les ventes (vide = e-mail de l'entreprise)",
 					"type": "string",
 					"translatable": false
 				},
 				{
 					"slug": "traductions",
-					"label": "Textes dans les autres langues (technique) · commun à toutes les langues",
+					"label": "Textes dans les autres langues (technique)",
 					"type": "json",
 					"translatable": false
 				}
@@ -2811,21 +2847,17 @@
 			"terms": [
 				{
 					"slug": "conseils",
-					"label": "Conseils",
-					"id": "term:category:conseils"
+					"label": "Conseils"
 				},
 				{
 					"slug": "realisations",
-					"label": "Réalisations",
-					"id": "term:category:realisations"
+					"label": "Réalisations"
 				},
 				{
 					"slug": "actualites",
-					"label": "Actualités",
-					"id": "term:category:actualites"
+					"label": "Actualités"
 				}
-			],
-			"id": "tax:category"
+			]
 		},
 		{
 			"name": "tag",
@@ -2838,93 +2870,19 @@
 			"terms": [
 				{
 					"slug": "bois",
-					"label": "Bois",
-					"id": "term:tag:bois"
+					"label": "Bois"
 				},
 				{
 					"slug": "cuisine",
-					"label": "Cuisine",
-					"id": "term:tag:cuisine"
+					"label": "Cuisine"
 				},
 				{
 					"slug": "renovation",
-					"label": "Rénovation",
-					"id": "term:tag:renovation"
+					"label": "Rénovation"
 				},
 				{
 					"slug": "entretien",
-					"label": "Entretien",
-					"id": "term:tag:entretien"
-				}
-			],
-			"id": "tax:tag"
-		},
-		{
-			"id": "tax:category:en",
-			"name": "category",
-			"label": "Blog categories",
-			"labelSingular": "Category",
-			"locale": "en",
-			"translationOf": "tax:category",
-			"terms": [
-				{
-					"slug": "conseils",
-					"label": "Tips",
-					"id": "term:category:conseils:en",
-					"locale": "en",
-					"translationOf": "term:category:conseils"
-				},
-				{
-					"slug": "realisations",
-					"label": "Projects",
-					"id": "term:category:realisations:en",
-					"locale": "en",
-					"translationOf": "term:category:realisations"
-				},
-				{
-					"slug": "actualites",
-					"label": "News",
-					"id": "term:category:actualites:en",
-					"locale": "en",
-					"translationOf": "term:category:actualites"
-				}
-			]
-		},
-		{
-			"id": "tax:tag:en",
-			"name": "tag",
-			"label": "Blog tags",
-			"labelSingular": "Tag",
-			"locale": "en",
-			"translationOf": "tax:tag",
-			"terms": [
-				{
-					"slug": "bois",
-					"label": "Wood",
-					"id": "term:tag:bois:en",
-					"locale": "en",
-					"translationOf": "term:tag:bois"
-				},
-				{
-					"slug": "cuisine",
-					"label": "Kitchen",
-					"id": "term:tag:cuisine:en",
-					"locale": "en",
-					"translationOf": "term:tag:cuisine"
-				},
-				{
-					"slug": "renovation",
-					"label": "Renovation",
-					"id": "term:tag:renovation:en",
-					"locale": "en",
-					"translationOf": "term:tag:renovation"
-				},
-				{
-					"slug": "entretien",
-					"label": "Care",
-					"id": "term:tag:entretien:en",
-					"locale": "en",
-					"translationOf": "term:tag:entretien"
+					"label": "Entretien"
 				}
 			]
 		}
@@ -2936,18 +2894,13 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "Accueil",
-					"url": "/"
+					"label": "La praticienne",
+					"url": "/la-praticienne"
 				},
 				{
 					"type": "custom",
-					"label": "À propos",
-					"url": "/a-propos"
-				},
-				{
-					"type": "custom",
-					"label": "Services",
-					"url": "/services"
+					"label": "Les massages",
+					"url": "/les-massages"
 				},
 				{
 					"type": "custom",
@@ -2969,8 +2922,7 @@
 					"label": "Agenda",
 					"url": "/agenda"
 				}
-			],
-			"id": "menu:primary"
+			]
 		},
 		{
 			"name": "footer",
@@ -2983,86 +2935,22 @@
 				},
 				{
 					"type": "custom",
-					"label": "Politique de confidentialité",
+					"label": "Confidentialité",
 					"url": "/politique-de-confidentialite"
 				}
-			],
-			"id": "menu:footer"
-		},
-		{
-			"name": "primary",
-			"label": "Main navigation",
-			"items": [
-				{
-					"type": "custom",
-					"label": "Home",
-					"url": "/"
-				},
-				{
-					"type": "custom",
-					"label": "About",
-					"url": "/a-propos"
-				},
-				{
-					"type": "custom",
-					"label": "Services",
-					"url": "/services"
-				},
-				{
-					"type": "custom",
-					"label": "Contact",
-					"url": "/contact"
-				},
-				{
-					"type": "custom",
-					"label": "Quote",
-					"url": "/devis"
-				},
-				{
-					"type": "custom",
-					"label": "Blog",
-					"url": "/blog"
-				},
-				{
-					"type": "custom",
-					"label": "Events",
-					"url": "/agenda"
-				}
-			],
-			"id": "menu:primary:en",
-			"locale": "en",
-			"translationOf": "menu:primary"
-		},
-		{
-			"name": "footer",
-			"label": "Footer — legal links",
-			"items": [
-				{
-					"type": "custom",
-					"label": "Legal notice",
-					"url": "/mentions-legales"
-				},
-				{
-					"type": "custom",
-					"label": "Privacy policy",
-					"url": "/politique-de-confidentialite"
-				}
-			],
-			"id": "menu:footer:en",
-			"locale": "en",
-			"translationOf": "menu:footer"
+			]
 		}
 	],
 	"content": {
 		"textes": [
 			{
-				"id": "accueil-atelier",
-				"slug": "accueil-atelier",
+				"id": "accueil-praticienne",
+				"slug": "accueil-praticienne",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Notre atelier",
-					"surtitre": "Notre atelier",
-					"titre": "Un savoir-faire artisanal, des outils modernes",
+					"title": "Accueil — Votre praticienne",
+					"surtitre": "Votre praticienne",
+					"titre": "Bonjour, je suis Starsha",
 					"contenu": [
 						{
 							"_type": "block",
@@ -3070,7 +2958,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Chaque projet est dessiné avec vous puis fabriqué dans notre atelier de 400 m², à Villeurbanne."
+									"text": "Formée au bien-être, j’ai fait du toucher bienveillant bien plus qu’un métier : une façon d’accompagner chacun vers un vrai moment de pause. Depuis plusieurs années, j’affine ma pratique avec une conviction simple : un bon massage commence par l’écoute."
 								}
 							]
 						},
@@ -3080,29 +2968,37 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Nous travaillons des bois issus de forêts gérées durablement et privilégions les finitions naturelles."
+									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce dédiée au calme et pensée pour que vous vous sentiez à l’aise dès que vous passez la porte. Chaque rendez-vous commence par un temps d’échange. J’adapte ensuite la pression, le rythme et les huiles à ce dont vous avez besoin ce jour-là : un relâchement profond, un moment de douceur ou simplement le plaisir de souffler."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Ici, pas d’agitation ni d’enchaînement minuté comme en institut. Vous trouverez un espace intime et chaleureux, une table chauffée, du linge en coton doux, et tout le temps qu’il faut pour vous retrouver."
 								}
 							]
 						}
 					],
 					"image": {
 						"$media": {
-							"file": "media/core/atelier.jpg",
-							"alt": "L'atelier",
-							"filename": "atelier.jpg"
+							"file": "media/core/praticienne.jpg",
+							"alt": "Starsha dans sa pièce de massage",
+							"filename": "praticienne.jpg"
 						}
-					},
-					"bouton_label": "Découvrir l'atelier",
-					"bouton_url": "/a-propos"
+					}
 				}
 			},
 			{
-				"id": "a-propos-histoire",
-				"slug": "a-propos-histoire",
+				"id": "massages-elle",
+				"slug": "massages-elle",
 				"status": "published",
 				"data": {
-					"title": "À propos — Notre histoire",
-					"titre": "Notre histoire",
+					"title": "Massages — onglet Pour elle",
+					"titre": "Des soins doux et enveloppants, pensés pour les femmes",
 					"contenu": [
 						{
 							"_type": "block",
@@ -3110,7 +3006,64 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Fondé en 2008 par Paul Martin, l'atelier a commencé par la restauration de meubles anciens avant de se tourner vers l'agencement sur mesure."
+									"text": "Des gestes lents, fluides et réconfortants aux huiles tiédies, pour relâcher la pression du quotidien et retrouver une sensation de légèreté."
+								}
+							]
+						}
+					],
+					"image": {
+						"$media": {
+							"file": "media/core/massages-elle.jpg",
+							"alt": "Fleurs, huiles et serviettes dans la pièce de massage",
+							"filename": "massages-elle.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "massages-lui",
+				"slug": "massages-lui",
+				"status": "published",
+				"data": {
+					"title": "Massages — onglet Pour lui",
+					"titre": "[Titre de l’onglet Pour lui — à compléter]",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Texte de présentation des soins pour hommes, à recevoir de Starsha]"
+								}
+							]
+						}
+					],
+					"image": {
+						"$media": {
+							"file": "media/core/massages-lui.jpg",
+							"alt": "Table de massage préparée avec un drap en coton",
+							"filename": "massages-lui.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "accueil-reservation",
+				"slug": "accueil-reservation",
+				"status": "published",
+				"data": {
+					"title": "Accueil — Réservez en trois instants",
+					"surtitre": "Réservation",
+					"titre": "Réservez en *trois instants*",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "h3",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Votre moment de calme vous attend"
 								}
 							]
 						},
@@ -3120,7 +3073,31 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Aujourd'hui, nous accompagnons particuliers et professionnels dans tous leurs projets de menuiserie intérieure."
+									"text": "Choisissez votre massage, le jour et l’heure : je vous confirme le rendez-vous par e-mail."
+								}
+							]
+						}
+					],
+					"bouton_label": "Choisir mon créneau",
+					"bouton_url": "/reservation"
+				}
+			},
+			{
+				"id": "praticienne-lieu",
+				"slug": "praticienne-lieu",
+				"status": "published",
+				"data": {
+					"title": "La praticienne — Le lieu",
+					"surtitre": "Le lieu",
+					"titre": "Un cocon chez moi, *rien que pour vous*",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce entièrement dédiée au massage. Loin de l’agitation des instituts, pas d’enchaînement minuté ni de cabine voisine : juste le calme, une lumière douce et tout le temps qu’il faut."
 								}
 							]
 						}
@@ -3128,12 +3105,13 @@
 				}
 			},
 			{
-				"id": "appel-devis",
-				"slug": "appel-devis",
+				"id": "praticienne-table",
+				"slug": "praticienne-table",
 				"status": "published",
 				"data": {
-					"title": "Appel à l'action — Devis",
-					"titre": "Un projet en tête ?",
+					"title": "La praticienne — La table de massage",
+					"surtitre": "La table de massage",
+					"titre": "Allongez-vous, *tout est prêt*",
 					"contenu": [
 						{
 							"_type": "block",
@@ -3141,13 +3119,97 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Parlons-en : nous vous rappelons sous 48 h."
+									"text": "Le confort de la table compte autant que les mains qui massent. Avant votre arrivée, tout est préparé pour que vous puissiez lâcher prise dès la première minute."
 								}
 							]
 						}
 					],
-					"bouton_label": "Demander un devis",
-					"bouton_url": "/contact"
+					"image": {
+						"$media": {
+							"file": "media/core/table.jpg",
+							"alt": "Table de massage préparée avec un drap en coton",
+							"filename": "table.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "praticienne-appel",
+				"slug": "praticienne-appel",
+				"status": "published",
+				"data": {
+					"title": "La praticienne — Appel à réserver",
+					"titre": "Envie d’une *vraie pause* ?",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Choisissez votre massage et votre créneau : je vous confirme le rendez-vous par e-mail."
+								}
+							]
+						}
+					],
+					"bouton_label": "Réserver un massage",
+					"bouton_url": "/reservation"
+				}
+			},
+			{
+				"id": "massages-bon-a-savoir",
+				"slug": "massages-bon-a-savoir",
+				"status": "published",
+				"data": {
+					"title": "Les massages — Bon à savoir",
+					"titre": "Bon à savoir",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Ces massages sont des soins de bien-être et de détente, sans visée médicale ou thérapeutique."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Si vous êtes enceinte, si vous suivez un traitement ou si vous avez un souci de santé, contactez-moi avant de réserver : nous adapterons le soin, ou je vous conseillerai de demander l’avis de votre médecin."
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "massages-appel",
+				"slug": "massages-appel",
+				"status": "published",
+				"data": {
+					"title": "Les massages — Vous hésitez ?",
+					"titre": "Vous hésitez *entre deux soins* ?",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Écrivez-moi : je vous aiderai à choisir le massage qui correspond le mieux à votre envie du moment."
+								}
+							]
+						}
+					],
+					"bouton_label": "Réserver un massage",
+					"bouton_url": "/reservation",
+					"bouton2_label": "Me contacter",
+					"bouton2_url": "/contact"
 				}
 			},
 			{
@@ -3155,20 +3217,9 @@
 				"slug": "contact-intro",
 				"status": "published",
 				"data": {
-					"title": "Contact — Introduction",
-					"titre": "Contactez-nous",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Une question, un projet ? Écrivez-nous, nous répondons sous 48 h."
-								}
-							]
-						}
-					]
+					"title": "Contact — Écrire à Starsha",
+					"surtitre": "Contact",
+					"titre": "Écrire à *Starsha*"
 				}
 			},
 			{
@@ -3180,142 +3231,6 @@
 					"titre": "Informations complémentaires",
 					"contenu": []
 				}
-			},
-			{
-				"id": "accueil-atelier:en",
-				"slug": "accueil-atelier",
-				"status": "published",
-				"data": {
-					"title": "Home — Our workshop",
-					"surtitre": "Our workshop",
-					"titre": "Traditional craftsmanship, modern tools",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Every project is designed with you, then made in our 400 m² workshop in Villeurbanne."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "We work with wood from sustainably managed forests and favour natural finishes."
-								}
-							]
-						}
-					],
-					"image": {
-						"$media": {
-							"file": "media/core/atelier.jpg",
-							"alt": "L'atelier",
-							"filename": "atelier.jpg"
-						}
-					},
-					"bouton_label": "Discover the workshop",
-					"bouton_url": "/a-propos"
-				},
-				"locale": "en",
-				"translationOf": "accueil-atelier"
-			},
-			{
-				"id": "a-propos-histoire:en",
-				"slug": "a-propos-histoire",
-				"status": "published",
-				"data": {
-					"title": "About — Our story",
-					"titre": "Our story",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Founded in 2008 by Paul Martin, the workshop started out restoring antique furniture before turning to bespoke interior fittings."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Today, we support private clients and businesses in all their interior joinery projects."
-								}
-							]
-						}
-					]
-				},
-				"locale": "en",
-				"translationOf": "a-propos-histoire"
-			},
-			{
-				"id": "appel-devis:en",
-				"slug": "appel-devis",
-				"status": "published",
-				"data": {
-					"title": "Call to action — Quote",
-					"titre": "Got a project in mind?",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Let's talk: we will call you back within 48 hours."
-								}
-							]
-						}
-					],
-					"bouton_label": "Request a quote",
-					"bouton_url": "/contact"
-				},
-				"locale": "en",
-				"translationOf": "appel-devis"
-			},
-			{
-				"id": "contact-intro:en",
-				"slug": "contact-intro",
-				"status": "published",
-				"data": {
-					"title": "Contact — Introduction",
-					"titre": "Contact us",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A question, a project? Write to us, we reply within 48 hours."
-								}
-							]
-						}
-					]
-				},
-				"locale": "en",
-				"translationOf": "contact-intro"
-			},
-			{
-				"id": "politique-confidentialite:en",
-				"slug": "politique-confidentialite",
-				"status": "published",
-				"data": {
-					"title": "Privacy policy — additional information",
-					"titre": "Additional information",
-					"contenu": []
-				},
-				"locale": "en",
-				"translationOf": "politique-confidentialite"
 			}
 		],
 		"infos": [
@@ -3325,131 +3240,46 @@
 				"status": "published",
 				"data": {
 					"title": "Coordonnées",
-					"nom_commercial": "Atelier Démo",
-					"logo": {
-						"$media": {
-							"file": "media/infos/logo.png",
-							"alt": "Atelier Démo",
-							"filename": "logo.png"
-						}
-					},
-					"favicon": {
-						"$media": {
-							"file": "media/infos/favicon.png",
-							"alt": "Atelier Démo",
-							"filename": "favicon.png"
-						}
-					},
-					"telephone": "04 78 00 00 00",
-					"email": "contact@atelier-demo.fr",
+					"nom_commercial": "Star Beauty’s Ritual",
+					"telephone": "",
+					"email": "",
 					"whatsapp": "",
-					"adresse": "12 rue des Artisans",
-					"code_postal": "69100",
-					"ville": "Villeurbanne",
-					"zone_intervention": "Lyon et tout le Rhône",
+					"adresse": "",
+					"code_postal": "13008",
+					"ville": "Marseille",
+					"zone_intervention": "",
 					"horaires": [
 						{
-							"jours": "Lundi – Vendredi",
-							"heures": "8h–12h / 13h30–18h"
-						},
-						{
-							"jours": "Samedi",
-							"heures": "Sur rendez-vous"
-						},
-						{
-							"jours": "Dimanche",
-							"heures": "Fermé"
+							"jours": "Mardi – Samedi",
+							"heures": "9h30–19h30"
 						}
 					],
-					"horaires_note": "Atelier fermé la première quinzaine d'août.",
+					"horaires_note": "Sur rendez-vous uniquement",
 					"reseaux": [
 						{
-							"reseau": "facebook",
-							"url": "https://www.facebook.com/"
+							"reseau": "instagram",
+							"url": "https://www.instagram.com/starbeautysritual"
 						},
 						{
-							"reseau": "instagram",
-							"url": "https://www.instagram.com/"
+							"reseau": "tiktok",
+							"url": "https://www.tiktok.com/@starbeautysritual"
+						},
+						{
+							"reseau": "snapchat",
+							"url": "https://www.snapchat.com/add/starbeautysritual"
 						}
 					],
-					"raison_sociale": "Atelier Démo SARL",
-					"forme_juridique": "SARL",
-					"capital": "10 000 €",
-					"siret": "000 000 000 00000",
-					"rcs": "RCS Lyon 000 000 000",
+					"raison_sociale": "",
+					"forme_juridique": "",
+					"capital": "",
+					"siret": "",
+					"rcs": "",
 					"tva": "",
-					"directeur_publication": "Paul Martin",
-					"hebergeur": "Site hébergé par La Forge pour le compte du client, sur l'infrastructure de Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, États-Unis.",
-					"type_activite": "Artisan, bâtiment, rénovation",
-					"slogan": "Menuiserie sur mesure à Lyon et alentours"
+					"directeur_publication": "",
+					"hebergeur": "",
+					"type_activite": "Beauté, bien-être, massage, coiffure",
+					"slogan": "Massages bien-être sur rendez-vous, dans un cocon de calme à Marseille"
 				}
-			},
-			{
-				"id": "infos-coordonnees:en",
-				"slug": "coordonnees",
-				"status": "published",
-				"data": {
-					"title": "Contact details",
-					"nom_commercial": "Atelier Démo",
-					"logo": {
-						"$media": {
-							"file": "media/infos/logo.png",
-							"alt": "Atelier Démo",
-							"filename": "logo.png"
-						}
-					},
-					"favicon": {
-						"$media": {
-							"file": "media/infos/favicon.png",
-							"alt": "Atelier Démo",
-							"filename": "favicon.png"
-						}
-					},
-					"telephone": "04 78 00 00 00",
-					"email": "contact@atelier-demo.fr",
-					"whatsapp": "",
-					"adresse": "12 rue des Artisans",
-					"code_postal": "69100",
-					"ville": "Villeurbanne",
-					"zone_intervention": "Lyon and the whole Rhône area",
-					"horaires": [
-						{
-							"jours": "Monday – Friday",
-							"heures": "8am–12pm / 1:30pm–6pm"
-						},
-						{
-							"jours": "Saturday",
-							"heures": "By appointment"
-						},
-						{
-							"jours": "Sunday",
-							"heures": "Closed"
-						}
-					],
-					"horaires_note": "Workshop closed for the first two weeks of August.",
-					"reseaux": [
-						{
-							"reseau": "facebook",
-							"url": "https://www.facebook.com/"
-						},
-						{
-							"reseau": "instagram",
-							"url": "https://www.instagram.com/"
-						}
-					],
-					"raison_sociale": "Atelier Démo SARL",
-					"forme_juridique": "SARL",
-					"capital": "10 000 €",
-					"siret": "000 000 000 00000",
-					"rcs": "RCS Lyon 000 000 000",
-					"tva": "",
-					"directeur_publication": "Paul Martin",
-					"hebergeur": "Website hosted by La Forge on behalf of the client, on the infrastructure of Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, United States.",
-					"type_activite": "Artisan, bâtiment, rénovation",
-					"slogan": "Bespoke joinery in Lyon and the surrounding area"
-				},
-				"locale": "en",
-				"translationOf": "infos-coordonnees"
 			}
 		],
 		"reglages_emails": [
@@ -3495,670 +3325,90 @@
 				"status": "published",
 				"data": {
 					"title": "Accueil",
-					"surtitre": "Menuisier à Lyon depuis 2008",
-					"titre": "Des meubles et agencements pensés pour durer",
-					"sous_titre": "Cuisines, dressings, bibliothèques et escaliers fabriqués dans notre atelier, posés chez vous.",
+					"surtitre": "Massages bien-être · Marseille",
+					"titre": "Offrez à votre corps un moment de *relaxation* et de *bien-être*.",
+					"sous_titre": "Envie de légèreté, de détente et d’un vrai coup de boost naturel ?\n\nLa madérothérapie vous offre un massage tonique, avec des outils en bois, pour dénouer les tensions et vous sentir plus vivant·e.",
 					"image": {
 						"$media": {
 							"file": "media/sections/hero.jpg",
-							"alt": "Atelier de menuiserie",
+							"alt": "Massage du bras à l’huile dans une pièce lumineuse",
 							"filename": "hero.jpg"
 						}
 					},
-					"bouton_label": "Demander un devis",
-					"bouton_url": "/contact",
-					"bouton2_label": "Nos réalisations",
-					"bouton2_url": "/#realisations"
+					"bouton_label": "Réserver un massage",
+					"bouton_url": "/reservation",
+					"bouton2_label": "Découvrir les massages",
+					"bouton2_url": "/les-massages"
 				}
 			},
 			{
-				"id": "a-propos",
-				"slug": "a-propos",
+				"id": "la-praticienne",
+				"slug": "la-praticienne",
 				"status": "published",
 				"data": {
-					"title": "À propos",
-					"surtitre": "À propos",
-					"titre": "Une équipe de passionnés du bois",
-					"sous_titre": "Trois artisans, un atelier, une même exigence."
-				}
-			},
-			{
-				"id": "services",
-				"slug": "services",
-				"status": "published",
-				"data": {
-					"title": "Services",
-					"surtitre": "Services",
-					"titre": "Nos prestations",
-					"sous_titre": "Conception, fabrication et pose, pour les particuliers et les professionnels."
-				}
-			},
-			{
-				"id": "accueil:en",
-				"slug": "accueil",
-				"status": "published",
-				"data": {
-					"title": "Home",
-					"surtitre": "Joiner in Lyon since 2008",
-					"titre": "Furniture and fittings designed to last",
-					"sous_titre": "Kitchens, wardrobes, bookcases and staircases made in our workshop, installed in your home.",
+					"title": "La praticienne",
+					"surtitre": "Massages bien-être · Marseille",
+					"titre": "Des mains *attentives*, un lieu pensé pour *vous*.",
+					"sous_titre": "Je m’appelle Starsha. Formée au massage bien-être, j’ai fait du toucher bienveillant bien plus qu’un métier : une façon d’accompagner chacun vers un vrai moment de pause.\n\nPas de grand discours ici : je préfère que vous découvriez ma pratique allongé·e sur la table, les yeux fermés.",
 					"image": {
 						"$media": {
-							"file": "media/sections/hero.jpg",
-							"alt": "Atelier de menuiserie",
-							"filename": "hero.jpg"
+							"file": "media/sections/praticienne.jpg",
+							"alt": "Starsha dans sa pièce de massage",
+							"filename": "praticienne.jpg"
 						}
 					},
-					"bouton_label": "Request a quote",
-					"bouton_url": "/contact",
-					"bouton2_label": "Our work",
-					"bouton2_url": "/#realisations"
-				},
-				"locale": "en",
-				"translationOf": "accueil"
+					"bouton_label": "Prendre contact",
+					"bouton_url": "/contact"
+				}
 			},
 			{
-				"id": "a-propos:en",
-				"slug": "a-propos",
+				"id": "les-massages",
+				"slug": "les-massages",
 				"status": "published",
 				"data": {
-					"title": "About",
-					"surtitre": "About",
-					"titre": "A team passionate about wood",
-					"sous_titre": "Three craftspeople, one workshop, the same high standards."
-				},
-				"locale": "en",
-				"translationOf": "a-propos"
+					"title": "Les massages",
+					"surtitre": "Les massages · Marseille",
+					"titre": "Un soin pour chaque *envie*, chaque besoin.",
+					"sous_titre": "Douceur enveloppante ou massage plus tonique : découvrez chaque soin, les outils que j’utilise et les produits qui touchent votre peau. Rien de caché, tout est choisi avec soin."
+				}
 			},
 			{
-				"id": "services:en",
-				"slug": "services",
+				"id": "contact",
+				"slug": "contact",
 				"status": "published",
 				"data": {
-					"title": "Services",
-					"surtitre": "Services",
-					"titre": "What we offer",
-					"sous_titre": "Design, making and installation, for private clients and businesses."
-				},
-				"locale": "en",
-				"translationOf": "services"
+					"title": "Contact",
+					"surtitre": "Contact · Marseille",
+					"titre": "Une question ? *Parlons-en*",
+					"sous_titre": "Un doute sur un soin, une carte cadeau, une précision avant de venir ? Écrivez-moi, je vous réponds sous 24 h. Et pour suivre mon quotidien, rendez-vous sur les réseaux."
+				}
+			},
+			{
+				"id": "reservation",
+				"slug": "reservation",
+				"status": "published",
+				"data": {
+					"title": "Prendre rendez-vous",
+					"surtitre": "Votre séance",
+					"titre": "Réservez en *trois instants*",
+					"sous_titre": "Choisissez votre massage et votre créneau, puis laissez vos coordonnées. Je vous confirme le rendez-vous par e-mail, avec l’adresse exacte."
+				}
 			}
 		],
-		"services": [
-			{
-				"id": "service-1",
-				"slug": "service-1",
-				"status": "published",
-				"data": {
-					"title": "Agencement intérieur",
-					"description": "Dressings, placards, bibliothèques et rangements sur mesure.",
-					"accueil": true,
-					"ordre": 1,
-					"icone": "Canapé",
-					"prix_type": "À partir de",
-					"prix_montant": 1500,
-					"duree_valeur": 4,
-					"duree_max": 6,
-					"duree_unite": "semaines"
-				}
-			},
-			{
-				"id": "service-2",
-				"slug": "service-2",
-				"status": "published",
-				"data": {
-					"title": "Cuisines",
-					"description": "Conception et fabrication de cuisines en bois massif ou plaqué.",
-					"accueil": true,
-					"ordre": 2,
-					"icone": "Couverts",
-					"prix_type": "Sur devis"
-				}
-			},
-			{
-				"id": "service-3",
-				"slug": "service-3",
-				"status": "published",
-				"data": {
-					"title": "Escaliers",
-					"description": "Escaliers droits, quart tournant ou suspendus, adaptés à votre espace.",
-					"accueil": true,
-					"ordre": 3,
-					"icone": "Maison",
-					"prix_type": "À partir de",
-					"prix_montant": 3000,
-					"duree_valeur": 2,
-					"duree_max": 3,
-					"duree_unite": "semaines"
-				}
-			},
-			{
-				"id": "service-4",
-				"slug": "service-4",
-				"status": "published",
-				"data": {
-					"title": "Portes et fenêtres",
-					"description": "Menuiseries intérieures et extérieures en bois.",
-					"accueil": false,
-					"ordre": 4,
-					"icone": "Porte"
-				}
-			},
-			{
-				"id": "service-5",
-				"slug": "service-5",
-				"status": "published",
-				"data": {
-					"title": "Aménagement de commerces",
-					"description": "Comptoirs, présentoirs, mobilier de boutique.",
-					"accueil": false,
-					"ordre": 5,
-					"icone": "Boutique"
-				}
-			},
-			{
-				"id": "service-6",
-				"slug": "service-6",
-				"status": "published",
-				"data": {
-					"title": "Restauration",
-					"description": "Remise en état de meubles anciens.",
-					"accueil": false,
-					"ordre": 6,
-					"icone": "Pinceau"
-				}
-			},
-			{
-				"id": "service-1:en",
-				"slug": "service-1",
-				"status": "published",
-				"data": {
-					"title": "Interior fittings",
-					"description": "Bespoke wardrobes, cupboards, bookcases and storage.",
-					"accueil": true,
-					"ordre": 1,
-					"icone": "Canapé",
-					"prix_type": "À partir de",
-					"prix_montant": 1500,
-					"duree_valeur": 4,
-					"duree_max": 6,
-					"duree_unite": "semaines"
-				},
-				"locale": "en",
-				"translationOf": "service-1"
-			},
-			{
-				"id": "service-2:en",
-				"slug": "service-2",
-				"status": "published",
-				"data": {
-					"title": "Kitchens",
-					"description": "Design and making of kitchens in solid or veneered wood.",
-					"accueil": true,
-					"ordre": 2,
-					"icone": "Couverts",
-					"prix_type": "Sur devis"
-				},
-				"locale": "en",
-				"translationOf": "service-2"
-			},
-			{
-				"id": "service-3:en",
-				"slug": "service-3",
-				"status": "published",
-				"data": {
-					"title": "Staircases",
-					"description": "Straight, quarter-turn or floating staircases, tailored to your space.",
-					"accueil": true,
-					"ordre": 3,
-					"icone": "Maison",
-					"prix_type": "À partir de",
-					"prix_montant": 3000,
-					"duree_valeur": 2,
-					"duree_max": 3,
-					"duree_unite": "semaines"
-				},
-				"locale": "en",
-				"translationOf": "service-3"
-			},
-			{
-				"id": "service-4:en",
-				"slug": "service-4",
-				"status": "published",
-				"data": {
-					"title": "Doors and windows",
-					"description": "Interior and exterior wooden joinery.",
-					"accueil": false,
-					"ordre": 4,
-					"icone": "Porte"
-				},
-				"locale": "en",
-				"translationOf": "service-4"
-			},
-			{
-				"id": "service-5:en",
-				"slug": "service-5",
-				"status": "published",
-				"data": {
-					"title": "Shop fittings",
-					"description": "Counters, displays, shop furniture.",
-					"accueil": false,
-					"ordre": 5,
-					"icone": "Boutique"
-				},
-				"locale": "en",
-				"translationOf": "service-5"
-			},
-			{
-				"id": "service-6:en",
-				"slug": "service-6",
-				"status": "published",
-				"data": {
-					"title": "Restoration",
-					"description": "Restoring antique furniture.",
-					"accueil": false,
-					"ordre": 6,
-					"icone": "Pinceau"
-				},
-				"locale": "en",
-				"translationOf": "service-6"
-			}
-		],
-		"chiffres": [
-			{
-				"id": "chiffre-1",
-				"slug": "chiffre-1",
-				"status": "published",
-				"data": {
-					"title": "d'expérience",
-					"valeur": "15",
-					"suffixe": " ans",
-					"ordre": 1
-				}
-			},
-			{
-				"id": "chiffre-2",
-				"slug": "chiffre-2",
-				"status": "published",
-				"data": {
-					"title": "projets réalisés",
-					"valeur": "400",
-					"suffixe": "+",
-					"ordre": 2
-				}
-			},
-			{
-				"id": "chiffre-3",
-				"slug": "chiffre-3",
-				"status": "published",
-				"data": {
-					"title": "note moyenne Google",
-					"valeur": "4,9",
-					"suffixe": "/5",
-					"ordre": 3
-				}
-			},
-			{
-				"id": "chiffre-4",
-				"slug": "chiffre-4",
-				"status": "published",
-				"data": {
-					"title": "fabriqué en atelier",
-					"valeur": "100",
-					"suffixe": " %",
-					"ordre": 4
-				}
-			},
-			{
-				"id": "chiffre-1:en",
-				"slug": "chiffre-1",
-				"status": "published",
-				"data": {
-					"title": "of experience",
-					"valeur": "15",
-					"suffixe": " years",
-					"ordre": 1
-				},
-				"locale": "en",
-				"translationOf": "chiffre-1"
-			},
-			{
-				"id": "chiffre-2:en",
-				"slug": "chiffre-2",
-				"status": "published",
-				"data": {
-					"title": "projects completed",
-					"valeur": "400",
-					"suffixe": "+",
-					"ordre": 2
-				},
-				"locale": "en",
-				"translationOf": "chiffre-2"
-			},
-			{
-				"id": "chiffre-3:en",
-				"slug": "chiffre-3",
-				"status": "published",
-				"data": {
-					"title": "average Google rating",
-					"valeur": "4,9",
-					"suffixe": "/5",
-					"ordre": 3
-				},
-				"locale": "en",
-				"translationOf": "chiffre-3"
-			},
-			{
-				"id": "chiffre-4:en",
-				"slug": "chiffre-4",
-				"status": "published",
-				"data": {
-					"title": "made in our workshop",
-					"valeur": "100",
-					"suffixe": "%",
-					"ordre": 4
-				},
-				"locale": "en",
-				"translationOf": "chiffre-4"
-			}
-		],
-		"temoignages": [
-			{
-				"id": "temoignage-1",
-				"slug": "temoignage-1",
-				"status": "published",
-				"data": {
-					"title": "Claire D.",
-					"citation": "Un travail soigné, des délais tenus et une équipe à l'écoute du début à la fin.",
-					"detail": "Dressing sur mesure",
-					"note": "5",
-					"ordre": 1
-				}
-			},
-			{
-				"id": "temoignage-2",
-				"slug": "temoignage-2",
-				"status": "published",
-				"data": {
-					"title": "Thomas et Julie",
-					"citation": "Notre cuisine est exactement comme nous l'avions imaginée. Merci !",
-					"detail": "Cuisine en chêne",
-					"note": "5",
-					"ordre": 2
-				}
-			},
-			{
-				"id": "temoignage-3",
-				"slug": "temoignage-3",
-				"status": "published",
-				"data": {
-					"title": "Marc L.",
-					"citation": "Très bon conseil sur le choix des essences et des finitions.",
-					"detail": "Bibliothèque",
-					"note": "5",
-					"ordre": 3
-				}
-			},
-			{
-				"id": "temoignage-1:en",
-				"slug": "temoignage-1",
-				"status": "published",
-				"data": {
-					"title": "Claire D.",
-					"citation": "Careful work, deadlines met and a team that listened from start to finish.",
-					"detail": "Bespoke wardrobe",
-					"note": "5",
-					"ordre": 1
-				},
-				"locale": "en",
-				"translationOf": "temoignage-1"
-			},
-			{
-				"id": "temoignage-2:en",
-				"slug": "temoignage-2",
-				"status": "published",
-				"data": {
-					"title": "Thomas et Julie",
-					"citation": "Our kitchen is exactly as we imagined it. Thank you!",
-					"detail": "Oak kitchen",
-					"note": "5",
-					"ordre": 2
-				},
-				"locale": "en",
-				"translationOf": "temoignage-2"
-			},
-			{
-				"id": "temoignage-3:en",
-				"slug": "temoignage-3",
-				"status": "published",
-				"data": {
-					"title": "Marc L.",
-					"citation": "Very good advice on choosing the wood species and finishes.",
-					"detail": "Bookcase",
-					"note": "5",
-					"ordre": 3
-				},
-				"locale": "en",
-				"translationOf": "temoignage-3"
-			}
-		],
-		"faq": [
-			{
-				"id": "faq-1",
-				"slug": "faq-1",
-				"status": "published",
-				"data": {
-					"title": "Le devis est-il gratuit ?",
-					"reponse": "Oui, le déplacement et le devis sont gratuits dans un rayon de 40 km autour de Lyon.",
-					"rubrique": "general",
-					"ordre": 1
-				}
-			},
-			{
-				"id": "faq-2",
-				"slug": "faq-2",
-				"status": "published",
-				"data": {
-					"title": "Quels sont les délais ?",
-					"reponse": "Comptez en moyenne 6 à 8 semaines entre la validation du devis et la pose.",
-					"rubrique": "general",
-					"ordre": 2
-				}
-			},
-			{
-				"id": "faq-3",
-				"slug": "faq-3",
-				"status": "published",
-				"data": {
-					"title": "Intervenez-vous en dehors de Lyon ?",
-					"reponse": "Oui, dans tout le Rhône et les départements limitrophes.",
-					"rubrique": "general",
-					"ordre": 3
-				}
-			},
-			{
-				"id": "faq-4",
-				"slug": "faq-4",
-				"status": "published",
-				"data": {
-					"title": "Proposez-vous la pose ?",
-					"reponse": "Oui, toutes nos réalisations sont posées par notre équipe.",
-					"rubrique": "services",
-					"ordre": 4
-				}
-			},
-			{
-				"id": "faq-1:en",
-				"slug": "faq-1",
-				"status": "published",
-				"data": {
-					"title": "Is the quote free?",
-					"reponse": "Yes, the visit and the quote are free within 40 km of Lyon.",
-					"rubrique": "general",
-					"ordre": 1
-				},
-				"locale": "en",
-				"translationOf": "faq-1"
-			},
-			{
-				"id": "faq-2:en",
-				"slug": "faq-2",
-				"status": "published",
-				"data": {
-					"title": "How long does it take?",
-					"reponse": "Allow 6 to 8 weeks on average between quote approval and installation.",
-					"rubrique": "general",
-					"ordre": 2
-				},
-				"locale": "en",
-				"translationOf": "faq-2"
-			},
-			{
-				"id": "faq-3:en",
-				"slug": "faq-3",
-				"status": "published",
-				"data": {
-					"title": "Do you work outside Lyon?",
-					"reponse": "Yes, throughout the Rhône and neighbouring départements.",
-					"rubrique": "general",
-					"ordre": 3
-				},
-				"locale": "en",
-				"translationOf": "faq-3"
-			},
-			{
-				"id": "faq-4:en",
-				"slug": "faq-4",
-				"status": "published",
-				"data": {
-					"title": "Do you install?",
-					"reponse": "Yes, all our work is installed by our own team.",
-					"rubrique": "services",
-					"ordre": 4
-				},
-				"locale": "en",
-				"translationOf": "faq-4"
-			}
-		],
-		"equipe": [
-			{
-				"id": "membre-1",
-				"slug": "membre-1",
-				"status": "published",
-				"data": {
-					"title": "Paul Martin",
-					"role": "Fondateur, menuisier",
-					"photo": {
-						"$media": {
-							"file": "media/sections/equipe-1.jpg",
-							"alt": "Paul Martin",
-							"filename": "equipe-1.jpg"
-						}
-					},
-					"ordre": 1
-				}
-			},
-			{
-				"id": "membre-2",
-				"slug": "membre-2",
-				"status": "published",
-				"data": {
-					"title": "Sophie Bernard",
-					"role": "Conception et devis",
-					"photo": {
-						"$media": {
-							"file": "media/sections/equipe-2.jpg",
-							"alt": "Sophie Bernard",
-							"filename": "equipe-2.jpg"
-						}
-					},
-					"ordre": 2
-				}
-			},
-			{
-				"id": "membre-3",
-				"slug": "membre-3",
-				"status": "published",
-				"data": {
-					"title": "Lucas Petit",
-					"role": "Menuisier poseur",
-					"photo": {
-						"$media": {
-							"file": "media/sections/equipe-3.jpg",
-							"alt": "Lucas Petit",
-							"filename": "equipe-3.jpg"
-						}
-					},
-					"ordre": 3
-				}
-			},
-			{
-				"id": "membre-1:en",
-				"slug": "membre-1",
-				"status": "published",
-				"data": {
-					"title": "Paul Martin",
-					"role": "Founder, joiner",
-					"photo": {
-						"$media": {
-							"file": "media/sections/equipe-1.jpg",
-							"alt": "Paul Martin",
-							"filename": "equipe-1.jpg"
-						}
-					},
-					"ordre": 1
-				},
-				"locale": "en",
-				"translationOf": "membre-1"
-			},
-			{
-				"id": "membre-2:en",
-				"slug": "membre-2",
-				"status": "published",
-				"data": {
-					"title": "Sophie Bernard",
-					"role": "Design and quotes",
-					"photo": {
-						"$media": {
-							"file": "media/sections/equipe-2.jpg",
-							"alt": "Sophie Bernard",
-							"filename": "equipe-2.jpg"
-						}
-					},
-					"ordre": 2
-				},
-				"locale": "en",
-				"translationOf": "membre-2"
-			},
-			{
-				"id": "membre-3:en",
-				"slug": "membre-3",
-				"status": "published",
-				"data": {
-					"title": "Lucas Petit",
-					"role": "Joiner and installer",
-					"photo": {
-						"$media": {
-							"file": "media/sections/equipe-3.jpg",
-							"alt": "Lucas Petit",
-							"filename": "equipe-3.jpg"
-						}
-					},
-					"ordre": 3
-				},
-				"locale": "en",
-				"translationOf": "membre-3"
-			}
-		],
+		"services": [],
+		"chiffres": [],
+		"temoignages": [],
+		"faq": [],
+		"equipe": [],
 		"etapes": [
 			{
 				"id": "etape-1",
 				"slug": "etape-1",
 				"status": "published",
 				"data": {
-					"title": "Premier contact",
-					"description": "Vous nous expliquez votre projet par téléphone ou via le formulaire.",
-					"icone": "Téléphone",
+					"title": "Réservez en ligne",
+					"description": "Choisissez votre massage et votre créneau sur le site.",
+					"icone": "Calendrier",
 					"parcours": "principal",
 					"ordre": 1
 				}
@@ -4168,9 +3418,9 @@
 				"slug": "etape-2",
 				"status": "published",
 				"data": {
-					"title": "Visite et mesures",
-					"description": "Nous venons chez vous prendre les mesures et vous conseiller sur les matériaux.",
-					"icone": "Règle",
+					"title": "Recevez l’adresse",
+					"description": "Envoyée par e-mail dès la confirmation.",
+					"icone": "Enveloppe",
 					"parcours": "principal",
 					"ordre": 2
 				}
@@ -4180,9 +3430,9 @@
 				"slug": "etape-3",
 				"status": "published",
 				"data": {
-					"title": "Devis détaillé",
-					"description": "Vous recevez un devis clair, sans surprise, sous une semaine.",
-					"icone": "Coche",
+					"title": "Accueil et échange",
+					"description": "Une tisane, quelques questions : on adapte le massage à vos besoins.",
+					"icone": "Café",
 					"parcours": "principal",
 					"ordre": 3
 				}
@@ -4192,94 +3442,252 @@
 				"slug": "etape-4",
 				"status": "published",
 				"data": {
-					"title": "Fabrication à l'atelier",
-					"description": "Votre meuble est fabriqué sur mesure dans notre atelier.",
-					"icone": "Marteau",
+					"title": "Votre massage",
+					"description": "Un vrai moment de calme, rien que pour vous.",
+					"icone": "Fleur de lotus",
 					"parcours": "principal",
 					"ordre": 4
 				}
 			},
 			{
-				"id": "etape-5",
-				"slug": "etape-5",
+				"id": "resa-etape-1",
+				"slug": "reservation-1",
 				"status": "published",
 				"data": {
-					"title": "Pose et finitions",
-					"description": "Nous installons, ajustons et laissons tout propre derrière nous.",
-					"icone": "Maison",
-					"parcours": "principal",
-					"ordre": 5
-				}
-			},
-			{
-				"id": "etape-1:en",
-				"slug": "etape-1",
-				"status": "published",
-				"data": {
-					"title": "First contact",
-					"description": "You tell us about your project by phone or through the form.",
-					"icone": "Téléphone",
-					"parcours": "principal",
+					"title": "Choisissez votre massage",
+					"description": "et le créneau qui vous convient, en ligne.",
+					"icone": "Aucune",
+					"parcours": "reservation",
 					"ordre": 1
-				},
-				"locale": "en",
-				"translationOf": "etape-1"
+				}
 			},
 			{
-				"id": "etape-2:en",
-				"slug": "etape-2",
+				"id": "resa-etape-2",
+				"slug": "reservation-2",
 				"status": "published",
 				"data": {
-					"title": "Visit and measurements",
-					"description": "We come to your home to take measurements and advise you on materials.",
-					"icone": "Règle",
-					"parcours": "principal",
+					"title": "Recevez la confirmation",
+					"description": "avec l’adresse exacte, par e-mail.",
+					"icone": "Aucune",
+					"parcours": "reservation",
 					"ordre": 2
-				},
-				"locale": "en",
-				"translationOf": "etape-2"
+				}
 			},
 			{
-				"id": "etape-3:en",
-				"slug": "etape-3",
+				"id": "resa-etape-3",
+				"slug": "reservation-3",
 				"status": "published",
 				"data": {
-					"title": "Detailed quote",
-					"description": "You receive a clear quote, with no surprises, within a week.",
-					"icone": "Coche",
-					"parcours": "principal",
+					"title": "Détendez-vous",
+					"description": "un temps d’échange, puis un vrai moment pour vous.",
+					"icone": "Aucune",
+					"parcours": "reservation",
 					"ordre": 3
-				},
-				"locale": "en",
-				"translationOf": "etape-3"
+				}
 			},
 			{
-				"id": "etape-4:en",
-				"slug": "etape-4",
+				"id": "ecoute-1",
+				"slug": "ecoute-1",
 				"status": "published",
 				"data": {
-					"title": "Made in the workshop",
-					"description": "Your furniture is made to measure in our workshop.",
-					"icone": "Marteau",
-					"parcours": "principal",
+					"title": "Un temps d’écoute",
+					"description": "Quelques minutes d’échange pour parler de vos tensions, de vos envies et de ce que vous préférez éviter.",
+					"icone": "Oreille (écoute)",
+					"parcours": "ecoute",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "ecoute-2",
+				"slug": "ecoute-2",
+				"status": "published",
+				"data": {
+					"title": "Un massage sur mesure",
+					"description": "La pression, le rythme et les huiles s’adaptent à vous, pas l’inverse.",
+					"icone": "Curseurs (sur mesure)",
+					"parcours": "ecoute",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "ecoute-3",
+				"slug": "ecoute-3",
+				"status": "published",
+				"data": {
+					"title": "Une présence bienveillante",
+					"description": "Aucun jugement, aucune obligation de parler : ici, vous avancez à votre rythme.",
+					"icone": "Cœur",
+					"parcours": "ecoute",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "table-1",
+				"slug": "table-1",
+				"status": "published",
+				"data": {
+					"title": "Une table chauffée",
+					"description": "Une chaleur douce sous vous, pour que les muscles se relâchent plus vite, même en plein hiver.",
+					"icone": "Table chauffée",
+					"parcours": "table",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "table-2",
+				"slug": "table-2",
+				"status": "published",
+				"data": {
+					"title": "Du linge en coton doux",
+					"description": "Draps et serviettes propres pour chaque séance, agréables au toucher.",
+					"icone": "Vagues (douceur)",
+					"parcours": "table",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "table-3",
+				"slug": "table-3",
+				"status": "published",
+				"data": {
+					"title": "Des huiles végétales bio",
+					"description": "Choisies avec vous en début de séance, selon votre peau et vos envies du jour.",
+					"icone": "Goutte",
+					"parcours": "table",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "table-4",
+				"slug": "table-4",
+				"status": "published",
+				"data": {
+					"title": "Un calme préservé",
+					"description": "Une pièce réservée au massage, une lumière tamisée et une seule personne reçue à la fois.",
+					"icone": "Lune",
+					"parcours": "table",
 					"ordre": 4
-				},
-				"locale": "en",
-				"translationOf": "etape-4"
+				}
 			},
 			{
-				"id": "etape-5:en",
-				"slug": "etape-5",
+				"id": "produits-1",
+				"slug": "produits-1",
 				"status": "published",
 				"data": {
-					"title": "Installation and finishing",
-					"description": "We install, adjust and leave everything clean behind us.",
-					"icone": "Maison",
-					"parcours": "principal",
-					"ordre": 5
-				},
-				"locale": "en",
-				"translationOf": "etape-5"
+					"title": "Huiles végétales bio",
+					"description": "Amande douce, jojoba, abricot… Nourrissantes, elles laissent la peau douce sans film gras.",
+					"icone": "Goutte",
+					"parcours": "produits",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "produits-2",
+				"slug": "produits-2",
+				"status": "published",
+				"data": {
+					"title": "Des outils naturels",
+					"description": "Bois, pierre : des matières nobles, nettoyées et désinfectées après chaque passage.",
+					"icone": "Pousse",
+					"parcours": "produits",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "produits-3",
+				"slug": "produits-3",
+				"status": "published",
+				"data": {
+					"title": "Adapté à vous",
+					"description": "Peau sensible, envie d’un parfum ou au contraire d’un soin neutre : on choisit ensemble.",
+					"icone": "Cœur",
+					"parcours": "produits",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "venue-1",
+				"slug": "venue-1",
+				"status": "published",
+				"data": {
+					"title": "Accès",
+					"description": "Métro Périer ou Rond-Point du Prado, à 5 min à pied. Stationnement facile à proximité.",
+					"icone": "Métro, train",
+					"parcours": "venue",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "venue-2",
+				"slug": "venue-2",
+				"status": "published",
+				"data": {
+					"title": "Arrivée",
+					"description": "Prévoyez d’arriver à l’heure : le temps d’échange fait partie de la séance.",
+					"icone": "Horloge",
+					"parcours": "venue",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "venue-3",
+				"slug": "venue-3",
+				"status": "published",
+				"data": {
+					"title": "Annulation",
+					"description": "Merci de prévenir au moins 24 h à l’avance en cas d’empêchement.",
+					"icone": "Calendrier",
+					"parcours": "venue",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "venue-4",
+				"slug": "venue-4",
+				"status": "published",
+				"data": {
+					"title": "Paiement",
+					"description": "Sur place : espèces, carte bancaire ou virement. Cartes cadeaux sur demande.",
+					"icone": "Carte bancaire",
+					"parcours": "venue",
+					"ordre": 4
+				}
+			},
+			{
+				"id": "reseaux-1",
+				"slug": "reseaux-1",
+				"status": "published",
+				"data": {
+					"title": "Instagram",
+					"description": "Les photos du lieu, les soins en images et les annonces importantes.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "reseaux-2",
+				"slug": "reseaux-2",
+				"status": "published",
+				"data": {
+					"title": "TikTok",
+					"description": "Des vidéos courtes pour découvrir les gestes, les outils et l’ambiance des séances.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "reseaux-3",
+				"slug": "reseaux-3",
+				"status": "published",
+				"data": {
+					"title": "Snapchat",
+					"description": "Les coulisses au quotidien et les disponibilités de dernière minute.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
+					"ordre": 3
+				}
 			}
 		],
 		"photos": [
@@ -4288,15 +3696,15 @@
 				"slug": "photo-1",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 1",
+					"title": "Flacons d’huiles et eucalyptus",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-1.jpg",
-							"alt": "Réalisation 1",
+							"alt": "Flacons d’huiles et eucalyptus",
 							"filename": "galerie-1.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 1
 				}
 			},
@@ -4305,15 +3713,15 @@
 				"slug": "photo-2",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 2",
+					"title": "Table de massage",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-2.jpg",
-							"alt": "Réalisation 2",
+							"alt": "Table de massage",
 							"filename": "galerie-2.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 2
 				}
 			},
@@ -4322,15 +3730,15 @@
 				"slug": "photo-3",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 3",
+					"title": "Moment de détente pendant un massage",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-3.jpg",
-							"alt": "Réalisation 3",
+							"alt": "Moment de détente pendant un massage",
 							"filename": "galerie-3.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 3
 				}
 			},
@@ -4339,15 +3747,15 @@
 				"slug": "photo-4",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 4",
+					"title": "Serviettes et huiles sur une table en bois",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-4.jpg",
-							"alt": "Réalisation 4",
+							"alt": "Serviettes et huiles sur une table en bois",
 							"filename": "galerie-4.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 4
 				}
 			},
@@ -4356,15 +3764,15 @@
 				"slug": "photo-5",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 5",
+					"title": "Pièce de massage lumineuse",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-5.jpg",
-							"alt": "Réalisation 5",
+							"alt": "Pièce de massage lumineuse",
 							"filename": "galerie-5.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 5
 				}
 			},
@@ -4373,131 +3781,51 @@
 				"slug": "photo-6",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 6",
+					"title": "Massage du dos et de la nuque",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-6.jpg",
-							"alt": "Réalisation 6",
+							"alt": "Massage du dos et de la nuque",
 							"filename": "galerie-6.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 6
 				}
 			},
 			{
-				"id": "photo-1:en",
-				"slug": "photo-1",
+				"id": "lieu-1",
+				"slug": "lieu-1",
 				"status": "published",
 				"data": {
-					"title": "Project 1",
+					"title": "La pièce de massage, avec la table et une grande plante",
 					"image": {
 						"$media": {
-							"file": "media/galerie/galerie-1.jpg",
-							"alt": "Réalisation 1",
-							"filename": "galerie-1.jpg"
+							"file": "media/galerie/lieu-1.jpg",
+							"alt": "La pièce de massage, avec la table et une grande plante",
+							"filename": "lieu-1.jpg"
 						}
 					},
-					"album": "",
-					"ordre": 1
-				},
-				"locale": "en",
-				"translationOf": "photo-1"
+					"album": "Le lieu",
+					"ordre": 11
+				}
 			},
 			{
-				"id": "photo-2:en",
-				"slug": "photo-2",
+				"id": "lieu-2",
+				"slug": "lieu-2",
 				"status": "published",
 				"data": {
-					"title": "Project 2",
+					"title": "Serviettes, huiles et fleurs séchées",
 					"image": {
 						"$media": {
-							"file": "media/galerie/galerie-2.jpg",
-							"alt": "Réalisation 2",
-							"filename": "galerie-2.jpg"
+							"file": "media/galerie/lieu-2.jpg",
+							"alt": "Serviettes, huiles et fleurs séchées",
+							"filename": "lieu-2.jpg"
 						}
 					},
-					"album": "",
-					"ordre": 2
-				},
-				"locale": "en",
-				"translationOf": "photo-2"
-			},
-			{
-				"id": "photo-3:en",
-				"slug": "photo-3",
-				"status": "published",
-				"data": {
-					"title": "Project 3",
-					"image": {
-						"$media": {
-							"file": "media/galerie/galerie-3.jpg",
-							"alt": "Réalisation 3",
-							"filename": "galerie-3.jpg"
-						}
-					},
-					"album": "",
-					"ordre": 3
-				},
-				"locale": "en",
-				"translationOf": "photo-3"
-			},
-			{
-				"id": "photo-4:en",
-				"slug": "photo-4",
-				"status": "published",
-				"data": {
-					"title": "Project 4",
-					"image": {
-						"$media": {
-							"file": "media/galerie/galerie-4.jpg",
-							"alt": "Réalisation 4",
-							"filename": "galerie-4.jpg"
-						}
-					},
-					"album": "",
-					"ordre": 4
-				},
-				"locale": "en",
-				"translationOf": "photo-4"
-			},
-			{
-				"id": "photo-5:en",
-				"slug": "photo-5",
-				"status": "published",
-				"data": {
-					"title": "Project 5",
-					"image": {
-						"$media": {
-							"file": "media/galerie/galerie-5.jpg",
-							"alt": "Réalisation 5",
-							"filename": "galerie-5.jpg"
-						}
-					},
-					"album": "",
-					"ordre": 5
-				},
-				"locale": "en",
-				"translationOf": "photo-5"
-			},
-			{
-				"id": "photo-6:en",
-				"slug": "photo-6",
-				"status": "published",
-				"data": {
-					"title": "Project 6",
-					"image": {
-						"$media": {
-							"file": "media/galerie/galerie-6.jpg",
-							"alt": "Réalisation 6",
-							"filename": "galerie-6.jpg"
-						}
-					},
-					"album": "",
-					"ordre": 6
-				},
-				"locale": "en",
-				"translationOf": "photo-6"
+					"album": "Le lieu",
+					"ordre": 12
+				}
 			}
 		],
 		"partenaires": [
@@ -4572,86 +3900,6 @@
 					"url": "https://example.com",
 					"ordre": 4
 				}
-			},
-			{
-				"id": "partenaire-1:en",
-				"slug": "partenaire-1",
-				"status": "published",
-				"data": {
-					"title": "Partenaire 1",
-					"logo": {
-						"$media": {
-							"file": "media/partenaires/partenaire-1.png",
-							"alt": "Logo partenaire 1",
-							"filename": "partenaire-1.png"
-						}
-					},
-					"description": "Short presentation of the partner.",
-					"url": "https://example.com",
-					"ordre": 1
-				},
-				"locale": "en",
-				"translationOf": "partenaire-1"
-			},
-			{
-				"id": "partenaire-2:en",
-				"slug": "partenaire-2",
-				"status": "published",
-				"data": {
-					"title": "Partenaire 2",
-					"logo": {
-						"$media": {
-							"file": "media/partenaires/partenaire-2.png",
-							"alt": "Logo partenaire 2",
-							"filename": "partenaire-2.png"
-						}
-					},
-					"description": "Short presentation of the partner.",
-					"url": "https://example.com",
-					"ordre": 2
-				},
-				"locale": "en",
-				"translationOf": "partenaire-2"
-			},
-			{
-				"id": "partenaire-3:en",
-				"slug": "partenaire-3",
-				"status": "published",
-				"data": {
-					"title": "Partenaire 3",
-					"logo": {
-						"$media": {
-							"file": "media/partenaires/partenaire-3.png",
-							"alt": "Logo partenaire 3",
-							"filename": "partenaire-3.png"
-						}
-					},
-					"description": "Short presentation of the partner.",
-					"url": "https://example.com",
-					"ordre": 3
-				},
-				"locale": "en",
-				"translationOf": "partenaire-3"
-			},
-			{
-				"id": "partenaire-4:en",
-				"slug": "partenaire-4",
-				"status": "published",
-				"data": {
-					"title": "Partenaire 4",
-					"logo": {
-						"$media": {
-							"file": "media/partenaires/partenaire-4.png",
-							"alt": "Logo partenaire 4",
-							"filename": "partenaire-4.png"
-						}
-					},
-					"description": "Short presentation of the partner.",
-					"url": "https://example.com",
-					"ordre": 4
-				},
-				"locale": "en",
-				"translationOf": "partenaire-4"
 			}
 		],
 		"articles": [
@@ -4898,256 +4146,6 @@
 						}
 					]
 				}
-			},
-			{
-				"id": "article-entretien-bois:en",
-				"slug": "caring-for-solid-wood-furniture",
-				"status": "published",
-				"taxonomies": {
-					"category": [
-						"conseils"
-					],
-					"tag": [
-						"bois",
-						"entretien"
-					]
-				},
-				"data": {
-					"title": "How to care for solid wood furniture",
-					"extrait": "A few simple habits to keep solid wood furniture beautiful for decades.",
-					"image": {
-						"$media": {
-							"file": "media/blog/article-1.jpg",
-							"alt": "Meuble en bois massif",
-							"filename": "article-1.jpg"
-						}
-					},
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Well-maintained solid wood furniture lasts for generations. Here is our workshop advice."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Dust regularly"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A soft, dry cloth is all you need. Avoid silicone-based household products, which clog the wood."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Feed the wood once or twice a year"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Depending on the finish, use a suitable oil or wax. If in doubt, ask us for advice."
-								}
-							]
-						},
-						{
-							"_type": "buttons",
-							"_key": "cta1",
-							"layout": "horizontal",
-							"buttons": [
-								{
-									"_type": "button",
-									"_key": "b1",
-									"text": "Ask for advice",
-									"url": "/contact",
-									"style": "fill"
-								}
-							]
-						}
-					]
-				},
-				"locale": "en",
-				"translationOf": "article-entretien-bois"
-			},
-			{
-				"id": "article-cuisine-chene:en",
-				"slug": "solid-oak-kitchen-in-villeurbanne",
-				"status": "published",
-				"taxonomies": {
-					"category": [
-						"realisations"
-					],
-					"tag": [
-						"cuisine",
-						"bois"
-					]
-				},
-				"data": {
-					"title": "A solid oak kitchen in Villeurbanne",
-					"extrait": "A look back at the design and installation of a bespoke oak kitchen, from first sketch to delivery.",
-					"image": {
-						"$media": {
-							"file": "media/blog/article-2.jpg",
-							"alt": "Cuisine en chêne",
-							"filename": "article-2.jpg"
-						}
-					},
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Thomas and Julie wanted a warm kitchen, designed for cooking together."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The design"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "After two meetings, we chose an L-shaped layout with a solid oak central island."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Making and installation"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Six weeks in the workshop, then three days of installation on site."
-								}
-							]
-						}
-					]
-				},
-				"locale": "en",
-				"translationOf": "article-cuisine-chene"
-			},
-			{
-				"id": "article-renovation:en",
-				"slug": "renovate-or-replace-a-wooden-staircase",
-				"status": "published",
-				"taxonomies": {
-					"category": [
-						"conseils"
-					],
-					"tag": [
-						"renovation"
-					]
-				},
-				"data": {
-					"title": "Renovate or replace your wooden staircase?",
-					"extrait": "How to choose between renovating and fully replacing your staircase.",
-					"image": {
-						"$media": {
-							"file": "media/blog/article-3.jpg",
-							"alt": "Escalier en bois",
-							"filename": "article-3.jpg"
-						}
-					},
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A worn staircase does not necessarily need replacing. It all depends on the condition of its structure."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "When to renovate"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "If the stringers and treads are sound, sanding and a new finish are often enough."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "When to replace"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Weakened wood, loose treads, a need to change the shape: replacement becomes the better option."
-								}
-							]
-						}
-					]
-				},
-				"locale": "en",
-				"translationOf": "article-renovation"
 			}
 		],
 		"apparence": [
@@ -5158,11 +4156,13 @@
 				"data": {
 					"title": "Couleurs du site",
 					"personnaliser": false,
-					"couleur_principale": "#b4471f",
-					"couleur_secondaire": "#d8c3a5",
-					"couleur_accent": "#1f2a2e",
-					"couleur_fond": "#fffdfa",
-					"couleur_carte": "#ffffff"
+					"couleur_principale": "#4f6b4c",
+					"couleur_secondaire": "#a9c0a2",
+					"couleur_accent": "#4f6b4c",
+					"couleur_fond": "#faf6f1",
+					"couleur_carte": "#ffffff",
+					"couleur_rose": "#f3dcdb",
+					"couleur_petits_titres": "#8b4a46"
 				}
 			}
 		],
@@ -5175,11 +4175,11 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "Instagram",
-					"lien": "https://www.instagram.com/",
+					"lien": "https://www.instagram.com/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-1.jpg",
-							"alt": "Publication 1",
+							"alt": "Massage du bras à l’huile",
 							"filename": "publication-1.jpg"
 						}
 					},
@@ -5194,11 +4194,11 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "TikTok",
-					"lien": "https://www.tiktok.com/",
+					"lien": "https://www.tiktok.com/@starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-2.jpg",
-							"alt": "Publication 2",
+							"alt": "La pièce de massage",
 							"filename": "publication-2.jpg"
 						}
 					},
@@ -5210,14 +4210,14 @@
 				"slug": "publication-3",
 				"status": "published",
 				"data": {
-					"title": "[Titre de la photo]",
-					"type": "Photo",
+					"title": "[Titre de la vidéo]",
+					"type": "Vidéo",
 					"reseau": "Instagram",
-					"lien": "https://www.instagram.com/",
+					"lien": "https://www.instagram.com/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-3.jpg",
-							"alt": "Publication 3",
+							"alt": "Flacons d’huiles",
 							"filename": "publication-3.jpg"
 						}
 					},
@@ -5232,100 +4232,16 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "Snapchat",
-					"lien": "https://www.snapchat.com/",
+					"lien": "https://www.snapchat.com/add/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-4.jpg",
-							"alt": "Publication 4",
+							"alt": "Starsha dans sa pièce de massage",
 							"filename": "publication-4.jpg"
 						}
 					},
 					"ordre": 4
 				}
-			},
-			{
-				"id": "pub-1:en",
-				"slug": "publication-1",
-				"status": "published",
-				"data": {
-					"title": "[Video title]",
-					"type": "Vidéo",
-					"reseau": "Instagram",
-					"lien": "https://www.instagram.com/",
-					"image": {
-						"$media": {
-							"file": "media/reseaux/publication-1.jpg",
-							"alt": "Publication 1",
-							"filename": "publication-1.jpg"
-						}
-					},
-					"ordre": 1
-				},
-				"locale": "en",
-				"translationOf": "pub-1"
-			},
-			{
-				"id": "pub-2:en",
-				"slug": "publication-2",
-				"status": "published",
-				"data": {
-					"title": "[Video title]",
-					"type": "Vidéo",
-					"reseau": "TikTok",
-					"lien": "https://www.tiktok.com/",
-					"image": {
-						"$media": {
-							"file": "media/reseaux/publication-2.jpg",
-							"alt": "Publication 2",
-							"filename": "publication-2.jpg"
-						}
-					},
-					"ordre": 2
-				},
-				"locale": "en",
-				"translationOf": "pub-2"
-			},
-			{
-				"id": "pub-3:en",
-				"slug": "publication-3",
-				"status": "published",
-				"data": {
-					"title": "[Photo title]",
-					"type": "Photo",
-					"reseau": "Instagram",
-					"lien": "https://www.instagram.com/",
-					"image": {
-						"$media": {
-							"file": "media/reseaux/publication-3.jpg",
-							"alt": "Publication 3",
-							"filename": "publication-3.jpg"
-						}
-					},
-					"ordre": 3
-				},
-				"locale": "en",
-				"translationOf": "pub-3"
-			},
-			{
-				"id": "pub-4:en",
-				"slug": "publication-4",
-				"status": "published",
-				"data": {
-					"title": "[Video title]",
-					"type": "Vidéo",
-					"reseau": "Snapchat",
-					"lien": "https://www.snapchat.com/",
-					"image": {
-						"$media": {
-							"file": "media/reseaux/publication-4.jpg",
-							"alt": "Publication 4",
-							"filename": "publication-4.jpg"
-						}
-					},
-					"ordre": 4
-				},
-				"locale": "en",
-				"translationOf": "pub-4"
 			}
 		],
 		"evenements": [
@@ -5464,148 +4380,6 @@
 					"dates_exclues": "",
 					"inscription_site": false
 				}
-			},
-			{
-				"id": "portes-ouvertes:en",
-				"slug": "open-house",
-				"status": "published",
-				"data": {
-					"title": "[Workshop open days]",
-					"debut": "2027-03-13T09:00:00.000Z",
-					"fin": "2027-03-14T17:00:00.000Z",
-					"journee": false,
-					"resume": "[Summary: come and discover the workshop, the machines and our latest projects.]",
-					"image": {
-						"$media": {
-							"file": "media/agenda/evenement-1.jpg",
-							"alt": "Événement 1",
-							"filename": "evenement-1.jpg"
-						}
-					},
-					"lieu": "",
-					"adresse": "",
-					"en_ligne": false,
-					"lien_inscription": "",
-					"complet": false,
-					"annule": false,
-					"description": [
-						{
-							"_type": "block",
-							"_key": "k0",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "s0",
-									"text": "[Full description of the event: programme, schedule, who it is for, what to bring…]",
-									"marks": []
-								}
-							]
-						}
-					],
-					"recurrence": "Non",
-					"inscription_site": false,
-					"dates_exclues": "",
-					"prix_type": "Gratuit"
-				},
-				"locale": "en",
-				"translationOf": "portes-ouvertes"
-			},
-			{
-				"id": "atelier-initiation:en",
-				"slug": "beginners-workshop",
-				"status": "published",
-				"data": {
-					"title": "[Monthly beginners' workshop]",
-					"debut": "2027-01-09T13:00:00.000Z",
-					"fin": "2027-01-09T16:00:00.000Z",
-					"journee": false,
-					"resume": "[Example of a workshop held every month, with online booking and 8 places per date.]",
-					"image": {
-						"$media": {
-							"file": "media/agenda/evenement-2.jpg",
-							"alt": "Événement 2",
-							"filename": "evenement-2.jpg"
-						}
-					},
-					"lieu": "[Venue name]",
-					"adresse": "[Adresse du lieu]",
-					"en_ligne": false,
-					"lien_inscription": "",
-					"complet": false,
-					"annule": false,
-					"description": [
-						{
-							"_type": "block",
-							"_key": "k0",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "s0",
-									"text": "[Full description of the workshop.]",
-									"marks": []
-								}
-							]
-						}
-					],
-					"recurrence": "Chaque mois, le même jour de la semaine (ex. le 2e samedi)",
-					"recurrence_fin": "2027-12-31T12:00:00.000Z",
-					"dates_exclues": "14/08/2027",
-					"inscription_site": true,
-					"places": 8,
-					"prix_type": "Gratuit"
-				},
-				"locale": "en",
-				"translationOf": "atelier-initiation"
-			},
-			{
-				"id": "salon-habitat:en",
-				"slug": "home-show",
-				"status": "published",
-				"data": {
-					"title": "[Home and living show]",
-					"debut": "2026-10-03T08:00:00.000Z",
-					"fin": "2026-10-05T16:00:00.000Z",
-					"journee": true,
-					"resume": "[Example of a past event: it no longer appears under “Upcoming”.]",
-					"image": {
-						"$media": {
-							"file": "media/agenda/evenement-3.jpg",
-							"alt": "Événement 3",
-							"filename": "evenement-3.jpg"
-						}
-					},
-					"lieu": "[Exhibition centre]",
-					"adresse": "[Adresse du salon]",
-					"en_ligne": false,
-					"lien_inscription": "",
-					"complet": false,
-					"annule": false,
-					"description": [
-						{
-							"_type": "block",
-							"_key": "k0",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "s0",
-									"text": "[Description of the past event.]",
-									"marks": []
-								}
-							]
-						}
-					],
-					"recurrence": "Non",
-					"dates_exclues": "",
-					"inscription_site": false
-				},
-				"locale": "en",
-				"translationOf": "salon-habitat"
 			}
 		],
 		"newsletter": [
@@ -5621,21 +4395,6 @@
 					"texte_accord": "J'accepte de recevoir la newsletter. Je peux me désinscrire à tout moment.",
 					"email_bienvenue": true
 				}
-			},
-			{
-				"id": "bloc:en",
-				"slug": "bloc",
-				"status": "published",
-				"data": {
-					"title": "Stay in the loop",
-					"description": "[Get our news, workshop dates and offers, at most once a month.]",
-					"icone": "Message",
-					"texte_bouton": "Subscribe",
-					"texte_accord": "I agree to receive the newsletter. I can unsubscribe at any time.",
-					"email_bienvenue": true
-				},
-				"locale": "en",
-				"translationOf": "bloc"
 			}
 		],
 		"bandeau": [
@@ -5657,69 +4416,150 @@
 					"bandeau_haut": false,
 					"fermable": true
 				}
-			},
-			{
-				"id": "bandeau:en",
-				"slug": "bandeau",
-				"status": "published",
-				"data": {
-					"title": "Limited-time offer",
-					"afficher": true,
-					"surtitre": "Launch offer",
-					"titre": "[20% off all workshops]",
-					"texte": "[Book before the countdown ends to get the launch price.]",
-					"fin": "2027-06-30T21:59:00.000Z",
-					"texte_lien": "Grab the offer",
-					"lien": "/agenda",
-					"fond": "Couleur foncée",
-					"couleur": "#1f2a2e",
-					"bandeau_haut": false,
-					"fermable": true
-				},
-				"locale": "en",
-				"translationOf": "bandeau"
 			}
 		],
 		"prestations_resa": [
 			{
-				"id": "resa-decouverte",
-				"slug": "rendez-vous-decouverte",
+				"id": "resa-relaxant-aux-huiles",
+				"slug": "relaxant-aux-huiles",
 				"status": "published",
 				"data": {
-					"title": "Rendez-vous découverte",
-					"description": "Un premier échange pour faire le point sur votre projet.",
-					"duree": 30,
+					"title": "Massage relaxant aux huiles",
+					"accroche": "Détente profonde",
+					"description": "Des gestes longs, lents et enveloppants sur tout le corps pour relâcher les tensions et calmer le mental.",
+					"public": "Pour elle",
+					"ustensiles": "Les mains, simplement\nTable chauffée",
+					"produits": "Huile végétale bio\nAmande douce ou jojoba",
+					"duree": 60,
 					"places": 1,
-					"prix_type": "Gratuit",
+					"prix_type": "Prix fixe",
+					"prix_montant": 75,
 					"ordre": 1,
-					"accroche": "Faire connaissance"
+					"image": {
+						"$media": {
+							"file": "media/reservation/relaxant.jpg",
+							"alt": "Massage relaxant du dos",
+							"filename": "relaxant.jpg"
+						}
+					}
 				}
 			},
 			{
-				"id": "resa-atelier",
-				"slug": "atelier-collectif",
+				"id": "resa-maderotherapie",
+				"slug": "maderotherapie",
 				"status": "published",
 				"data": {
-					"title": "Atelier collectif",
-					"description": "Deux heures pour apprendre les bases, en petit groupe.",
-					"duree": 120,
-					"places": 6,
+					"title": "Madérothérapie",
+					"accroche": "Tonique",
+					"description": "Un massage tonique réalisé avec des outils en bois, pour retrouver une sensation de légèreté.",
+					"public": "Pour elle",
+					"ustensiles": "Rouleaux en bois\nVentouse suédoise\nPlanche modelante",
+					"produits": "Huile végétale bio",
+					"duree": 50,
+					"places": 1,
+					"prix_type": "Prix fixe",
+					"prix_montant": 80,
+					"ordre": 2,
+					"image": {
+						"$media": {
+							"file": "media/reservation/maderotherapie.jpg",
+							"alt": "Outils en bois de madérothérapie",
+							"filename": "maderotherapie.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "resa-pierres-chaudes",
+				"slug": "pierres-chaudes",
+				"status": "published",
+				"data": {
+					"title": "Massage aux pierres chaudes",
+					"accroche": "Chaleur enveloppante",
+					"description": "La chaleur des pierres prolonge l'effet des mains. Parfait les jours de fatigue ou de froid.",
+					"public": "Pour elle",
+					"ustensiles": "Pierres de basalte\nChauffe-pierres",
+					"produits": "Huile végétale bio",
+					"duree": 75,
+					"places": 1,
+					"prix_type": "Prix fixe",
+					"prix_montant": 90,
+					"ordre": 3,
+					"image": {
+						"$media": {
+							"file": "media/reservation/pierres-chaudes.jpg",
+							"alt": "Pierres chaudes posées sur le dos",
+							"filename": "pierres-chaudes.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "resa-visage",
+				"slug": "visage",
+				"status": "published",
+				"data": {
+					"title": "Massage du visage",
+					"accroche": "Éclat & lâcher-prise",
+					"description": "Un soin délicat du visage, du cou et du crâne pour détendre les traits et réveiller l'éclat du teint.",
+					"public": "Pour elle",
+					"ustensiles": "Gua sha en pierre\nRouleau visage",
+					"produits": "Huile visage bio\nEau florale",
+					"duree": 45,
+					"places": 1,
+					"prix_type": "Prix fixe",
+					"prix_montant": 65,
+					"ordre": 4,
+					"image": {
+						"$media": {
+							"file": "media/reservation/visage.jpg",
+							"alt": "Soin du visage",
+							"filename": "visage.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "resa-dos-et-nuque",
+				"slug": "dos-et-nuque",
+				"status": "published",
+				"data": {
+					"title": "Massage dos & nuque",
+					"accroche": "Pause express",
+					"description": "Un massage ciblé sur les épaules, la nuque et le haut du dos. Idéal quand on manque de temps.",
+					"public": "Pour elle",
+					"ustensiles": "Les mains\nServiette chaude",
+					"produits": "Huile végétale bio",
+					"duree": 30,
+					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 45,
-					"ordre": 2,
-					"horaires": [
-						{
-							"jour": "Samedi",
-							"debut": "10:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Samedi",
-							"debut": "14:00",
-							"fin": "16:00"
+					"ordre": 5,
+					"image": {
+						"$media": {
+							"file": "media/reservation/dos-nuque.jpg",
+							"alt": "Massage du dos et de la nuque",
+							"filename": "dos-nuque.jpg"
 						}
-					],
-					"accroche": "En petit groupe"
+					}
+				}
+			},
+			{
+				"id": "resa-soin-homme-a-completer",
+				"slug": "soin-homme-a-completer",
+				"status": "published",
+				"data": {
+					"title": "[Soin pour homme — à compléter]",
+					"accroche": "[Accroche]",
+					"description": "[Description à recevoir de Starsha]",
+					"public": "Pour lui",
+					"ustensiles": "",
+					"produits": "",
+					"duree": 60,
+					"places": 1,
+					"prix_type": "Prix fixe",
+					"prix_montant": 75,
+					"ordre": 6
 				}
 			}
 		],
@@ -5734,59 +4574,33 @@
 					"titre_formulaire": "Prendre rendez-vous",
 					"confirmation_auto": false,
 					"lieux": [
-						"Sur place",
-						"En visio"
+						"Sur place"
 					],
 					"horaires": [
 						{
-							"jour": "Lundi",
-							"debut": "09:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Lundi",
-							"debut": "14:00",
-							"fin": "18:00"
-						},
-						{
 							"jour": "Mardi",
-							"debut": "09:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Mardi",
-							"debut": "14:00",
-							"fin": "18:00"
+							"debut": "09:30",
+							"fin": "19:30"
 						},
 						{
 							"jour": "Mercredi",
-							"debut": "09:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Mercredi",
-							"debut": "14:00",
-							"fin": "18:00"
+							"debut": "09:30",
+							"fin": "19:30"
 						},
 						{
 							"jour": "Jeudi",
-							"debut": "09:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Jeudi",
-							"debut": "14:00",
-							"fin": "18:00"
+							"debut": "09:30",
+							"fin": "19:30"
 						},
 						{
 							"jour": "Vendredi",
-							"debut": "09:00",
-							"fin": "12:00"
+							"debut": "09:30",
+							"fin": "19:30"
 						},
 						{
-							"jour": "Vendredi",
-							"debut": "14:00",
-							"fin": "18:00"
+							"jour": "Samedi",
+							"debut": "09:30",
+							"fin": "19:30"
 						}
 					],
 					"exceptions": [
@@ -5801,14 +4615,19 @@
 					],
 					"delai_min": 1,
 					"delai_max": 90,
-					"message_confirmee": "Votre réservation est confirmée. Vous allez recevoir un e-mail récapitulatif.",
-					"message_attente": "Votre demande est bien reçue. Nous la confirmons au plus vite par e-mail.",
+					"message_confirmee": "Votre rendez-vous est confirmé. Vous allez recevoir un e-mail avec l'adresse exacte.",
+					"message_attente": "Votre demande est bien envoyée. Je vous confirme le rendez-vous par e-mail, avec l'adresse exacte.",
 					"mode": "Agenda du site",
 					"calcom_affichage": "Dans la page",
-					"prenom_nom": false,
-					"lieu_affiche": "",
+					"prenom_nom": true,
+					"lieu_affiche": "Quartier Périer / Prado, Marseille",
 					"infos_pratiques": "Règlement sur place\nAnnulation gratuite jusqu'à 24h avant",
-					"rappel": true
+					"rappel": true,
+					"agenda_commun": true,
+					"pause": 60,
+					"message_libelle": "Une précision utile pour votre confort ?",
+					"message_aide": "Première fois, préférence de pression, question…",
+					"pas": 30
 				}
 			}
 		],
@@ -5890,48 +4709,6 @@
 		],
 		"reglages_sections": [
 			{
-				"id": "section-a-propos-histoire",
-				"slug": "a-propos-histoire",
-				"status": "published",
-				"data": {
-					"title": "À propos — Texte (a-propos-histoire)",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-a-propos-equipe",
-				"slug": "a-propos-equipe",
-				"status": "published",
-				"data": {
-					"title": "À propos — L'équipe",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-a-propos-appel",
-				"slug": "a-propos-appel",
-				"status": "published",
-				"data": {
-					"title": "À propos — Appel à l'action (appel-devis)",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
 				"id": "section-contact-formulaire",
 				"slug": "contact-formulaire",
 				"status": "published",
@@ -5946,11 +4723,25 @@
 				}
 			},
 			{
-				"id": "section-contact-horaires",
-				"slug": "contact-horaires",
+				"id": "section-contact-reseaux",
+				"slug": "contact-reseaux",
 				"status": "published",
 				"data": {
-					"title": "Contact — Horaires d'ouverture",
+					"title": "Contact — Suivez-moi *en coulisses*",
+					"afficher": true,
+					"surtitre": "",
+					"titre": "",
+					"intro": "",
+					"fond": "Couleur prévue par le design",
+					"couleur_fond": "#ffffff"
+				}
+			},
+			{
+				"id": "section-contact-venue",
+				"slug": "contact-venue",
+				"status": "published",
+				"data": {
+					"title": "Contact — Avant *votre venue*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -5988,11 +4779,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-services",
-				"slug": "accueil-services",
+				"id": "section-accueil-praticienne",
+				"slug": "accueil-praticienne",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Ce que nous faisons",
+					"title": "Accueil — Texte + image (accueil-praticienne)",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6002,11 +4793,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-offre",
-				"slug": "accueil-offre",
+				"id": "section-accueil-massages",
+				"slug": "accueil-massages",
 				"status": "published",
 				"data": {
-					"title": "Accueil — CompteARebours",
+					"title": "Accueil — Des massages pensés *pour vous*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6020,7 +4811,7 @@
 				"slug": "accueil-etapes",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Votre projet, étape par étape",
+					"title": "Accueil — Comment se passe *votre séance*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6030,53 +4821,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-chiffres",
-				"slug": "accueil-chiffres",
+				"id": "section-accueil-reservation",
+				"slug": "accueil-reservation",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Chiffres clés",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-atelier",
-				"slug": "accueil-atelier",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Texte + image (accueil-atelier)",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-realisations",
-				"slug": "accueil-realisations",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Nos réalisations",
-					"afficher": true,
-					"surtitre": "",
-					"titre": "",
-					"intro": "",
-					"fond": "Couleur prévue par le design",
-					"couleur_fond": "#ffffff"
-				}
-			},
-			{
-				"id": "section-accueil-agenda",
-				"slug": "accueil-agenda",
-				"status": "published",
-				"data": {
-					"title": "Accueil — Prochains rendez-vous",
+					"title": "Accueil — AppelReservation",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6090,7 +4839,7 @@
 				"slug": "accueil-reseaux",
 				"status": "published",
 				"data": {
-					"title": "Accueil — En coulisses, en vidéo",
+					"title": "Accueil — En coulisses, *en vidéo*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6100,11 +4849,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-temoignages",
-				"slug": "accueil-temoignages",
+				"id": "section-accueil-contact",
+				"slug": "accueil-contact",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Ils nous ont fait confiance",
+					"title": "Accueil — Formulaire de contact",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6114,11 +4863,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-partenaires",
-				"slug": "accueil-partenaires",
+				"id": "section-praticienne-ecoute",
+				"slug": "praticienne-ecoute",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Nos partenaires",
+					"title": "La praticienne — L’écoute avant *le geste*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6128,11 +4877,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-articles",
-				"slug": "accueil-articles",
+				"id": "section-praticienne-lieu",
+				"slug": "praticienne-lieu",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Nos derniers articles",
+					"title": "La praticienne — Lieu (praticienne-lieu)",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6142,11 +4891,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-faq",
-				"slug": "accueil-faq",
+				"id": "section-praticienne-table",
+				"slug": "praticienne-table",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Questions fréquentes",
+					"title": "La praticienne — Texte + image (praticienne-table)",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6156,11 +4905,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-newsletter",
-				"slug": "accueil-newsletter",
+				"id": "section-praticienne-etapes",
+				"slug": "praticienne-etapes",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Newsletter",
+					"title": "La praticienne — Comment se passe *votre séance*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6170,11 +4919,11 @@
 				}
 			},
 			{
-				"id": "section-accueil-appel",
-				"slug": "accueil-appel",
+				"id": "section-praticienne-appel",
+				"slug": "praticienne-appel",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Appel à l'action (appel-devis)",
+					"title": "La praticienne — Appel à l'action (praticienne-appel)",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6184,11 +4933,11 @@
 				}
 			},
 			{
-				"id": "section-services-liste",
-				"slug": "services-liste",
+				"id": "section-massages-liste",
+				"slug": "massages-liste",
 				"status": "published",
 				"data": {
-					"title": "Services — Services",
+					"title": "Les massages — ListeMassages",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6198,11 +4947,11 @@
 				}
 			},
 			{
-				"id": "section-services-faq",
-				"slug": "services-faq",
+				"id": "section-massages-produits",
+				"slug": "massages-produits",
 				"status": "published",
 				"data": {
-					"title": "Services — Questions fréquentes",
+					"title": "Les massages — Ce qui touche *votre peau*",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",
@@ -6212,11 +4961,25 @@
 				}
 			},
 			{
-				"id": "section-services-appel",
-				"slug": "services-appel",
+				"id": "section-massages-bon-a-savoir",
+				"slug": "massages-bon-a-savoir",
 				"status": "published",
 				"data": {
-					"title": "Services — Appel à l'action (appel-devis)",
+					"title": "Les massages — Encadre (massages-bon-a-savoir)",
+					"afficher": true,
+					"surtitre": "",
+					"titre": "",
+					"intro": "",
+					"fond": "Couleur prévue par le design",
+					"couleur_fond": "#ffffff"
+				}
+			},
+			{
+				"id": "section-massages-appel",
+				"slug": "massages-appel",
+				"status": "published",
+				"data": {
+					"title": "Les massages — Appel à l'action (massages-appel)",
 					"afficher": true,
 					"surtitre": "",
 					"titre": "",

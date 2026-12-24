@@ -1,0 +1,24 @@
+---
+/** Page « Les massages ». Le contenu se modifie dans l'admin (l'en-tête de chaque composant dit où). */
+import { descriptionHero } from "../lib/seo";
+import { t } from "../lib/langue";
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/Hero.astro";
+import RaccourcisMassages from "../components/RaccourcisMassages.astro";
+import ListeMassages from "../components/ListeMassages.astro";
+import BlocAtouts from "../components/BlocAtouts.astro";
+import Encadre from "../components/Encadre.astro";
+import AppelAction from "../components/AppelAction.astro";
+import Vague from "../components/ui/Vague.astro";
+---
+
+<Layout title={t("Les massages")} description={await descriptionHero("les-massages")}>
+	<Hero page="les-massages"><RaccourcisMassages /></Hero>
+	<Vague de="rose" vers="fond" forme={2} />
+	<ListeMassages section="massages-liste" />
+	<Vague de="fond" vers="sauge" forme={3} />
+	<BlocAtouts parcours="produits" section="massages-produits" surtitre={t("Les produits")} titre={t("Ce qui touche *votre peau*")} intro={t("Je choisis des produits simples, naturels et de qualité. Avant chaque séance, nous en parlons ensemble pour tenir compte de votre peau, de vos préférences et d’éventuelles allergies.")} align="centre" fond="secondaire" />
+	<Vague de="sauge" vers="fond" forme={2} />
+	<Encadre texte="massages-bon-a-savoir" section="massages-bon-a-savoir" />
+	<AppelAction texte="massages-appel" section="massages-appel" />
+</Layout>

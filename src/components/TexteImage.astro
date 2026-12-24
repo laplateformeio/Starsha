@@ -2,31 +2,41 @@
 /**
  * Texte + image côte à côte.
  * Contenu : admin › Textes de page › fiche `texte` (surtitre, titre, texte, image, bouton).
- *   <TexteImage texte="accueil-atelier" imageAGauche />
+ *   <TexteImage texte="accueil-praticienne" forme="ovale" imageAGauche fond="secondaire" />
+ * forme : "carte" (coins arrondis), "portrait" (photo en hauteur, fin contour crème) ou "ovale" (large contour crème).
+ * Ce qui est placé à l'intérieur s'affiche sous le texte : <TexteImage …><Atouts parcours="table" /></TexteImage>
  */
 import { getSection } from "../lib/sections";
 import { Image, PortableText } from "emdash/ui";
+import { titreRiche } from "../lib/titre";
 import { getTexte } from "../modules/core/data";
 import Section from "./ui/Section.astro";
 import Button from "./ui/Button.astro";
-interface Props { texte: string; imageAGauche?: boolean; fond?: string; id?: string; section?: string }
-const { texte, imageAGauche, fond, id, section } = Astro.props;
+import DessinBranche from "./DessinBranche.astro";
+interface Props { texte: string; imageAGauche?: boolean; forme?: "carte" | "portrait" | "ovale"; branche?: boolean; fond?: string; id?: string; section?: string }
+const { texte, imageAGauche, forme = "carte", branche = false, fond, id, section } = Astro.props;
 const t = await getTexte(texte);
 const r = await getSection(section);
-
+const colonnes = forme === "ovale" ? (imageAGauche ? "lg:grid-cols-[1fr_1.65fr]" : "lg:grid-cols-[1.65fr_1fr]") : "lg:grid-cols-2";
 ---
 
 {
 	t && (
-		<Section fond={fond} anchor={id} reglage={r}>
-			<div class:list={["grid items-center gap-12", t.image && "md:grid-cols-2"]}>
-				<div class:list={[imageAGauche && "md:order-2"]}>
-					{t.surtitre && <p class="mb-3 text-sm font-semibold tracking-wider text-primaire uppercase">{t.surtitre}</p>}
-					{(r.titre ?? t.titre) && <h2 class="text-3xl md:text-4xl">{r.titre ?? t.titre}</h2>}
-					{t.contenu && <div class="prose-forge mt-6"><PortableText value={t.contenu} /></div>}
+		<Section fond={fond} anchor={id} reglage={r} espacement="reduit" class={branche ? "relative isolate overflow-hidden" : undefined}>
+			{branche && <DessinBranche class="absolute top-0 right-2 -z-10 hidden w-28 lg:block" />}
+			<div class:list={["grid items-center gap-10 lg:gap-15", t.image && colonnes]}>
+				{t.image && (
+					<div class:list={[forme === "ovale" ? "mx-auto w-full max-w-[17.5rem] rounded-[9rem] bg-fond/80 p-3 lg:max-w-none lg:rounded-[13rem] lg:p-4" : forme === "portrait" ? "w-full rounded-carte bg-fond/70 p-2" : "w-full", !imageAGauche && "lg:order-2"]}>
+						<Image image={t.image} class:list={["w-full object-cover", forme === "ovale" ? "aspect-[3/4] rounded-[8.25rem] lg:rounded-[12rem]" : forme === "portrait" ? "aspect-[4/4.2] rounded-2xl lg:aspect-[4/5]" : "aspect-[4/3] rounded-carte"]} />
+					</div>
+				)}
+				<div>
+					{(r.surtitre ?? t.surtitre) && <p class="mb-4 text-xs font-bold tracking-[0.18em] text-bordeaux uppercase">{r.surtitre ?? t.surtitre}</p>}
+					{(r.titre ?? t.titre) && <h2 class="text-4xl md:text-5xl" set:html={titreRiche(r.titre ?? t.titre)} />}
+					{t.contenu && <div class="prose-forge mt-5 text-base!"><PortableText value={t.contenu} /></div>}
 					{t.bouton_label && <div class="mt-8"><Button href={t.bouton_url} label={t.bouton_label} /></div>}
+					<slot />
 				</div>
-				{t.image && <Image image={t.image} class="aspect-[4/3] w-full rounded-carte object-cover" />}
 			</div>
 		</Section>
 	)

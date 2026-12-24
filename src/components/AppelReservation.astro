@@ -1,0 +1,59 @@
+---
+/**
+ * Bloc vert « Réservez en trois instants » : les étapes à gauche, une carte avec le bouton à droite.
+ *   <AppelReservation section="accueil-reservation" />
+ * Contenu :
+ *   - titres, texte de la carte et bouton : admin › Textes de page › « accueil-reservation » ;
+ *   - étapes : admin › Étapes, parcours « reservation » ;
+ *   - horaires : Informations de l'entreprise ; infos pratiques : Gestion des réservations › Réglages.
+ */
+import { getSection } from "../lib/sections";
+import { titreRiche } from "../lib/titre";
+import { t } from "../lib/langue";
+import { PortableText } from "emdash/ui";
+import { getTexte } from "../modules/core/data";
+import { getEtapes } from "../modules/etapes/data";
+import { getInfos } from "../modules/infos/data";
+import { getReglages } from "../modules/reservation/data";
+import Section from "./ui/Section.astro";
+import Button from "./ui/Button.astro";
+import Icon from "./ui/Icon.astro";
+import { moduleActif } from "../lib/modules";
+
+if (!moduleActif("reservation")) return;
+
+interface Props { texte?: string; id?: string; section?: string }
+const { texte = "accueil-reservation", id, section } = Astro.props;
+const [txt, r, etapes, infos, reglages] = await Promise.all([getTexte(texte), getSection(section), moduleActif("etapes") ? getEtapes("reservation") : [], getInfos(), getReglages()]);
+---
+
+{
+	txt && reglages.ouvert && (
+		<Section fond="accent" anchor={id} reglage={r} class="relative isolate overflow-hidden" espacement="reduit">
+			<span class="absolute -top-24 -left-24 -z-10 size-64 rounded-full bg-secondaire/20 lg:size-80" aria-hidden="true" />
+			<div class="grid items-center gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+				<div>
+					{(r.surtitre ?? txt.surtitre) && <p class="mb-4 text-xs font-bold tracking-[0.18em] text-bordeaux uppercase">{r.surtitre ?? txt.surtitre}</p>}
+					<h2 class="text-4xl md:text-5xl" set:html={titreRiche(r.titre ?? txt.titre)} />
+					<ol class="mt-8 space-y-5" role="list">
+						{etapes.map((e, i) => (
+							<li class="flex items-center gap-4">
+								<span class="grid size-10 shrink-0 place-items-center rounded-full bg-rose font-titre text-xl font-bold text-rose-texte">{i + 1}</span>
+								<p><strong class="block font-semibold">{e.title}</strong><span class="text-[0.95rem] opacity-90">{e.description}</span></p>
+							</li>
+						))}
+					</ol>
+				</div>
+				<div class="creme rounded-[2rem] p-7 shadow-2xl shadow-black/25 md:p-9">
+					{txt.contenu && <div class="prose-forge text-base! [&_h3]:mt-0 [&_h3]:text-3xl"><PortableText value={txt.contenu} /></div>}
+					<ul class="mt-6 space-y-3 border-t border-rose pt-6 text-[0.95rem]" role="list">
+						{infos.horaires.map((h) => <li class="flex items-center gap-3"><Icon name="clock" class="size-5 shrink-0 text-primaire" /><span>{h.jours} · {h.heures}</span></li>)}
+						{reglages.lieuAffiche && <li class="flex items-center gap-3"><Icon name="pin" class="size-5 shrink-0 text-primaire" /><span>{reglages.lieuAffiche}</span></li>}
+						{reglages.infosPratiques.map((l) => <li class="flex items-center gap-3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0 text-primaire" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{l}</span></li>)}
+					</ul>
+					<Button href={txt.bouton_url || "/reservation"} label={txt.bouton_label || t("Choisir mon créneau")} icone="Fleur de lotus" class="mt-7 min-h-12 w-full" />
+				</div>
+			</div>
+		</Section>
+	)
+}

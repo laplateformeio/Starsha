@@ -1,0 +1,29 @@
+---
+/** Page « La praticienne ». Le contenu se modifie dans l'admin (l'en-tête de chaque composant dit où). */
+import { descriptionHero } from "../lib/seo";
+import { t } from "../lib/langue";
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/Hero.astro";
+import BlocAtouts from "../components/BlocAtouts.astro";
+import Lieu from "../components/Lieu.astro";
+import TexteImage from "../components/TexteImage.astro";
+import Atouts from "../components/Atouts.astro";
+import Etapes from "../components/Etapes.astro";
+import AppelAction from "../components/AppelAction.astro";
+import Vague from "../components/ui/Vague.astro";
+---
+
+<Layout title={t("La praticienne")} description={await descriptionHero("la-praticienne")}>
+	<Hero page="la-praticienne" forme="ovale" />
+	<Vague de="rose" vers="sauge" forme={1} />
+	<BlocAtouts parcours="ecoute" section="praticienne-ecoute" surtitre={t("Mon parcours")} titre={t("L’écoute avant *le geste*")} fond="secondaire" />
+	<Vague de="sauge" vers="fond" forme={2} />
+	<Lieu texte="praticienne-lieu" album="Le lieu" section="praticienne-lieu" />
+	<Vague de="fond" vers="surface" forme={3} />
+	<TexteImage texte="praticienne-table" section="praticienne-table" forme="portrait" imageAGauche branche fond="alterne">
+		<Atouts parcours="table" variante="liste" />
+	</TexteImage>
+	<Etapes section="praticienne-etapes" surtitre={t("Votre séance")} titre={t("Comment se passe *votre séance*")} intro={t("De la réservation au dernier souffle de détente, tout est pensé pour votre confort.")} branche={false} fond="alterne" />
+	<Vague de="surface" vers="fond" forme={1} />
+	<AppelAction texte="praticienne-appel" section="praticienne-appel" />
+</Layout>

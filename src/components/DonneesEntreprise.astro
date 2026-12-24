@@ -11,7 +11,10 @@ import { mediaUrl } from "../lib/media";
 interface Props { image?: string | null }
 const [infos, settings] = await Promise.all([getInfos(), getSiteSettings()]);
 const abs = (u: string | null) => (u ? new URL(u, Astro.url.origin).href : null);
-const json = donneesEntreprise(infos, {
+// Starsha reçoit chez elle : jamais la rue dans les données lues par Google, même si elle est remplie pour les mentions légales
+const quartier = [infos.codePostal, infos.ville].filter(Boolean).join(" ");
+const sansRue = { ...infos, adresse: "", adresseComplete: quartier, itineraireUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(quartier)}` };
+const json = donneesEntreprise(sansRue, {
 	siteUrl: Astro.url.origin,
 	nomSite: settings?.title ?? "",
 	logo: abs(mediaUrl(infos.logo)),

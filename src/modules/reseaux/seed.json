@@ -78,11 +78,11 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "Instagram",
-					"lien": "https://www.instagram.com/",
+					"lien": "https://www.instagram.com/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-1.jpg",
-							"alt": "Publication 1",
+							"alt": "Massage du bras à l’huile",
 							"filename": "publication-1.jpg"
 						}
 					},
@@ -97,11 +97,11 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "TikTok",
-					"lien": "https://www.tiktok.com/",
+					"lien": "https://www.tiktok.com/@starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-2.jpg",
-							"alt": "Publication 2",
+							"alt": "La pièce de massage",
 							"filename": "publication-2.jpg"
 						}
 					},
@@ -113,14 +113,14 @@
 				"slug": "publication-3",
 				"status": "published",
 				"data": {
-					"title": "[Titre de la photo]",
-					"type": "Photo",
+					"title": "[Titre de la vidéo]",
+					"type": "Vidéo",
 					"reseau": "Instagram",
-					"lien": "https://www.instagram.com/",
+					"lien": "https://www.instagram.com/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-3.jpg",
-							"alt": "Publication 3",
+							"alt": "Flacons d’huiles",
 							"filename": "publication-3.jpg"
 						}
 					},
@@ -135,11 +135,11 @@
 					"title": "[Titre de la vidéo]",
 					"type": "Vidéo",
 					"reseau": "Snapchat",
-					"lien": "https://www.snapchat.com/",
+					"lien": "https://www.snapchat.com/add/starbeautysritual",
 					"image": {
 						"$media": {
 							"file": "media/reseaux/publication-4.jpg",
-							"alt": "Publication 4",
+							"alt": "Starsha dans sa pièce de massage",
 							"filename": "publication-4.jpg"
 						}
 					},

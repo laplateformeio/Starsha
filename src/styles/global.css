@@ -1,5 +1,5 @@
 /*
- * Thème — La Forge, template site vitrine.
+ * Thème — Star Beauty's Ritual (base : template La Forge).
  *
  * Tout l'habillage visuel part de ces variables. Pour un nouveau client,
  * commencer par adapter les couleurs, polices et arrondis ci-dessous :
@@ -8,30 +8,56 @@
  */
 @import "tailwindcss";
 
+/* Polices hébergées sur le site (aucun appel à Google) */
+@font-face {
+	font-family: "DM Sans";
+	src: url("../assets/fonts/dm-sans.woff2") format("woff2");
+	font-weight: 100 1000;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Cormorant Garamond";
+	src: url("../assets/fonts/cormorant-garamond.woff2") format("woff2");
+	font-weight: 300 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Cormorant Garamond";
+	src: url("../assets/fonts/cormorant-garamond-italic.woff2") format("woff2");
+	font-weight: 300 700;
+	font-style: italic;
+	font-display: swap;
+}
+
 @theme {
 	/* Couleurs */
-	--color-fond: #fffdfa;
-	--color-texte: #1c1917;
-	--color-attenue: #57534e;
-	--color-surface: #f5f2ed;
-	--color-bordure: #e7e2da;
-	--color-primaire: #b4471f;
-	--color-primaire-fonce: #8f3616;
+	--color-fond: #faf6f1; /* crème */
+	--color-texte: #3a3836;
+	--color-attenue: #635d58;
+	--color-surface: #f7e8e6; /* rose très pâle */
+	--color-bordure: #e9dfd6;
+	--color-primaire: #4f6b4c; /* vert des boutons et des mots en italique */
+	--color-primaire-fonce: #3e563c;
 	--color-primaire-texte: #ffffff;
-	--color-secondaire: #d8c3a5; /* décorations, formes, fonds d'accompagnement */
-	--color-secondaire-texte: #1c1917;
-	--color-carte: #ffffff; /* cartes et encadrés */
-	--color-carte-texte: #1c1917;
-	--color-carte-attenue: #57534e;
-	--color-accent: #1f2a2e;
-	--color-accent-texte: #f5f2ed;
+	--color-secondaire: #a9c0a2; /* vert sauge des grandes sections */
+	--color-secondaire-texte: #2b2a28;
+	--color-carte: #ffffff;
+	--color-carte-texte: #3a3836;
+	--color-carte-attenue: #635d58;
+	--color-accent: #4f6b4c; /* pied de page, bloc réservation */
+	--color-accent-texte: #faf6f1;
+	/* Propres à Starsha (réglables aussi dans admin › Apparence du site, comme les autres) */
+	--color-rose: #f3dcdb; /* haut des pages */
+	--color-rose-texte: #3a3836;
+	--color-bordeaux: #8b4a46; /* petits titres en capitales */
+	--color-sauge-claire: #b9cdb3; /* nom du site sur le vert foncé */
 
 	/* Typographie */
-	--font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-	--font-titre: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+	--font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--font-titre: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 
 	/* Formes */
-	--radius-carte: 0.75rem;
+	--radius-carte: 1.5rem;
 	--radius-bouton: 999px;
 
 	/* Mise en page */
@@ -44,8 +70,23 @@
 		scroll-behavior: smooth;
 	}
 	h1, h2, h3, h4 {
-		@apply font-titre text-balance;
-		line-height: 1.15;
+		@apply font-titre font-medium text-balance;
+		line-height: 1.12;
+	}
+	/* Mots mis en avant dans un titre : italique vert (blanc rosé sur fond vert foncé) */
+	h1 em, h2 em, h3 em {
+		@apply text-primaire italic;
+	}
+	.fond-accent :is(h1, h2, h3) em {
+		@apply text-rose;
+	}
+	.fond-secondaire :is(h1, h2, h3) em {
+		color: inherit;
+	}
+	:root {
+		/* Texte sur le fond du site, gardé même dans une section colorée (classe « creme ») */
+		--color-texte-origine: var(--color-texte);
+		--color-bordeaux-origine: var(--color-bordeaux);
 	}
 	:focus-visible {
 		@apply outline-2 outline-offset-2 outline-primaire;
@@ -67,6 +108,24 @@
 		--color-attenue: color-mix(in srgb, var(--color-accent-texte) 75%, var(--color-accent));
 		--color-bordure: color-mix(in srgb, var(--color-accent-texte) 20%, var(--color-accent));
 	}
+	.fond-rose {
+		background-color: var(--color-rose);
+		color: var(--color-rose-texte);
+		--color-texte: var(--color-rose-texte);
+		--color-attenue: color-mix(in srgb, var(--color-rose-texte) 85%, var(--color-rose));
+		--color-bordure: color-mix(in srgb, var(--color-rose-texte) 14%, var(--color-rose));
+	}
+	/* Petits titres et mots en italique : la couleur du texte suffit sur le vert */
+	.fond-secondaire { --color-bordeaux: var(--color-secondaire-texte); }
+	.fond-accent { --color-bordeaux: var(--color-rose); }
+	/* Étiquettes et cartes crème posées sur une couleur */
+	.creme {
+		background-color: var(--color-fond);
+		color: var(--color-texte-origine);
+		--color-bordeaux: var(--color-bordeaux-origine);
+		--color-texte: var(--color-texte-origine);
+		--color-attenue: color-mix(in srgb, var(--color-texte-origine) 80%, var(--color-fond));
+	}
 	.fond-secondaire {
 		background-color: var(--color-secondaire);
 		color: var(--color-secondaire-texte);
@@ -77,6 +136,7 @@
 	.carte {
 		background-color: var(--color-carte);
 		color: var(--color-carte-texte);
+		--color-bordeaux: var(--color-bordeaux-origine);
 		--color-texte: var(--color-carte-texte);
 		--color-attenue: var(--color-carte-attenue);
 	}
@@ -117,7 +177,7 @@
 	.forge-form .ec-form {
 		--ec-form-gap: 1.25rem;
 		--ec-form-field-border: 1px solid var(--color-bordure);
-		--ec-form-field-radius: 0.5rem;
+		--ec-form-field-radius: 0.875rem;
 		--ec-form-field-padding: 0.75rem 1rem;
 		--ec-form-field-bg: var(--color-fond);
 		--ec-form-help-color: var(--color-attenue);

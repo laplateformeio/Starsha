@@ -36,6 +36,13 @@
 							"Fleur",
 							"Feuille",
 							"Pousse",
+							"Oreille (écoute)",
+							"Curseurs (sur mesure)",
+							"Vagues (douceur)",
+							"Table chauffée",
+							"Métro, train",
+							"Carte bancaire",
+							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
 							"Soleil",
@@ -89,6 +96,7 @@
 							"Calendrier",
 							"Horloge",
 							"Téléphone",
+							"Enveloppe",
 							"Message",
 							"Globe",
 							"Lieu",
@@ -108,7 +116,7 @@
 				},
 				{
 					"slug": "parcours",
-					"label": "Parcours (laisser « principal » — à changer seulement si le site a plusieurs suites d'étapes)",
+					"label": "Parcours — où s'affiche ce bloc : « principal » (Comment se passe votre séance), « reservation » (Réservez en trois instants), « ecoute » et « table » (page La praticienne), « produits » (page Les massages), « venue » et « reseaux » (page Contact)",
 					"type": "string",
 					"defaultValue": "principal",
 					"translatable": false
@@ -132,9 +140,9 @@
 				"slug": "etape-1",
 				"status": "published",
 				"data": {
-					"title": "Premier contact",
-					"description": "Vous nous expliquez votre projet par téléphone ou via le formulaire.",
-					"icone": "Téléphone",
+					"title": "Réservez en ligne",
+					"description": "Choisissez votre massage et votre créneau sur le site.",
+					"icone": "Calendrier",
 					"parcours": "principal",
 					"ordre": 1
 				}
@@ -144,9 +152,9 @@
 				"slug": "etape-2",
 				"status": "published",
 				"data": {
-					"title": "Visite et mesures",
-					"description": "Nous venons chez vous prendre les mesures et vous conseiller sur les matériaux.",
-					"icone": "Règle",
+					"title": "Recevez l’adresse",
+					"description": "Envoyée par e-mail dès la confirmation.",
+					"icone": "Enveloppe",
 					"parcours": "principal",
 					"ordre": 2
 				}
@@ -156,9 +164,9 @@
 				"slug": "etape-3",
 				"status": "published",
 				"data": {
-					"title": "Devis détaillé",
-					"description": "Vous recevez un devis clair, sans surprise, sous une semaine.",
-					"icone": "Coche",
+					"title": "Accueil et échange",
+					"description": "Une tisane, quelques questions : on adapte le massage à vos besoins.",
+					"icone": "Café",
 					"parcours": "principal",
 					"ordre": 3
 				}
@@ -168,23 +176,251 @@
 				"slug": "etape-4",
 				"status": "published",
 				"data": {
-					"title": "Fabrication à l'atelier",
-					"description": "Votre meuble est fabriqué sur mesure dans notre atelier.",
-					"icone": "Marteau",
+					"title": "Votre massage",
+					"description": "Un vrai moment de calme, rien que pour vous.",
+					"icone": "Fleur de lotus",
 					"parcours": "principal",
 					"ordre": 4
 				}
 			},
 			{
-				"id": "etape-5",
-				"slug": "etape-5",
+				"id": "resa-etape-1",
+				"slug": "reservation-1",
 				"status": "published",
 				"data": {
-					"title": "Pose et finitions",
-					"description": "Nous installons, ajustons et laissons tout propre derrière nous.",
-					"icone": "Maison",
-					"parcours": "principal",
-					"ordre": 5
+					"title": "Choisissez votre massage",
+					"description": "et le créneau qui vous convient, en ligne.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "resa-etape-2",
+				"slug": "reservation-2",
+				"status": "published",
+				"data": {
+					"title": "Recevez la confirmation",
+					"description": "avec l’adresse exacte, par e-mail.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "resa-etape-3",
+				"slug": "reservation-3",
+				"status": "published",
+				"data": {
+					"title": "Détendez-vous",
+					"description": "un temps d’échange, puis un vrai moment pour vous.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "ecoute-1",
+				"slug": "ecoute-1",
+				"status": "published",
+				"data": {
+					"title": "Un temps d’écoute",
+					"description": "Quelques minutes d’échange pour parler de vos tensions, de vos envies et de ce que vous préférez éviter.",
+					"icone": "Oreille (écoute)",
+					"parcours": "ecoute",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "ecoute-2",
+				"slug": "ecoute-2",
+				"status": "published",
+				"data": {
+					"title": "Un massage sur mesure",
+					"description": "La pression, le rythme et les huiles s’adaptent à vous, pas l’inverse.",
+					"icone": "Curseurs (sur mesure)",
+					"parcours": "ecoute",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "ecoute-3",
+				"slug": "ecoute-3",
+				"status": "published",
+				"data": {
+					"title": "Une présence bienveillante",
+					"description": "Aucun jugement, aucune obligation de parler : ici, vous avancez à votre rythme.",
+					"icone": "Cœur",
+					"parcours": "ecoute",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "table-1",
+				"slug": "table-1",
+				"status": "published",
+				"data": {
+					"title": "Une table chauffée",
+					"description": "Une chaleur douce sous vous, pour que les muscles se relâchent plus vite, même en plein hiver.",
+					"icone": "Table chauffée",
+					"parcours": "table",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "table-2",
+				"slug": "table-2",
+				"status": "published",
+				"data": {
+					"title": "Du linge en coton doux",
+					"description": "Draps et serviettes propres pour chaque séance, agréables au toucher.",
+					"icone": "Vagues (douceur)",
+					"parcours": "table",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "table-3",
+				"slug": "table-3",
+				"status": "published",
+				"data": {
+					"title": "Des huiles végétales bio",
+					"description": "Choisies avec vous en début de séance, selon votre peau et vos envies du jour.",
+					"icone": "Goutte",
+					"parcours": "table",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "table-4",
+				"slug": "table-4",
+				"status": "published",
+				"data": {
+					"title": "Un calme préservé",
+					"description": "Une pièce réservée au massage, une lumière tamisée et une seule personne reçue à la fois.",
+					"icone": "Lune",
+					"parcours": "table",
+					"ordre": 4
+				}
+			},
+			{
+				"id": "produits-1",
+				"slug": "produits-1",
+				"status": "published",
+				"data": {
+					"title": "Huiles végétales bio",
+					"description": "Amande douce, jojoba, abricot… Nourrissantes, elles laissent la peau douce sans film gras.",
+					"icone": "Goutte",
+					"parcours": "produits",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "produits-2",
+				"slug": "produits-2",
+				"status": "published",
+				"data": {
+					"title": "Des outils naturels",
+					"description": "Bois, pierre : des matières nobles, nettoyées et désinfectées après chaque passage.",
+					"icone": "Pousse",
+					"parcours": "produits",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "produits-3",
+				"slug": "produits-3",
+				"status": "published",
+				"data": {
+					"title": "Adapté à vous",
+					"description": "Peau sensible, envie d’un parfum ou au contraire d’un soin neutre : on choisit ensemble.",
+					"icone": "Cœur",
+					"parcours": "produits",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "venue-1",
+				"slug": "venue-1",
+				"status": "published",
+				"data": {
+					"title": "Accès",
+					"description": "Métro Périer ou Rond-Point du Prado, à 5 min à pied. Stationnement facile à proximité.",
+					"icone": "Métro, train",
+					"parcours": "venue",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "venue-2",
+				"slug": "venue-2",
+				"status": "published",
+				"data": {
+					"title": "Arrivée",
+					"description": "Prévoyez d’arriver à l’heure : le temps d’échange fait partie de la séance.",
+					"icone": "Horloge",
+					"parcours": "venue",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "venue-3",
+				"slug": "venue-3",
+				"status": "published",
+				"data": {
+					"title": "Annulation",
+					"description": "Merci de prévenir au moins 24 h à l’avance en cas d’empêchement.",
+					"icone": "Calendrier",
+					"parcours": "venue",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "venue-4",
+				"slug": "venue-4",
+				"status": "published",
+				"data": {
+					"title": "Paiement",
+					"description": "Sur place : espèces, carte bancaire ou virement. Cartes cadeaux sur demande.",
+					"icone": "Carte bancaire",
+					"parcours": "venue",
+					"ordre": 4
+				}
+			},
+			{
+				"id": "reseaux-1",
+				"slug": "reseaux-1",
+				"status": "published",
+				"data": {
+					"title": "Instagram",
+					"description": "Les photos du lieu, les soins en images et les annonces importantes.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "reseaux-2",
+				"slug": "reseaux-2",
+				"status": "published",
+				"data": {
+					"title": "TikTok",
+					"description": "Des vidéos courtes pour découvrir les gestes, les outils et l’ambiance des séances.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "reseaux-3",
+				"slug": "reseaux-3",
+				"status": "published",
+				"data": {
+					"title": "Snapchat",
+					"description": "Les coulisses au quotidien et les disponibilités de dernière minute.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
+					"ordre": 3
 				}
 			}
 		]

@@ -1,13 +1,21 @@
 ---
+/** Page « Contact ». Le contenu se modifie dans l'admin (l'en-tête de chaque composant dit où). */
+import { descriptionHero } from "../lib/seo";
 import { t } from "../lib/langue";
 import Layout from "../layouts/Layout.astro";
-import TitrePage from "../components/TitrePage.astro";
+import Hero from "../components/Hero.astro";
 import Contact from "../components/Contact.astro";
-import Horaires from "../components/Horaires.astro";
+import CartesReseaux from "../components/CartesReseaux.astro";
+import BlocAtouts from "../components/BlocAtouts.astro";
+import Vague from "../components/ui/Vague.astro";
 ---
 
-<Layout title={t("Contact")} description={t("Téléphone, adresse, horaires et formulaire de contact : écrivez-nous ou passez nous voir, nous vous répondons rapidement.")}>
-	<TitrePage titre={t("Contact")} />
-	<Contact section="contact-formulaire" />
-	<Horaires section="contact-horaires" titre={t("Horaires d'ouverture")} fond="alterne" />
+<Layout title={t("Contact")} description={await descriptionHero("contact")}>
+	<Hero page="contact" />
+	<Vague de="rose" vers="fond" forme={2} />
+	<Contact section="contact-formulaire" encadre />
+	<Vague de="fond" vers="rose" forme={3} />
+	<CartesReseaux section="contact-reseaux" surtitre={t("Les réseaux")} titre={t("Suivez-moi *en coulisses*")} intro={t("Nouveautés, créneaux libérés à la dernière minute et petits moments de douceur : c’est sur les réseaux que tout se passe.")} fond="rose" />
+	<Vague de="rose" vers="sauge" forme={1} />
+	<BlocAtouts parcours="venue" variante="colonnes" section="contact-venue" surtitre={t("Infos pratiques")} titre={t("Avant *votre venue*")} align="centre" fond="secondaire" />
 </Layout>

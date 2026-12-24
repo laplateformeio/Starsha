@@ -1,0 +1,86 @@
+---
+/**
+ * Tous les soins en détail : photo, description, durée, prix, ustensiles et produits.
+ * Contenu : admin › Prestations réservables (la même liste que la réservation).
+ * Liens directs : /les-massages#pour-lui ouvre l'onglet, /les-massages#elle-visage va au soin.
+ */
+import type { ImageValue } from "emdash";
+import { lien, t } from "../lib/langue";
+import { getSection } from "../lib/sections";
+import { ancreSoin, getSoinsParPublic, titreSoin } from "../lib/soins";
+import { Image } from "emdash/ui";
+import Section from "./ui/Section.astro";
+import Onglets from "./ui/Onglets.astro";
+interface Props { fond?: string; id?: string; section?: string }
+const { fond, id = "massages", section } = Astro.props;
+const [onglets, r] = await Promise.all([getSoinsParPublic(), getSection(section)]);
+---
+
+{
+	onglets.length > 0 && (
+		<Section fond={fond} anchor={id} reglage={r} espacement="reduit">
+			<div data-massages>
+				<Onglets onglets={onglets.map((o) => o.nom)} libelle={t("Pour qui ?")} verts={[t("Pour lui")]}>
+					{onglets.map(({ code, nom, soins }) => (
+						<ul class="mx-auto grid max-w-[58rem] gap-6 md:gap-9" role="list" data-onglet={nom} id={`pour-${code}`}>
+							{soins.map((s, i) => {
+								const infos = [t("{n} min", { n: s.duree }), s.prix].filter(Boolean).join(" · ");
+								const listes = [
+									{ titre: t("Ustensiles"), elements: s.ustensiles, style: "bg-secondaire/25" },
+									{ titre: t("Produits"), elements: s.produits, style: "bg-rose text-rose-texte" },
+								].filter((l) => l.elements.length > 0);
+								return (
+									<li id={ancreSoin(code, s)} class:list={["carte grid scroll-mt-28 items-center gap-6 rounded-[2rem] border border-bordure p-4 shadow-sm md:gap-9 md:p-6", s.image && (i % 2 ? "md:grid-cols-[1.4fr_1fr]" : "md:grid-cols-[1fr_1.4fr]")]}>
+										{s.image && <Image image={s.image as ImageValue} class:list={["aspect-[4/3] w-full rounded-3xl object-cover md:h-full md:min-h-64", i % 2 && "md:order-2"]} />}
+										<div class="px-2 pb-2 md:px-0 md:py-1">
+											{s.accroche && <p class="mb-2 text-xs font-semibold tracking-[0.16em] text-bordeaux uppercase">{s.accroche}</p>}
+											<h2 class="text-[2rem] leading-tight md:text-4xl" set:html={titreSoin(s.titre)} />
+											{s.description && <p class="mt-3 text-attenue">{s.description}</p>}
+											<div class="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+												<p class="font-bold">{infos}</p>
+												<a href={`${lien("/reservation")}?prestation=${encodeURIComponent(s.slug)}`} class="py-2 font-semibold underline-offset-4 hover:text-primaire hover:underline" aria-label={t("Réserver ce soin : {nom}", { nom: s.titre })}>
+													{t("Réserver ce soin")} <span aria-hidden="true">→</span>
+												</a>
+											</div>
+											{listes.length > 0 && (
+												<div class="mt-3 grid gap-5 border-t border-bordure pt-4 sm:grid-cols-2">
+													{listes.map((l) => (
+														<div>
+															<h3 class="font-sans text-xs font-semibold tracking-[0.16em] text-attenue uppercase">{l.titre}</h3>
+															<ul class="mt-2.5 flex flex-wrap gap-2" role="list">
+																{l.elements.map((e) => <li class:list={["rounded-bouton px-3.5 py-1 text-sm", l.style]}>{e}</li>)}
+															</ul>
+														</div>
+													))}
+												</div>
+											)}
+										</div>
+									</li>
+								);
+							})}
+						</ul>
+					))}
+				</Onglets>
+			</div>
+		</Section>
+	)
+}
+
+<script>
+	const bloc = document.querySelector<HTMLElement>("[data-massages]");
+	// Les raccourcis du haut de page suivent l'onglet affiché
+	const suivre = (onglet: string) =>
+		document.querySelectorAll<HTMLElement>("[data-raccourcis]").forEach((n) => (n.hidden = n.dataset.raccourcis !== onglet));
+	bloc?.addEventListener("onglet-change", (e) => suivre((e as CustomEvent).detail.onglet));
+	// Lien vers un soin (ou un onglet) de l'onglet caché : on l'ouvre d'abord
+	const ouvrirAncre = () => {
+		const cible = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+		const panneau = cible?.closest<HTMLElement>("[data-onglet]");
+		if (!cible || !panneau || !bloc?.contains(cible)) return;
+		if (panneau.hidden) [...bloc.querySelectorAll<HTMLButtonElement>("[role=tab]")].find((b) => b.dataset.valeur === panneau.dataset.onglet)?.click();
+		(cible === panneau ? bloc : cible).scrollIntoView();
+	};
+	window.addEventListener("hashchange", ouvrirAncre);
+	// Après la mise en place des onglets (autre script de la page)
+	window.addEventListener("load", ouvrirAncre);
+</script>

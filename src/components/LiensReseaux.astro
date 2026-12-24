@@ -1,0 +1,28 @@
+---
+/**
+ * Ronds « Instagram, TikTok, Snapchat… » : liens saisis dans admin › Informations de l'entreprise.
+ *   <LiensReseaux reseaux={infos.reseaux} />                      contour clair (pied de page vert)
+ *   <LiensReseaux reseaux={infos.reseaux} variante="plein" />     rond crème (sur le rose)
+ * Icônes : simple-icons (src/assets/reseaux) ; réseau sans icône = son nom.
+ */
+import { t } from "../lib/langue";
+import { iconeReseau } from "../lib/reseaux";
+import type { Infos } from "../modules/infos/data";
+interface Props { reseaux: Infos["reseaux"]; variante?: "contour" | "plein"; class?: string }
+const { reseaux, variante = "contour", class: className } = Astro.props;
+const style = { contour: "border-[1.5px] border-current hover:bg-accent-texte hover:text-accent", plein: "bg-fond text-primaire hover:bg-primaire hover:text-primaire-texte" }[variante];
+---
+
+{
+	reseaux.length > 0 && (
+		<ul class:list={["flex flex-wrap gap-3", className]} role="list">
+			{reseaux.map((r) => (
+				<li>
+					<a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={t("{reseau} (nouvel onglet)", { reseau: r.label })} class:list={["grid h-11 min-w-11 place-items-center rounded-full transition-colors", style]}>
+						{iconeReseau(r.reseau) ? <Fragment set:html={iconeReseau(r.reseau)} /> : <span class="px-4 text-sm font-semibold">{r.label}</span>}
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}

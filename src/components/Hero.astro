@@ -1,55 +1,75 @@
 ---
 /**
- * En-tête de page (titre principal en <h1>).
- * Contenu : admin › En-têtes de page › fiche `page`.
- *   <Hero page="accueil" />
- * Avec image : image en fond. Sans image : en-tête simple sur fond clair.
+ * Haut de page sur fond rose (titre principal en <h1>).
+ * Contenu : admin › En-têtes de page › fiche `page` (dans le titre, *mots entre étoiles* = italique vert).
+ *   <Hero page="accueil" reseaux etiquette="Huiles végétales bio" />
+ * fond="accent" : bandeau vert foncé (page de réservation), avec de la place en bas pour le formulaire.
+ * Avec image : texte à gauche, photo à droite (forme="arche" ou "ovale"). Sans image : texte centré.
  */
+import { t } from "../lib/langue";
 import { Image } from "emdash/ui";
 import { toParagraphs } from "../lib/text";
+import { titreRiche } from "../lib/titre";
 import { getHero } from "../modules/sections/data";
+import { getInfos } from "../modules/infos/data";
 import Button from "./ui/Button.astro";
+import IconeChoisie from "./ui/IconeChoisie.astro";
+import DessinBranche from "./DessinBranche.astro";
+import LiensReseaux from "./LiensReseaux.astro";
 import { moduleActif } from "../lib/modules";
 
 // Module « sections » éteint (forge.config.json › actifs, ou MODULE_SECTIONS=false dans .env) : rien n'est affiché
 if (!moduleActif("sections")) return;
 
-interface Props { page: string; id?: string }
-const { page, id } = Astro.props;
-const h = await getHero(page);
+interface Props { page: string; id?: string; reseaux?: boolean; etiquette?: string; forme?: "arche" | "ovale"; fond?: "rose" | "accent" }
+const { page, id, reseaux = false, etiquette, forme = "arche", fond = "rose" } = Astro.props;
+const [h, infos] = await Promise.all([getHero(page), getInfos()]);
+const suivre = reseaux && infos.reseaux.length > 0;
 ---
 
 {
-	h &&
-		(h.image ? (
-			<section id={id} class="relative isolate overflow-hidden bg-accent text-white">
-				<Image image={h.image} class="absolute inset-0 -z-10 h-full w-full object-cover" loading="eager" fetchpriority="high" />
-				<div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
-				<div class="conteneur flex min-h-[70vh] flex-col justify-center py-24">
-					<div class="max-w-2xl">
-						{h.surtitre && <p class="mb-4 text-sm font-semibold tracking-wider uppercase opacity-90">{h.surtitre}</p>}
-						<h1 class="text-4xl md:text-6xl">{h.titre}</h1>
-						{toParagraphs(h.sous_titre).map((p) => <p class="mt-6 text-lg opacity-90 md:text-xl">{p}</p>)}
-						<div class="mt-10 flex flex-wrap gap-4">
-							<Button href={h.bouton_url} label={h.bouton_label} />
-							<Button href={h.bouton2_url} label={h.bouton2_label} variante="secondaire" />
-						</div>
-					</div>
-				</div>
-			</section>
-		) : (
-			<section id={id} class="border-b border-bordure bg-surface py-16 md:py-24">
-				<div class="conteneur max-w-3xl">
-					{h.surtitre && <p class="mb-4 text-sm font-semibold tracking-wider text-primaire uppercase">{h.surtitre}</p>}
-					<h1 class="text-4xl md:text-5xl">{h.titre}</h1>
-					{toParagraphs(h.sous_titre).map((p) => <p class="mt-6 text-lg text-attenue">{p}</p>)}
+	h && (
+		<section id={id} class:list={["relative isolate overflow-hidden", fond === "accent" ? "fond-accent pb-24 md:pb-28" : "fond-rose"]}>
+			{fond === "accent" && <span class="absolute -top-24 -left-24 -z-10 size-64 rounded-full bg-secondaire/20 lg:-left-12 lg:size-80" aria-hidden="true" />}
+			{h.image && <DessinBranche class="absolute top-1 -right-3 -z-10 w-24 lg:right-auto lg:left-4 lg:w-28" />}
+			<div class:list={["conteneur pt-10 pb-12 lg:pt-14 lg:pb-16", h.image ? "grid items-center gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-14" : "max-w-3xl text-center lg:pt-18"]}>
+				<div>
+					{h.surtitre && <p class="mb-5 text-xs font-bold tracking-[0.18em] text-bordeaux uppercase">{h.surtitre}</p>}
+					<h1 class="text-[2.7rem] sm:text-5xl lg:text-[4rem]" set:html={titreRiche(h.titre)} />
+					{toParagraphs(h.sous_titre).map((p) => <p class:list={["mt-6 leading-relaxed text-attenue lg:text-[1.05rem]", !h.image && "mx-auto max-w-xl"]}>{p}</p>)}
 					{(h.bouton_label || h.bouton2_label) && (
-						<div class="mt-10 flex flex-wrap gap-4">
-							<Button href={h.bouton_url} label={h.bouton_label} />
-							<Button href={h.bouton2_url} label={h.bouton2_label} variante="secondaire" />
+						<div class:list={["mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap", !h.image && "sm:justify-center"]}>
+							<Button href={h.bouton_url} label={h.bouton_label} icone="Fleur de lotus" class="min-h-12" />
+							<Button href={h.bouton2_url} label={h.bouton2_label} variante="secondaire" class="min-h-12" />
+						</div>
+					)}
+					<slot />
+					{suivre && (
+						<div class:list={["mt-6 flex flex-wrap items-center gap-3", !h.image && "justify-center"]}>
+							<p class="text-sm text-attenue">{t("Suivez-moi")}</p>
+							<LiensReseaux reseaux={infos.reseaux} variante="plein" />
 						</div>
 					)}
 				</div>
-			</section>
-		))
+				{h.image && forme === "ovale" && (
+					<div class="mx-auto w-full max-w-[17.5rem] rounded-[9rem] bg-fond/70 p-3 lg:max-w-[24rem] lg:rounded-[12rem] lg:p-4">
+						<Image image={h.image} class="aspect-[3/4] w-full rounded-[8.25rem] object-cover lg:rounded-[11rem]" loading="eager" fetchpriority="high" />
+					</div>
+				)}
+				{h.image && forme === "arche" && (
+					<div class="relative mx-auto w-full max-w-[21rem] lg:max-w-none">
+						<span class="absolute -top-6 -right-6 -z-10 aspect-square w-[66%] rounded-full bg-secondaire/60 lg:-right-10" aria-hidden="true" />
+						<span class="absolute -bottom-3 -left-7 -z-10 aspect-square w-[52%] rounded-full bg-fond/50" aria-hidden="true" />
+						<Image image={h.image} class="aspect-[4/5] w-full rounded-t-full object-cover" loading="eager" fetchpriority="high" />
+						{etiquette && (
+							<p class="creme absolute bottom-4 left-5 flex items-center gap-2 rounded-bouton px-5 py-2.5 text-sm font-medium shadow-md">
+								<IconeChoisie nom="Feuille" class="size-4 text-primaire" />
+								{etiquette}
+							</p>
+						)}
+					</div>
+				)}
+			</div>
+		</section>
+	)
 }
