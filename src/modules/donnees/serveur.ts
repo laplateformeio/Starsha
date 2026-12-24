@@ -71,7 +71,9 @@ async function soumissionsDe(adresse: string): Promise<Soumission[]> {
 			.select(["id", "data", "created_at"])
 			.where("plugin_id", "=", "emdash-forms")
 			.where("collection", "=", "submissions")
-			.where((eb: any) => eb(eb.fn("lower", ["data"]), "like", `%${adresse.replace(/[%_]/g, "")}%`))
+			// Pré-filtre large : % et _ (jokers de LIKE) remplacés par _ (= un caractère quelconque),
+			// pour que lea_martin@… soit trouvée ; la vérification exacte ci-dessous écarte le reste
+			.where((eb: any) => eb(eb.fn("lower", ["data"]), "like", `%${adresse.replace(/[%_]/g, "_")}%`))
 			.execute();
 		return lignes
 			.map((l) => ({ l, d: JSON.parse(l.data) }))
@@ -110,7 +112,7 @@ async function supprimer(collection: string, id: string) {
 	return Boolean(res?.success);
 }
 
-export type Bilan = { supprimes: Record<string, number>; conserves: Record<string, number>; messages: number; erreurs: number; outils: string[] };
+export type Bilan = { supprimes: Record<string, number>; conserves: Record<string, number>; messages: number; erreurs: number; outils: string[]; outilEchec?: string };
 
 /** Outil de newsletter (Brevo, Resend) du module newsletter, s'il est présent et configuré */
 const modulesNewsletter = import.meta.glob<{ outilNewsletter: () => { nom: string; supprimer: (a: { email: string }) => Promise<void> } | null }>("../newsletter/outils.ts");
@@ -137,12 +139,15 @@ export async function effacer(email: string, supprimerMessage?: (id: string) => 
 				await outil.supprimer({ email: email.trim().toLowerCase() });
 				bilan.outils.push(outil.nom);
 			} catch (err) {
+				// L'abonné est gardé sur le site : sinon on ne pourrait plus réessayer de l'effacer dans l'outil
 				console.error("[données] contact non effacé dans l'outil de newsletter :", err);
 				bilan.erreurs++;
+				bilan.outilEchec = outil.nom;
 			}
 		}
 	}
 	for (const { stock, lignes } of stocks) {
+		if (stock.collection === "abonnes" && bilan.outilEchec) continue;
 		for (const l of lignes) {
 			try {
 				if (stock.conserver) {
@@ -168,7 +173,8 @@ export async function effacer(email: string, supprimerMessage?: (id: string) => 
  * Nettoyage automatique (tâche de chaque nuit) : supprime définitivement
  *  - les fiches plus anciennes que la durée réglée (date du rendez-vous, de l'événement, du paiement) ;
  *  - les abonnés désinscrits ;
- *  - les fiches de ces rubriques mises à la corbeille depuis plus de 30 jours.
+ *  - les fiches de ces rubriques mises à la corbeille depuis plus de 30 jours (sauf les paiements,
+ *    gardés 10 ans même à la corbeille).
  * Les messages des formulaires sont nettoyés par le plugin Formulaires (durée réglée sur chaque formulaire).
  */
 export async function purger(maintenant = new Date()): Promise<Record<string, number>> {
@@ -190,7 +196,8 @@ export async function purger(maintenant = new Date()): Promise<Record<string, nu
 					condition
 						? eb.and([eb(colonne, "<", limite), eb(condition.colonne, "=", condition.valeur)])
 						: eb.and([eb(colonne, "<", limite), eb(colonne, "!=", "")]),
-					eb.and([eb("deleted_at", "is not", null), eb("deleted_at", "<", corbeille)]),
+					// Corbeille vidée après 30 jours, sauf pour ce qui doit être gardé (paiements : 10 ans)
+					...(stock.conserver ? [] : [eb.and([eb("deleted_at", "is not", null), eb("deleted_at", "<", corbeille)])]),
 				]),
 			);
 		const lignes: Ligne[] = await requete.execute();
@@ -205,12 +212,12 @@ export async function purger(maintenant = new Date()): Promise<Record<string, nu
 	return total;
 }
 
-/** Durée de conservation des messages de chaque formulaire (réglée dans l'admin › Forms) */
-export async function dureesFormulaires(): Promise<{ nom: string; jours: number }[]> {
+/** Durée de conservation des messages de chaque formulaire (réglée dans l'admin › Forms), avec son slug (« contact », « devis ») */
+export async function dureesFormulaires(): Promise<{ slug: string; nom: string; jours: number }[]> {
 	try {
 		const r = db();
 		const lignes: Ligne[] = await r.db.selectFrom("_plugin_storage" as any).select(["data"]).where("plugin_id", "=", "emdash-forms").where("collection", "=", "forms").execute();
-		return lignes.map((l) => JSON.parse(l.data)).map((f) => ({ nom: String(f?.name ?? ""), jours: Number(f?.settings?.retentionDays) || 0 }));
+		return lignes.map((l) => JSON.parse(l.data)).map((f) => ({ slug: String(f?.slug ?? ""), nom: String(f?.name ?? ""), jours: Number(f?.settings?.retentionDays) || 0 }));
 	} catch {
 		return [];
 	}

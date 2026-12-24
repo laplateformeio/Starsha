@@ -201,8 +201,11 @@ export async function envoyerRappels(ctx: Ctx, maintenant = Date.now()) {
 			await ctx.content.update("reservations", r.id, { rappel_envoye: true });
 			continue;
 		}
-		if (await prevenirVisiteur(ctx, d, "Rappel", r.slug)) envoyes++;
-		await ctx.content.update("reservations", r.id, { rappel_envoye: true });
+		// Coché seulement si l'e-mail est parti : en cas de panne, nouvel essai à l'heure suivante
+		if (await prevenirVisiteur(ctx, d, "Rappel", r.slug)) {
+			envoyes++;
+			await ctx.content.update("reservations", r.id, { rappel_envoye: true });
+		}
 	}
 	return envoyes;
 }
@@ -222,6 +225,17 @@ const lienFiche = (r: Fiche, label: string, appearance?: "primary" | "secondary"
 	label,
 	target: { kind: "content", collection: "reservations", id: r.id },
 	...(appearance ? { appearance } : {}),
+});
+
+const estPayee = (d: Donnees) => ["Payé", "Acompte payé"].includes(texte(d.paiement));
+
+/** Fenêtre « Annuler ce rendez-vous ? » (avec le montant remboursé si la réservation a été payée en ligne) */
+const confirmationAnnulation = (d: Donnees, quand: string) => ({
+	title: "Annuler ce rendez-vous ?",
+	text: `${texte(d.nom)} — ${quand}. Le visiteur recevra un e-mail d'annulation.${estPayee(d) ? ` Son paiement en ligne (${euros(Math.round(Number(d.montant_paye) * 100))}) sera remboursé.` : ""}`,
+	confirm: estPayee(d) ? "Annuler et rembourser" : "Annuler le rendez-vous",
+	deny: "Retour",
+	style: "danger",
 });
 
 /** Réservations en attente, à venir : Confirmer / Annuler sur chaque ligne */
@@ -264,7 +278,7 @@ function ongletAValider(enAttente: Fiche[], mode: Mode): Bloc[] {
 						label: "Annuler",
 						style: "danger",
 						value: r.id,
-						confirm: { title: "Annuler ce rendez-vous ?", text: `${texte(d.nom)} — ${quand}. Le visiteur recevra un e-mail d'annulation.${["Payé", "Acompte payé"].includes(texte(d.paiement)) ? ` Son paiement en ligne (${euros(Math.round(Number(d.montant_paye) * 100))}) sera remboursé.` : ""}`, confirm: "Annuler le rendez-vous", deny: "Retour", style: "danger" },
+						confirm: confirmationAnnulation(d, quand),
 					},
 					voir: lienFiche(r, "Ouvrir"),
 				};
@@ -295,7 +309,10 @@ function ongletPlanning(reservations: Fiche[], decalage: number): Bloc[] {
 	return [
 		navigation,
 		{ type: "header", text: titre },
-		{ type: "context", text: `${semaine.length} rendez-vous (les annulés ne sont pas affichés).` },
+		{
+			type: "context",
+			text: `${semaine.length} rendez-vous (les annulés ne sont pas affichés). Pour annuler un rendez-vous, utilisez le bouton « Annuler » : le visiteur est prévenu et, s'il a payé en ligne, remboursé automatiquement (changer le statut dans la fiche ne rembourse pas).`,
+		},
 		...parJour.flatMap(({ jour, rdv }) => {
 			const nomJour = formatJour(jour, { weekday: "long", day: "numeric", month: "long" });
 			const libelle = `${nomJour.charAt(0).toUpperCase()}${nomJour.slice(1)}${jour === aujourdhui ? " — aujourd'hui" : ""}`;
@@ -310,6 +327,7 @@ function ongletPlanning(reservations: Fiche[], decalage: number): Bloc[] {
 						{ key: "nom", label: "Nom" },
 						{ key: "prestation", label: "Prestation" },
 						{ key: "statut", label: "Statut", format: "badge" },
+						{ key: "annuler", label: "Annuler", format: "element" },
 						{ key: "voir", label: "Fiche", format: "element" },
 					],
 					rows: rdv.map((r) => ({
@@ -317,6 +335,18 @@ function ongletPlanning(reservations: Fiche[], decalage: number): Bloc[] {
 						nom: texte(r.data.nom),
 						prestation: [texte(r.data.prestation_nom), texte(r.data.lieu), paiementCourt(r.data)].filter(Boolean).join(" · "),
 						statut: texte(r.data.statut) === "En attente" ? "À confirmer" : "Confirmé",
+						// Rendez-vous à venir (ou du jour) : annulation, avec remboursement s'il a été payé en ligne
+						annuler:
+							jour >= aujourdhui
+								? {
+										type: "button",
+										action_id: "annuler_planning",
+										label: estPayee(r.data) ? "Annuler et rembourser" : "Annuler",
+										style: "danger",
+										value: `${r.id}|${decalage}`,
+										confirm: confirmationAnnulation(r.data, `${formatJour(jour, { weekday: "short", day: "numeric", month: "short" })} · ${heureCourte(texte(r.data.heure) || "00:00")}`),
+									}
+								: { type: "context", text: "—" },
 						voir: lienFiche(r, "Ouvrir"),
 					})),
 				},
@@ -676,6 +706,12 @@ export function createPlugin() {
 						if (action.type === "block_action" && (action.action_id === "confirmer" || action.action_id === "annuler")) {
 							const toast = await changerStatut(ctx, String(action.value ?? ""), action.action_id === "confirmer" ? "Confirmée" : "Annulée");
 							return { blocks: await page(ctx, { onglet: 0 }), toast };
+						}
+						if (action.type === "block_action" && action.action_id === "annuler_planning") {
+							// valeur « <id>|<semaine affichée> » : on revient sur la même semaine du planning
+							const [id = "", semaine = "0"] = String(action.value ?? "").split("|");
+							const toast = await changerStatut(ctx, id, "Annulée");
+							return { blocks: await page(ctx, { onglet: 1, semaine: Math.max(-520, Math.min(520, Math.round(Number(semaine) || 0))) }), toast };
 						}
 						if (action.type === "block_action" && action.action_id === "semaine") {
 							const semaine = Math.max(-520, Math.min(520, Math.round(Number(action.value) || 0)));

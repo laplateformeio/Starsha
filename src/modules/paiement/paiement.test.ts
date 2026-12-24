@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adresseLivraison, centimes, lireStock, natureDe, venteDe } from "./logique";
+import { aEnvoyer, adresseLivraison, centimes, colisPaye, lireStock, natureDe, venteDe } from "./logique";
 
 describe("module paiement", () => {
 	it("convertit les prix en centimes", () => {
@@ -28,5 +28,18 @@ describe("module paiement", () => {
 		expect(adresseLivraison({ collected_information: { shipping_details: { name: "Léa Martin", address: adresse } } })).toBe("Léa Martin\n3 rue des Lilas\n13001 Marseille\nFR");
 		expect(adresseLivraison({ shipping_details: { name: "Léa", address: adresse } })).toContain("13001 Marseille");
 		expect(adresseLivraison({})).toBe("");
+	});
+	it("liste les colis à envoyer : achats et box d'abonnement payés", () => {
+		const adresse = "Léa Martin\n3 rue des Lilas\n75011 Paris";
+		expect(aEnvoyer({ type: "Achat", statut: "Payé", adresse_livraison: adresse })).toBe(true);
+		expect(aEnvoyer({ type: "Achat", statut: "Payé", adresse_livraison: adresse, envoye: 1 })).toBe(false);
+		expect(aEnvoyer({ type: "Achat", statut: "Remboursé", adresse_livraison: adresse })).toBe(false);
+		expect(aEnvoyer({ type: "Achat", statut: "Payé", adresse_livraison: "" })).toBe(false);
+		// box : première échéance et renouvellements
+		expect(aEnvoyer({ type: "Abonnement", statut: "Abonnement actif", adresse_livraison: adresse })).toBe(true);
+		expect(aEnvoyer({ type: "Abonnement", statut: "Payé (renouvellement)", adresse_livraison: adresse })).toBe(true);
+		expect(colisPaye({ type: "Abonnement", statut: "Abonnement résilié", adresse_livraison: adresse })).toBe(true);
+		// abonnement à un service (sans livraison)
+		expect(aEnvoyer({ type: "Abonnement", statut: "Abonnement actif", adresse_livraison: "" })).toBe(false);
 	});
 });

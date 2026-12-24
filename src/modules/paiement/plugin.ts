@@ -2,7 +2,7 @@
  * Plugin « Paiements » (module paiement).
  *
  * Page « Gestion des paiements » de l'admin (dossier Boutique) :
- *   - onglet « À envoyer » : objets payés à expédier (bouton « Envoyé » : le client reçoit un e-mail) ;
+ *   - onglet « À envoyer » : objets et box d'abonnement payés à expédier (bouton « Envoyé » : le client reçoit un e-mail) ;
  *   - onglet « Paiements » : tous les paiements du site (boutique, abonnements, acomptes des réservations),
  *     avec Rembourser (achat) et Résilier (abonnement) ;
  *   - export Excel, état de Stripe (clés, mode test).
@@ -14,6 +14,7 @@ import { definePlugin } from "emdash";
 import { marqueEmail, type TypeEmail } from "../../lib/emails-marques";
 import { LANGUE_DEFAUT, LANGUES, t } from "../../lib/langue";
 import { euros, stripe, stripeConfigure, stripeEnTest } from "../../lib/stripe";
+import { aEnvoyer, coche, colisPaye } from "./logique";
 
 type Donnees = Record<string, unknown>;
 type Fiche = { id: string; slug?: string | null; data: Donnees; createdAt?: string };
@@ -34,7 +35,6 @@ const texte = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const FUSEAU = "Europe/Paris";
 const STATUTS = { paye: "Payé", actif: "Abonnement actif", renouvele: "Payé (renouvellement)", echec: "Paiement refusé", resilie: "Abonnement résilié", rembourse: "Remboursé" };
 /** Case cochée (selon la lecture : true ou 1) */
-const coche = (v: unknown) => v === true || v === 1 || v === "1";
 const centimesDe = (d: Donnees) => Math.round((Number(d.montant) || 0) * 100);
 const creeLe = (f: Fiche) => {
 	const v = (f.createdAt ?? (f.data as Donnees).createdAt) as unknown;
@@ -57,10 +57,11 @@ async function toutes(ctx: Ctx, collection: string): Promise<Fiche[]> {
 
 const lienFiche = (f: Fiche, label: string): Bloc => ({ type: "link", label, target: { kind: "content", collection: "paiements", id: f.id }, appearance: "secondary" });
 
+
 /** Badge court du statut */
 function badge(d: Donnees) {
 	const s = texte(d.statut);
-	if (texte(d.type) === "Achat" && s === STATUTS.paye && texte(d.adresse_livraison)) return coche(d.envoye) ? "Envoyé" : "À envoyer";
+	if (colisPaye(d) && (texte(d.type) === "Achat" || s === STATUTS.renouvele)) return coche(d.envoye) ? "Envoyé" : "À envoyer";
 	return s || "—";
 }
 
@@ -71,7 +72,7 @@ const peutResilier = (d: Donnees) => [STATUTS.actif, STATUTS.echec].includes(tex
 
 async function page(ctx: Ctx, onglet = 0): Promise<Bloc[]> {
 	const paiements = await toutes(ctx, "paiements");
-	const aEnvoyer = paiements.filter((f) => texte(f.data.type) === "Achat" && texte(f.data.statut) === STATUTS.paye && texte(f.data.adresse_livraison) && !coche(f.data.envoye));
+	const colis = paiements.filter((f) => aEnvoyer(f.data));
 	const origine = ctx.request?.url ?? "http://localhost";
 	const blocs: Bloc[] = [{ type: "header", text: "Paiements" }];
 	if (!stripeConfigure())
@@ -96,7 +97,7 @@ async function page(ctx: Ctx, onglet = 0): Promise<Bloc[]> {
 		type: "tab",
 		default_tab: onglet,
 		panels: [
-			{ label: `À envoyer (${aEnvoyer.length})`, blocks: ongletAEnvoyer(aEnvoyer) },
+			{ label: `À envoyer (${colis.length})`, blocks: ongletAEnvoyer(colis) },
 			{ label: `Paiements (${paiements.length})`, blocks: ongletPaiements(paiements) },
 		],
 	});
@@ -119,8 +120,8 @@ function statistiques(paiements: Fiche[]): Bloc[] {
 	];
 }
 
-function ongletAEnvoyer(aEnvoyer: Fiche[]): Bloc[] {
-	if (!aEnvoyer.length) return [{ type: "empty", title: "Aucun colis à envoyer", description: "Les objets payés à expédier apparaissent ici." }];
+function ongletAEnvoyer(colis: Fiche[]): Bloc[] {
+	if (!colis.length) return [{ type: "empty", title: "Aucun colis à envoyer", description: "Les objets payés à expédier apparaissent ici." }];
 	return [
 		{ type: "context", text: "Une fois le colis parti, cliquez sur « Envoyé » : le client reçoit un e-mail." },
 		{
@@ -134,9 +135,9 @@ function ongletAEnvoyer(aEnvoyer: Fiche[]): Bloc[] {
 				{ key: "envoye", label: "Envoyé", format: "element" },
 				{ key: "voir", label: "Fiche", format: "element" },
 			],
-			rows: aEnvoyer.slice(0, 200).map((f) => ({
+			rows: colis.slice(0, 200).map((f) => ({
 				date: dateCourte(creeLe(f)),
-				produit: texte(f.data.produit),
+				produit: `${texte(f.data.produit)}${texte(f.data.statut) === STATUTS.renouvele ? " (renouvellement)" : ""}`,
 				client: [texte(f.data.nom), texte(f.data.telephone), texte(f.data.email)].filter(Boolean).join(" · "),
 				adresse: texte(f.data.adresse_livraison).split("\n").join(", "),
 				envoye: { type: "button", action_id: "envoye", label: "Envoyé", style: "primary", value: f.id },
@@ -200,10 +201,10 @@ function ongletPaiements(paiements: Fiche[]): Bloc[] {
 
 async function encadre(ctx: Ctx): Promise<Bloc[]> {
 	const paiements = await toutes(ctx, "paiements");
-	const aEnvoyer = paiements.filter((f) => texte(f.data.type) === "Achat" && texte(f.data.statut) === STATUTS.paye && texte(f.data.adresse_livraison) && !coche(f.data.envoye)).length;
+	const nbColis = paiements.filter((f) => aEnvoyer(f.data)).length;
 	const [stats] = statistiques(paiements);
 	const items = (stats.items as Bloc[]).slice(0, 1);
-	items.push({ label: "À envoyer", value: String(aEnvoyer) });
+	items.push({ label: "À envoyer", value: String(nbColis) });
 	return [
 		{ type: "stats", items },
 		{ type: "actions", elements: [{ type: "link", label: "Voir les paiements", target: { kind: "plugin-page", path: "/" }, appearance: "primary" }] },
@@ -315,9 +316,19 @@ export function createPlugin() {
 						const action = (routeCtx.input ?? {}) as { type?: string; action_id?: string; value?: unknown };
 						if (action.type === "block_action") {
 							const id = String(action.value ?? "");
-							if (action.action_id === "envoye") return { blocks: await page(ctx, 0), toast: await marquerEnvoye(ctx, id) };
-							if (action.action_id === "rembourser") return { blocks: await page(ctx, 1), toast: await rembourser(ctx, id) };
-							if (action.action_id === "resilier") return { blocks: await page(ctx, 1), toast: await resilier(ctx, id) };
+							// Action d'abord, page ensuite : le tableau montre le nouvel état
+							if (action.action_id === "envoye") {
+								const toast = await marquerEnvoye(ctx, id);
+								return { blocks: await page(ctx, 0), toast };
+							}
+							if (action.action_id === "rembourser") {
+								const toast = await rembourser(ctx, id);
+								return { blocks: await page(ctx, 1), toast };
+							}
+							if (action.action_id === "resilier") {
+								const toast = await resilier(ctx, id);
+								return { blocks: await page(ctx, 1), toast };
+							}
 						}
 						return { blocks: await page(ctx) };
 					} catch (err) {
