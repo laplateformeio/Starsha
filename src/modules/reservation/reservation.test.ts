@@ -156,6 +156,12 @@ describe("réservation — agenda commun et pause", () => {
 		// 9h-10h30 réservé : 10h est pris, 11h est libre
 		expect(libres([rdv("pierres", "09:00", 90)], { sharedAgendaFor: "dos" })[0]).toBe("11:00");
 	});
+	it("propose des départs à intervalle régulier, sans dépasser la fermeture", () => {
+		const heures = libres([], { durationMinutes: 50, stepMinutes: 30, availability: [{ ...scheduleFor(date)[0], startTime: "09:30", endTime: "11:30" }] });
+		expect(heures).toEqual(["09:30", "10:00", "10:30"]);
+		// Avec une réservation de 10h à 10h50 et 1 h de pause : plus rien avant 11h50
+		expect(libres([rdv("visage", "10:00", 50)], { durationMinutes: 50, stepMinutes: 30, pauseMinutes: 60, sharedAgendaFor: "dos" })[0]).toBe("12:00");
+	});
 	it("laisse les autres places d'un même cours collectif", () => {
 		const reservations = [rdv("cours", "09:00", 60)];
 		const args = { startTime: "09:00", durationMinutes: 60, reservations, pauseMinutes: 60 };
