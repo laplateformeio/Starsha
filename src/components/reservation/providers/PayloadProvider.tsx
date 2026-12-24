@@ -53,6 +53,18 @@ type SlotState = {
   error: string;
 };
 
+type Audience = "elle" | "lui";
+const AUDIENCES: { value: Audience; label: string }[] = [
+  { value: "elle", label: "Pour elle" },
+  { value: "lui", label: "Pour lui" },
+];
+
+/** Lien direct « Réserver ce soin » : /reservation?prestation=<slug> */
+function linkedService(services: PayloadBookingService[]): PayloadBookingService | undefined {
+  const slug = new URLSearchParams(window.location.search).get("prestation");
+  return slug ? services.find((item) => item.slug === slug || item.id === slug) : undefined;
+}
+
 const EMPTY_AVAILABILITY: PayloadBookingAvailability[] = [];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -136,6 +148,8 @@ function parseServices(value: unknown): PayloadBookingService[] {
       tagline: optionalString(item.tagline),
       payNow: optionalString(item.payNow),
       image: optionalString(item.image),
+      audience: item.audience === "elle" || item.audience === "lui" ? item.audience : null,
+      slug: optionalString(item.slug),
       durationMinutes: item.durationMinutes,
       price: optionalString(item.price),
       priceAmount: typeof item.priceAmount === "number" ? item.priceAmount : null,
@@ -238,6 +252,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
   const loading = !catalogIsCurrent || catalog.loading;
   const catalogError = catalogIsCurrent ? catalog.error : "";
   const [serviceId, setServiceId] = useState("");
+  const [audience, setAudience] = useState<Audience>("elle");
   const [availabilityState, setAvailabilityState] = useState<AvailabilityState>({
     serviceId: "",
     availability: [],
@@ -335,7 +350,9 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
           error: "",
           disabled: false,
         });
-        setServiceId(nextServices.length === 1 ? String(nextServices[0].id) : "");
+        const linked = linkedService(nextServices);
+        if (linked?.audience) setAudience(linked.audience);
+        setServiceId(linked?.id ?? (nextServices.length === 1 ? String(nextServices[0].id) : ""));
       })
       .catch((cause: unknown) => {
         if (!active) return;
@@ -355,6 +372,21 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
   }, [emit, onSettings, resolvedCatalogKey, servicesUrl, settingsUrl]);
 
   const service = services.find((item) => String(item.id) === serviceId);
+  // Onglets « Pour elle / Pour lui » : seulement s'il y a des prestations propres à chacun
+  const hasAudiences = AUDIENCES.every(({ value }) => services.some((item) => item.audience === value));
+  const shownServices = hasAudiences
+    ? services.filter((item) => !item.audience || item.audience === audience)
+    : services;
+
+  function chooseAudience(value: Audience) {
+    setAudience(value);
+    // La prestation choisie n'existe pas dans l'autre onglet : on repart du choix
+    if (service?.audience && service.audience !== value) {
+      setServiceId("");
+      setDate(undefined);
+      setSlot("");
+    }
+  }
 
   useEffect(() => {
     if (!serviceId) return;
@@ -658,8 +690,23 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
           <div className="booking__split">
             <section aria-labelledby="booking-titre-prestation">
               <h4 id="booking-titre-prestation" className="booking__subheading">{tr("1. Votre prestation")}</h4>
+              {hasAudiences && (
+                <div className="booking__tabs" role="group" aria-label={tr("Pour qui ?")}>
+                  {AUDIENCES.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className="booking__tab"
+                      aria-pressed={audience === value}
+                      onClick={() => chooseAudience(value)}
+                    >
+                      {tr(label)}
+                    </button>
+                  ))}
+                </div>
+              )}
               <ServiceStep
-                services={services.map((item) => ({
+                services={shownServices.map((item) => ({
                   id: String(item.id),
                   label: item.title,
                   tagline: item.tagline ?? undefined,
@@ -760,7 +807,7 @@ export default function PayloadProvider({ config, onEvent, onSettings }: Props) 
                   ? tr("Réessayer")
                   : service?.paymentRequired
                     ? tr("Continuer vers le paiement")
-                    : settings?.requestOnly
+                    : settings?.requestOnly || !settings?.autoConfirm
                       ? tr("Envoyer ma demande")
                       : tr("Confirmer la réservation")
               }
