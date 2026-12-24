@@ -1905,7 +1905,7 @@
 				},
 				{
 					"slug": "public",
-					"label": "Pour qui ? (avec au moins une prestation « Pour elle » et une « Pour lui », des onglets apparaissent) · commun à toutes les langues",
+					"label": "Pour qui ? (avec au moins une prestation « Pour elle » et une « Pour lui », des onglets apparaissent)",
 					"type": "select",
 					"validation": {
 						"options": [
@@ -2264,14 +2264,14 @@
 				},
 				{
 					"slug": "agenda_commun",
-					"label": "Un seul rendez-vous à la fois, toutes prestations confondues (pour une personne qui travaille seule) · commun à toutes les langues",
+					"label": "Un seul rendez-vous à la fois, toutes prestations confondues (pour une personne qui travaille seule)",
 					"type": "boolean",
 					"defaultValue": false,
 					"translatable": false
 				},
 				{
 					"slug": "pause",
-					"label": "Pause entre deux rendez-vous, en minutes (0 = aucune) · commun à toutes les langues",
+					"label": "Pause entre deux rendez-vous, en minutes (0 = aucune)",
 					"type": "integer",
 					"defaultValue": 0,
 					"translatable": false,
