@@ -402,7 +402,10 @@ export interface PrestationsResa {
   title: string;
   accroche?: string;
   description?: string;
+  public?: "Tout le monde" | "Pour elle" | "Pour lui";
   image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  ustensiles?: string;
+  produits?: string;
   duree: number;
   places?: number;
   prix_type?: "Pas de prix affiché" | "Gratuit" | "Prix fixe" | "À partir de";
@@ -457,6 +460,7 @@ export interface Reservation {
   stripe_session?: string;
   stripe_paiement?: string;
   prestation: string;
+  duree?: number;
   place?: number;
   rappel_envoye?: boolean;
   langue?: string;
@@ -477,6 +481,8 @@ export interface ReglagesResa {
   mode?: "Agenda du site" | "Demande" | "Cal.com";
   titre_formulaire?: string;
   confirmation_auto?: boolean;
+  agenda_commun?: boolean;
+  pause?: number;
   lieux?: ("Sur place" | "À domicile" | "En visio")[];
   horaires?: { "jour": "Lundi" | "Mardi" | "Mercredi" | "Jeudi" | "Vendredi" | "Samedi" | "Dimanche"; "debut": string; "fin": string }[];
   exceptions?: { "date": string; "type": "Fermé" | "Ouvert (horaires ci-dessous)"; "debut"?: string | null; "fin"?: string | null }[];
