@@ -464,6 +464,7 @@ export interface Reservation {
   prestation: string;
   duree?: number;
   place?: number;
+  code_annulation?: string;
   rappel_envoye?: boolean;
   langue?: string;
   createdAt: Date;
@@ -489,6 +490,8 @@ export interface ReglagesResa {
   horaires?: { "jour": "Lundi" | "Mardi" | "Mercredi" | "Jeudi" | "Vendredi" | "Samedi" | "Dimanche"; "debut": string; "fin": string }[];
   exceptions?: { "date": string; "type": "Fermé" | "Ouvert (horaires ci-dessous)"; "debut"?: string | null; "fin"?: string | null }[];
   pas?: number;
+  annulation_en_ligne?: boolean;
+  annulation_delai?: number;
   delai_min?: number;
   delai_max?: number;
   prenom_nom?: boolean;
