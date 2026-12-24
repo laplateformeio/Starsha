@@ -1,7 +1,7 @@
 /**
  * Module apparence — couleurs choisies par le client dans l'admin (rubrique « Apparence du site »).
  *
- * Le client choisit 5 couleurs (principale, secondaire, foncée, fond, cartes). Tout le reste est
+ * Le client choisit 7 couleurs (principale, secondaire, foncée, fond, rose, petits titres, cartes). Tout le reste est
  * calculé pour que le site reste lisible quoi qu'il choisisse :
  *  - la couleur du texte (foncée ou claire) selon le fond, et selon la couleur des cartes ;
  *  - les nuances (surface alternée, bordures, texte atténué) à partir du fond ;
@@ -32,11 +32,17 @@ export async function getThemeVariables(): Promise<Record<string, string> | null
 	const accent = d.couleur_accent as string;
 	const secondaire = isHex(d.couleur_secondaire) ? (d.couleur_secondaire as string) : mix(principale, fond, 0.6);
 	const carte = isHex(d.couleur_carte) ? (d.couleur_carte as string) : mix(fond, CLAIR, 0.6);
+	// Propres à Starsha : rose du haut des pages et petits titres (lisibles sur le fond ET sur le rose)
+	const rose = isHex(d.couleur_rose) ? (d.couleur_rose as string) : mix(principale, fond, 0.85);
+	const petitsTitres = isHex(d.couleur_petits_titres) ? (d.couleur_petits_titres as string) : principale;
 
 	return {
+		"--color-rose": rose,
+		"--color-bordeaux": assurerContraste(assurerContraste(petitsTitres, fond, texte, 4.5), rose, texteSur(rose), 4.5),
+		"--color-sauge-claire": assurerContraste(secondaire, accent, texteSur(accent), 3.2),
 		"--color-fond": fond,
 		...variablesPourFond(fond),
-		"--color-surface": mix(fond, texte, 0.04),
+		"--color-surface": mix(rose, fond, 0.5),
 		"--color-primaire": principale,
 		"--color-primaire-fonce": mix(principale, texteSur(principale) === CLAIR ? "#000000" : "#ffffff", 0.18),
 		"--color-primaire-texte": texteSur(principale),

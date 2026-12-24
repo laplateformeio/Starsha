@@ -28,7 +28,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#b4471f"
+					"defaultValue": "#4f6b4c"
 				},
 				{
 					"slug": "couleur_secondaire",
@@ -38,7 +38,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#d8c3a5"
+					"defaultValue": "#a9c0a2"
 				},
 				{
 					"slug": "couleur_accent",
@@ -48,7 +48,7 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#1f2a2e"
+					"defaultValue": "#4f6b4c"
 				},
 				{
 					"slug": "couleur_fond",
@@ -58,7 +58,27 @@
 					"validation": {
 						"pattern": "^#[0-9a-fA-F]{6}$"
 					},
-					"defaultValue": "#fffdfa"
+					"defaultValue": "#faf6f1"
+				},
+				{
+					"slug": "couleur_rose",
+					"label": "Couleur du haut des pages et des sections douces (rose)",
+					"type": "string",
+					"widget": "color:picker",
+					"validation": {
+						"pattern": "^#[0-9a-fA-F]{6}$"
+					},
+					"defaultValue": "#f3dcdb"
+				},
+				{
+					"slug": "couleur_petits_titres",
+					"label": "Couleur des petits titres en capitales (bordeaux)",
+					"type": "string",
+					"widget": "color:picker",
+					"validation": {
+						"pattern": "^#[0-9a-fA-F]{6}$"
+					},
+					"defaultValue": "#8b4a46"
 				},
 				{
 					"slug": "couleur_carte",
@@ -88,7 +108,9 @@
 					"couleur_secondaire": "#a9c0a2",
 					"couleur_accent": "#4f6b4c",
 					"couleur_fond": "#faf6f1",
-					"couleur_carte": "#ffffff"
+					"couleur_carte": "#ffffff",
+					"couleur_rose": "#f3dcdb",
+					"couleur_petits_titres": "#8b4a46"
 				}
 			}
 		]

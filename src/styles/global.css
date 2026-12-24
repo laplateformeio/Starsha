@@ -46,7 +46,7 @@
 	--color-carte-attenue: #635d58;
 	--color-accent: #4f6b4c; /* pied de page, bloc réservation */
 	--color-accent-texte: #faf6f1;
-	/* Propres à Starsha */
+	/* Propres à Starsha (réglables aussi dans admin › Apparence du site, comme les autres) */
 	--color-rose: #f3dcdb; /* haut des pages */
 	--color-bordeaux: #8b4a46; /* petits titres en capitales */
 	--color-sauge-claire: #b9cdb3; /* nom du site sur le vert foncé */
