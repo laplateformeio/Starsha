@@ -4131,44 +4131,111 @@
 		],
 		"prestations_resa": [
 			{
-				"id": "resa-decouverte",
-				"slug": "rendez-vous-decouverte",
+				"id": "resa-relaxant-aux-huiles",
+				"slug": "relaxant-aux-huiles",
 				"status": "published",
 				"data": {
-					"title": "Rendez-vous découverte",
-					"description": "Un premier échange pour faire le point sur votre projet.",
-					"duree": 30,
+					"title": "Massage relaxant aux huiles",
+					"accroche": "Détente profonde",
+					"description": "Des gestes longs, lents et enveloppants sur tout le corps pour relâcher les tensions et calmer le mental.",
+					"public": "Pour elle",
+					"ustensiles": "Les mains, simplement\nTable chauffée",
+					"produits": "Huile végétale bio\nAmande douce ou jojoba",
+					"duree": 60,
 					"places": 1,
-					"prix_type": "Gratuit",
-					"ordre": 1,
-					"accroche": "Faire connaissance"
+					"prix_type": "Prix fixe",
+					"prix_montant": 75,
+					"ordre": 1
 				}
 			},
 			{
-				"id": "resa-atelier",
-				"slug": "atelier-collectif",
+				"id": "resa-maderotherapie",
+				"slug": "maderotherapie",
 				"status": "published",
 				"data": {
-					"title": "Atelier collectif",
-					"description": "Deux heures pour apprendre les bases, en petit groupe.",
-					"duree": 120,
-					"places": 6,
+					"title": "Madérothérapie",
+					"accroche": "Tonique",
+					"description": "Un massage tonique réalisé avec des outils en bois, pour retrouver une sensation de légèreté.",
+					"public": "Pour elle",
+					"ustensiles": "Rouleaux en bois\nVentouse suédoise\nPlanche modelante",
+					"produits": "Huile végétale bio",
+					"duree": 50,
+					"places": 1,
+					"prix_type": "Prix fixe",
+					"prix_montant": 80,
+					"ordre": 2
+				}
+			},
+			{
+				"id": "resa-pierres-chaudes",
+				"slug": "pierres-chaudes",
+				"status": "published",
+				"data": {
+					"title": "Massage aux pierres chaudes",
+					"accroche": "Chaleur enveloppante",
+					"description": "La chaleur des pierres prolonge l'effet des mains. Parfait les jours de fatigue ou de froid.",
+					"public": "Pour elle",
+					"ustensiles": "Pierres de basalte\nChauffe-pierres",
+					"produits": "Huile végétale bio",
+					"duree": 75,
+					"places": 1,
+					"prix_type": "Prix fixe",
+					"prix_montant": 90,
+					"ordre": 3
+				}
+			},
+			{
+				"id": "resa-visage",
+				"slug": "visage",
+				"status": "published",
+				"data": {
+					"title": "Massage du visage",
+					"accroche": "Éclat & lâcher-prise",
+					"description": "Un soin délicat du visage, du cou et du crâne pour détendre les traits et réveiller l'éclat du teint.",
+					"public": "Pour elle",
+					"ustensiles": "Gua sha en pierre\nRouleau visage",
+					"produits": "Huile visage bio\nEau florale",
+					"duree": 45,
+					"places": 1,
+					"prix_type": "Prix fixe",
+					"prix_montant": 65,
+					"ordre": 4
+				}
+			},
+			{
+				"id": "resa-dos-et-nuque",
+				"slug": "dos-et-nuque",
+				"status": "published",
+				"data": {
+					"title": "Massage dos & nuque",
+					"accroche": "Pause express",
+					"description": "Un massage ciblé sur les épaules, la nuque et le haut du dos. Idéal quand on manque de temps.",
+					"public": "Pour elle",
+					"ustensiles": "Les mains\nServiette chaude",
+					"produits": "Huile végétale bio",
+					"duree": 30,
+					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 45,
-					"ordre": 2,
-					"horaires": [
-						{
-							"jour": "Samedi",
-							"debut": "10:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Samedi",
-							"debut": "14:00",
-							"fin": "16:00"
-						}
-					],
-					"accroche": "En petit groupe"
+					"ordre": 5
+				}
+			},
+			{
+				"id": "resa-soin-homme-a-completer",
+				"slug": "soin-homme-a-completer",
+				"status": "published",
+				"data": {
+					"title": "[Soin pour homme — à compléter]",
+					"accroche": "[Accroche]",
+					"description": "[Description à recevoir de Starsha]",
+					"public": "Pour lui",
+					"ustensiles": "",
+					"produits": "",
+					"duree": 60,
+					"places": 1,
+					"prix_type": "Prix fixe",
+					"prix_montant": 75,
+					"ordre": 6
 				}
 			}
 		],
@@ -4183,59 +4250,33 @@
 					"titre_formulaire": "Prendre rendez-vous",
 					"confirmation_auto": false,
 					"lieux": [
-						"Sur place",
-						"En visio"
+						"Sur place"
 					],
 					"horaires": [
 						{
-							"jour": "Lundi",
-							"debut": "09:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Lundi",
-							"debut": "14:00",
-							"fin": "18:00"
-						},
-						{
 							"jour": "Mardi",
-							"debut": "09:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Mardi",
-							"debut": "14:00",
-							"fin": "18:00"
+							"debut": "09:30",
+							"fin": "19:30"
 						},
 						{
 							"jour": "Mercredi",
-							"debut": "09:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Mercredi",
-							"debut": "14:00",
-							"fin": "18:00"
+							"debut": "09:30",
+							"fin": "19:30"
 						},
 						{
 							"jour": "Jeudi",
-							"debut": "09:00",
-							"fin": "12:00"
-						},
-						{
-							"jour": "Jeudi",
-							"debut": "14:00",
-							"fin": "18:00"
+							"debut": "09:30",
+							"fin": "19:30"
 						},
 						{
 							"jour": "Vendredi",
-							"debut": "09:00",
-							"fin": "12:00"
+							"debut": "09:30",
+							"fin": "19:30"
 						},
 						{
-							"jour": "Vendredi",
-							"debut": "14:00",
-							"fin": "18:00"
+							"jour": "Samedi",
+							"debut": "09:30",
+							"fin": "19:30"
 						}
 					],
 					"exceptions": [
@@ -4250,14 +4291,18 @@
 					],
 					"delai_min": 1,
 					"delai_max": 90,
-					"message_confirmee": "Votre réservation est confirmée. Vous allez recevoir un e-mail récapitulatif.",
-					"message_attente": "Votre demande est bien reçue. Nous la confirmons au plus vite par e-mail.",
+					"message_confirmee": "Votre rendez-vous est confirmé. Vous allez recevoir un e-mail avec l'adresse exacte.",
+					"message_attente": "Votre demande est bien envoyée. Je vous confirme le rendez-vous par e-mail, avec l'adresse exacte.",
 					"mode": "Agenda du site",
 					"calcom_affichage": "Dans la page",
-					"prenom_nom": false,
-					"lieu_affiche": "",
+					"prenom_nom": true,
+					"lieu_affiche": "Quartier Périer / Prado, Marseille",
 					"infos_pratiques": "Règlement sur place\nAnnulation gratuite jusqu'à 24h avant",
-					"rappel": true
+					"rappel": true,
+					"agenda_commun": true,
+					"pause": 60,
+					"message_libelle": "Une précision utile pour votre confort ?",
+					"message_aide": "Première fois, préférence de pression, question…"
 				}
 			}
 		],
