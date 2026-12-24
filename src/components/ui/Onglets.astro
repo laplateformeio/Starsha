@@ -11,6 +11,7 @@
  *   </Onglets>
  *
  *  - tous="Tous" ajoute un premier onglet qui montre tout (désactivé par défaut).
+ *  - verts={["Pour lui"]} : ces onglets sont en vert sauge quand ils sont choisis (les autres en rose).
  *  - Moins de 2 onglets : pas de barre d'onglets, tout est affiché.
  *  - Sans JavaScript, tout est affiché.
  *  - Accessible : boutons role="tab", flèches ← → / Début / Fin au clavier.
@@ -18,8 +19,8 @@
  *
  * Le style ci-dessous est volontairement simple : à refaire au design.
  */
-interface Props { onglets: string[]; libelle: string; tous?: string | false; class?: string }
-const { onglets: liste, libelle, tous = false, class: className } = Astro.props;
+interface Props { onglets: string[]; libelle: string; tous?: string | false; verts?: string[]; class?: string }
+const { onglets: liste, libelle, tous = false, verts = [], class: className } = Astro.props;
 const onglets = [...new Set(liste.map((o) => o.trim()).filter(Boolean))];
 const avecBarre = onglets.length >= 2;
 const boutons = avecBarre ? [...(tous ? [{ valeur: "", texte: tous }] : []), ...onglets.map((o) => ({ valeur: o, texte: o }))] : [];
@@ -39,7 +40,10 @@ const uid = `onglets-${Math.random().toString(36).slice(2, 8)}`;
 						aria-selected={i === 0 ? "true" : "false"}
 						tabindex={i === 0 ? 0 : -1}
 						data-valeur={b.valeur}
-						class="min-h-11 cursor-pointer rounded-bouton px-7 font-semibold text-carte-texte transition-colors hover:bg-surface aria-selected:bg-rose aria-selected:text-rose-texte"
+						class:list={[
+							"min-h-11 cursor-pointer rounded-bouton px-7 font-semibold text-carte-texte transition-colors hover:bg-surface",
+							verts.includes(b.valeur) ? "aria-selected:bg-secondaire aria-selected:text-secondaire-texte" : "aria-selected:bg-rose aria-selected:text-rose-texte",
+						]}
 					>
 						{b.texte}
 					</button>

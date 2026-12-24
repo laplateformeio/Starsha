@@ -20,7 +20,7 @@ const [onglets, r] = await Promise.all([getSoinsParPublic(), getSection(section)
 	onglets.length > 0 && (
 		<Section fond={fond} anchor={id} reglage={r} espacement="reduit">
 			<div data-massages>
-				<Onglets onglets={onglets.map((o) => o.nom)} libelle={t("Pour qui ?")}>
+				<Onglets onglets={onglets.map((o) => o.nom)} libelle={t("Pour qui ?")} verts={[t("Pour lui")]}>
 					{onglets.map(({ code, nom, soins }) => (
 						<ul class="mx-auto grid max-w-[58rem] gap-6 md:gap-9" role="list" data-onglet={nom} id={`pour-${code}`}>
 							{soins.map((s, i) => {

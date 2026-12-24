@@ -48,9 +48,9 @@ const tarifs = prix.length ? (min === max ? t("Tarif : {prix} €.", { prix: min
 	prestations.length > 0 && (
 		<Section fond={fond} anchor={id} reglage={r} espacement="reduit">
 			<div class="-mb-4 md:-mb-6"><SectionHeader surtitre={r.surtitre ?? surtitre} titre={r.titre ?? titre} intro={r.intro ?? intro} align="centre" /></div>
-			<Onglets onglets={panneaux.map((p) => p.nom)} libelle={t("Pour qui ?")}>
+			<Onglets onglets={panneaux.map((p) => p.nom)} libelle={t("Pour qui ?")} verts={[t("Pour lui")]}>
 				{panneaux.map(({ code, nom, soins, reste, texte, photos }) => (
-					<div data-onglet={nom} class="rounded-[2rem] bg-surface p-4 md:rounded-[2.75rem] md:p-10" id={`massages-${code}`}>
+					<div data-onglet={nom} class:list={["rounded-[2rem] p-4 md:rounded-[2.75rem] md:p-10", code === "lui" ? "bg-secondaire/40" : "bg-surface"]} id={`massages-${code}`}>
 						{texte && (
 							<div class:list={["mb-8 grid items-center gap-7 md:gap-10", texte.image && "lg:grid-cols-[1fr_1.5fr]"]}>
 								{texte.image && <Image image={texte.image} class="aspect-[15/14] w-full rounded-t-[10rem] rounded-b-3xl object-cover md:rounded-t-[13rem] lg:aspect-[6/7]" />}
@@ -74,7 +74,7 @@ const tarifs = prix.length ? (min === max ? t("Tarif : {prix} €.", { prix: min
 									</div>
 									{p.description && <p class="mt-2 text-[0.95rem] text-attenue">{p.description}</p>}
 									<div class="mt-auto pt-4">
-										<div class="flex flex-wrap items-center justify-between gap-x-4 border-t border-rose pt-2.5 text-[0.95rem]">
+										<div class:list={["flex flex-wrap items-center justify-between gap-x-4 border-t pt-2.5 text-[0.95rem]", code === "lui" ? "border-secondaire/60" : "border-rose"]}>
 											<p class="text-attenue">{t("{n} min", { n: p.duree })}</p>
 											<a href={`${lien("/reservation")}?prestation=${encodeURIComponent(p.slug)}`} class="py-1.5 font-semibold underline-offset-4 hover:text-primaire hover:underline" aria-label={t("Réserver ce soin : {nom}", { nom: p.titre })}>
 												{t("Réserver ce soin")} <span aria-hidden="true">→</span>
