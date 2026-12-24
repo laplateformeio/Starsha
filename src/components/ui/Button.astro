@@ -2,13 +2,16 @@
 import { lien } from "../../lib/langue";
 import { sanitizeHref } from "emdash";
 import { cheminActif } from "../../lib/modules";
+import IconeChoisie from "./IconeChoisie.astro";
 interface Props {
 	href?: string | null;
 	label?: string | null;
 	variante?: "primaire" | "secondaire" | "clair";
+	/** Icône devant le texte (nom de src/lib/icones.ts, ex. « Fleur de lotus ») */
+	icone?: string;
 	class?: string;
 }
-const { href, label, variante = "primaire", class: className } = Astro.props;
+const { href, label, variante = "primaire", icone, class: className } = Astro.props;
 const styles = {
 	primaire: "bg-primaire text-primaire-texte hover:bg-primaire-fonce",
 	secondaire: "border border-bordure bg-fond text-texte hover:border-primaire hover:text-primaire",
@@ -28,6 +31,7 @@ const visible = external || cheminActif(href);
 			class:list={["inline-flex items-center justify-center gap-2 rounded-bouton px-6 py-2.5 text-[0.95rem] font-semibold transition-colors", styles, className]}
 			{...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
 		>
+			{icone && <IconeChoisie nom={icone} class="size-[1.1em]" />}
 			{label}
 		</a>
 	)

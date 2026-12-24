@@ -30,7 +30,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre",
+					"label": "Titre — *mots entre étoiles* = en italique vert",
 					"type": "string"
 				},
 				{
@@ -106,7 +106,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre de la section (vide = titre prévu par le design)",
+					"label": "Titre de la section (vide = titre prévu par le design) — *mots entre étoiles* = en italique vert",
 					"type": "string"
 				},
 				{
@@ -186,13 +186,13 @@
 	"content": {
 		"textes": [
 			{
-				"id": "accueil-atelier",
-				"slug": "accueil-atelier",
+				"id": "accueil-praticienne",
+				"slug": "accueil-praticienne",
 				"status": "published",
 				"data": {
-					"title": "Accueil — Notre atelier",
-					"surtitre": "Notre atelier",
-					"titre": "Un savoir-faire artisanal, des outils modernes",
+					"title": "Accueil — Votre praticienne",
+					"surtitre": "Votre praticienne",
+					"titre": "Bonjour, je suis Starsha",
 					"contenu": [
 						{
 							"_type": "block",
@@ -200,7 +200,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Chaque projet est dessiné avec vous puis fabriqué dans notre atelier de 400 m², à Villeurbanne."
+									"text": "Formée au bien-être, j’ai fait du toucher bienveillant bien plus qu’un métier : une façon d’accompagner chacun vers un vrai moment de pause. Depuis plusieurs années, j’affine ma pratique avec une conviction simple : un bon massage commence par l’écoute."
 								}
 							]
 						},
@@ -210,20 +210,128 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Nous travaillons des bois issus de forêts gérées durablement et privilégions les finitions naturelles."
+									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce dédiée au calme et pensée pour que vous vous sentiez à l’aise dès que vous passez la porte. Chaque rendez-vous commence par un temps d’échange. J’adapte ensuite la pression, le rythme et les huiles à ce dont vous avez besoin ce jour-là : un relâchement profond, un moment de douceur ou simplement le plaisir de souffler."
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Ici, pas d’agitation ni d’enchaînement minuté comme en institut. Vous trouverez un espace intime et chaleureux, une table chauffée, du linge en coton doux, et tout le temps qu’il faut pour vous retrouver."
 								}
 							]
 						}
 					],
 					"image": {
 						"$media": {
-							"file": "media/core/atelier.jpg",
-							"alt": "L'atelier",
-							"filename": "atelier.jpg"
+							"file": "media/core/praticienne.jpg",
+							"alt": "Starsha dans sa pièce de massage",
+							"filename": "praticienne.jpg"
 						}
-					},
-					"bouton_label": "Découvrir l'atelier",
-					"bouton_url": "/a-propos"
+					}
+				}
+			},
+			{
+				"id": "massages-elle",
+				"slug": "massages-elle",
+				"status": "published",
+				"data": {
+					"title": "Massages — onglet Pour elle",
+					"titre": "Des soins doux et enveloppants, pensés pour les femmes",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Des gestes lents, fluides et réconfortants aux huiles tiédies, pour relâcher la pression du quotidien et retrouver une sensation de légèreté."
+								}
+							]
+						}
+					],
+					"image": {
+						"$media": {
+							"file": "media/core/massages-elle.jpg",
+							"alt": "Fleurs, huiles et serviettes dans la pièce de massage",
+							"filename": "massages-elle.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "massages-lui",
+				"slug": "massages-lui",
+				"status": "published",
+				"data": {
+					"title": "Massages — onglet Pour lui",
+					"titre": "[Titre de l’onglet Pour lui — à compléter]",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Texte de présentation des soins pour hommes, à recevoir de Starsha]"
+								}
+							]
+						}
+					],
+					"image": {
+						"$media": {
+							"file": "media/core/massages-lui.jpg",
+							"alt": "Table de massage préparée avec un drap en coton",
+							"filename": "massages-lui.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "accueil-reservation",
+				"slug": "accueil-reservation",
+				"status": "published",
+				"data": {
+					"title": "Accueil — Réservez en trois instants",
+					"surtitre": "Réservation",
+					"titre": "Réservez en *trois instants*",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "h3",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Votre moment de calme vous attend"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Choisissez votre massage, le jour et l’heure : je vous confirme le rendez-vous par e-mail."
+								}
+							]
+						}
+					],
+					"bouton_label": "Choisir mon créneau",
+					"bouton_url": "/reservation"
+				}
+			},
+			{
+				"id": "contact-intro",
+				"slug": "contact-intro",
+				"status": "published",
+				"data": {
+					"title": "Contact — Écrire à Starsha",
+					"surtitre": "Contact",
+					"titre": "Écrire à Starsha"
 				}
 			},
 			{
@@ -251,50 +359,6 @@
 								{
 									"_type": "span",
 									"text": "Aujourd'hui, nous accompagnons particuliers et professionnels dans tous leurs projets de menuiserie intérieure."
-								}
-							]
-						}
-					]
-				}
-			},
-			{
-				"id": "appel-devis",
-				"slug": "appel-devis",
-				"status": "published",
-				"data": {
-					"title": "Appel à l'action — Devis",
-					"titre": "Un projet en tête ?",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Parlons-en : nous vous rappelons sous 48 h."
-								}
-							]
-						}
-					],
-					"bouton_label": "Demander un devis",
-					"bouton_url": "/contact"
-				}
-			},
-			{
-				"id": "contact-intro",
-				"slug": "contact-intro",
-				"status": "published",
-				"data": {
-					"title": "Contact — Introduction",
-					"titre": "Contactez-nous",
-					"contenu": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Une question, un projet ? Écrivez-nous, nous répondons sous 48 h."
 								}
 							]
 						}

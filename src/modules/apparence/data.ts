@@ -38,6 +38,7 @@ export async function getThemeVariables(): Promise<Record<string, string> | null
 
 	return {
 		"--color-rose": rose,
+		"--color-rose-texte": texteSur(rose) === CLAIR ? CLAIR : texteSur(fond) === SOMBRE ? texte : SOMBRE,
 		"--color-bordeaux": assurerContraste(assurerContraste(petitsTitres, fond, texte, 4.5), rose, texteSur(rose), 4.5),
 		"--color-sauge-claire": assurerContraste(secondaire, accent, texteSur(accent), 3.2),
 		"--color-fond": fond,

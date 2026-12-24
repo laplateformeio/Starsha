@@ -1,7 +1,7 @@
 ---
 /**
  * Primitive de section : fond, ancre, largeur. Utilisée par tous les composants de section.
- * fond : "defaut" | "alterne" | "accent" | "secondaire"
+ * fond : "defaut" | "alterne" (rose pâle) | "rose" | "secondaire" (vert sauge) | "accent" (vert foncé)
  * reglage : réglages saisis par le client (rubrique « Sections des pages ») —
  *   section masquée = rien n'est affiché ; fond libre = remplace le fond prévu.
  */
@@ -21,6 +21,7 @@ const fondClass = reglage?.style
 			alterne: "bg-surface",
 			accent: "fond-accent",
 			secondaire: "fond-secondaire",
+			rose: "fond-rose",
 			defaut: "",
 		}[fond || "defaut"] ?? "");
 const maxW = { etroit: "max-w-3xl", normal: "", large: "max-w-none" }[largeur];

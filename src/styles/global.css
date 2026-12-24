@@ -48,6 +48,7 @@
 	--color-accent-texte: #faf6f1;
 	/* Propres à Starsha (réglables aussi dans admin › Apparence du site, comme les autres) */
 	--color-rose: #f3dcdb; /* haut des pages */
+	--color-rose-texte: #3a3836;
 	--color-bordeaux: #8b4a46; /* petits titres en capitales */
 	--color-sauge-claire: #b9cdb3; /* nom du site sur le vert foncé */
 
@@ -79,6 +80,13 @@
 	.fond-accent :is(h1, h2, h3) em {
 		@apply text-rose;
 	}
+	.fond-secondaire :is(h1, h2, h3) em {
+		color: inherit;
+	}
+	:root {
+		/* Texte sur le fond du site, gardé même dans une section colorée (classe « creme ») */
+		--color-texte-origine: var(--color-texte);
+	}
 	:focus-visible {
 		@apply outline-2 outline-offset-2 outline-primaire;
 	}
@@ -98,6 +106,23 @@
 		--color-texte: var(--color-accent-texte);
 		--color-attenue: color-mix(in srgb, var(--color-accent-texte) 75%, var(--color-accent));
 		--color-bordure: color-mix(in srgb, var(--color-accent-texte) 20%, var(--color-accent));
+	}
+	.fond-rose {
+		background-color: var(--color-rose);
+		color: var(--color-rose-texte);
+		--color-texte: var(--color-rose-texte);
+		--color-attenue: color-mix(in srgb, var(--color-rose-texte) 85%, var(--color-rose));
+		--color-bordure: color-mix(in srgb, var(--color-rose-texte) 14%, var(--color-rose));
+	}
+	/* Petits titres et mots en italique : la couleur du texte suffit sur le vert */
+	.fond-secondaire { --color-bordeaux: var(--color-secondaire-texte); }
+	.fond-accent { --color-bordeaux: var(--color-rose); }
+	/* Étiquettes et cartes crème posées sur une couleur */
+	.creme {
+		background-color: var(--color-fond);
+		color: var(--color-texte-origine);
+		--color-texte: var(--color-texte-origine);
+		--color-attenue: color-mix(in srgb, var(--color-texte-origine) 80%, var(--color-fond));
 	}
 	.fond-secondaire {
 		background-color: var(--color-secondaire);
@@ -149,7 +174,7 @@
 	.forge-form .ec-form {
 		--ec-form-gap: 1.25rem;
 		--ec-form-field-border: 1px solid var(--color-bordure);
-		--ec-form-field-radius: 0.5rem;
+		--ec-form-field-radius: 0.875rem;
 		--ec-form-field-padding: 0.75rem 1rem;
 		--ec-form-field-bg: var(--color-fond);
 		--ec-form-help-color: var(--color-attenue);

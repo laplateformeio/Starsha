@@ -1,22 +1,23 @@
 ---
 /**
- * Formulaire de contact + coordonnées + itinéraire + carte.
+ * « Écrire à Starsha » : formulaire, carte du quartier, horaires et téléphone.
  * Contenu :
- *   - titre et texte d'intro : admin › Textes de page › fiche `texte` (par défaut « contact-intro »)
- *   - coordonnées et carte   : admin › Informations de l'entreprise (la carte suit l'adresse)
- *   - formulaire             : admin › Formulaires › « contact » (destinataires, champs, messages reçus)
- *   <Contact />
- *   <Contact texte="contact-intro" formulaire="contact" carte={false} />
+ *   - petit titre et titre : admin › Textes de page › fiche `texte` (par défaut « contact-intro ») ;
+ *   - quartier : Gestion des réservations › Réglages › Lieu affiché ;
+ *   - horaires, téléphone, e-mail : admin › Informations de l'entreprise (vides = non affichés) ;
+ *   - formulaire : admin › Formulaires › « contact » (destinataires, champs, messages reçus).
+ * L'adresse exacte n'est jamais affichée ici, même si elle est remplie pour les mentions légales.
  */
 import { formulaireLangue, t } from "../lib/langue";
 import { getSection } from "../lib/sections";
+import { titreRiche } from "../lib/titre";
 import { PortableText } from "emdash/ui";
 import { Form } from "@emdash-cms/plugin-forms/ui";
 import NoteDonnees from "./NoteDonnees.astro";
 import { getTexte } from "../modules/core/data";
 import { getInfos } from "../modules/infos/data";
+import { getReglages } from "../modules/reservation/data";
 import Section from "./ui/Section.astro";
-import Icon from "./ui/Icon.astro";
 import Carte from "./Carte.astro";
 import "@emdash-cms/plugin-forms/styles";
 import { moduleActif } from "../lib/modules";
@@ -24,57 +25,48 @@ import { moduleActif } from "../lib/modules";
 // Module « contact » éteint (forge.config.json › actifs, ou MODULE_CONTACT=false dans .env) : rien n'est affiché
 if (!moduleActif("contact")) return;
 
-interface Props { texte?: string; formulaire?: string; coordonnees?: boolean; carte?: boolean; fond?: string; id?: string; section?: string }
-const { texte = "contact-intro", formulaire = "contact", coordonnees = true, carte = true, fond, id, section } = Astro.props;
-const [txt, infos] = await Promise.all([getTexte(texte), getInfos()]);
-const afficherCarte = carte && infos.carteEmbedUrl;
-const r = await getSection(section);
-
+interface Props { texte?: string; formulaire?: string; fond?: string; id?: string; section?: string }
+const { texte = "contact-intro", formulaire = "contact", fond, id, section } = Astro.props;
+const [txt, infos, reglages, r] = await Promise.all([getTexte(texte), getInfos(), getReglages(), getSection(section)]);
+const lieu = reglages.lieuAffiche || [infos.codePostal, infos.ville].filter(Boolean).join(" ");
+// Ce que Google Maps doit chercher : le quartier, pas l'adresse
+const recherche = "Périer, 13008 Marseille";
 ---
 
-<Section fond={fond} anchor={id} reglage={r}>
-	<div class="grid gap-12 lg:grid-cols-5">
-		<div class="lg:col-span-3">
-			{(r.titre ?? txt?.titre) && <h2 class="text-3xl md:text-4xl">{r.titre ?? txt?.titre}</h2>}
-			{txt?.contenu && <div class="mt-4 text-lg opacity-80"><PortableText value={txt.contenu} /></div>}
-			<div class:list={["forge-form mt-8", import.meta.env.DEV && "forge-form-dev"]}><Form id={formulaireLangue(formulaire)} /></div>
+<Section fond={fond} anchor={id} reglage={r} espacement="reduit">
+	<div class="grid items-start gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+		<div class="carte rounded-[2rem] border border-bordure p-6 md:p-9">
+			{(r.surtitre ?? txt?.surtitre) && <p class="mb-3 text-xs font-bold tracking-[0.18em] text-bordeaux uppercase">{r.surtitre ?? txt?.surtitre}</p>}
+			{(r.titre ?? txt?.titre) && <h2 class="text-4xl" set:html={titreRiche(r.titre ?? txt?.titre)} />}
+			{txt?.contenu && <div class="prose-forge mt-3 text-base!"><PortableText value={txt.contenu} /></div>}
+			<div class:list={["forge-form mt-6", import.meta.env.DEV && "forge-form-dev"]}><Form id={formulaireLangue(formulaire)} /></div>
 			<NoteDonnees pour="contact" class="mt-4" />
 		</div>
 
-		{
-			(coordonnees || afficherCarte) && (
-				<aside class="space-y-6 lg:col-span-2">
-					{coordonnees && (
-						<ul class="space-y-4 rounded-carte border border-bordure carte p-7" role="list">
-							{infos.telephone && (
-								<li class="flex gap-3">
-									<Icon name="phone" class="mt-0.5 size-5 shrink-0 text-primaire" />
-									<a href={infos.telHref} class="font-semibold hover:underline">{infos.telephone}</a>
-								</li>
-							)}
-							{infos.email && (
-								<li class="flex gap-3">
-									<Icon name="mail" class="mt-0.5 size-5 shrink-0 text-primaire" />
-									<a href={`mailto:${infos.email}`} class="hover:underline">{infos.email}</a>
-								</li>
-							)}
-							{infos.adresseComplete && (
-								<li class="flex gap-3">
-									<Icon name="pin" class="mt-0.5 size-5 shrink-0 text-primaire" />
-									<span>
-										{infos.adresse}<br />{infos.codePostal} {infos.ville}
-										<a href={infos.itineraireUrl} target="_blank" rel="noopener noreferrer" class="mt-2 flex items-center gap-1.5 font-semibold text-primaire">
-											<Icon name="route" class="size-4" /> {t("Itinéraire")}
-										</a>
-									</span>
-								</li>
-							)}
-							{infos.zoneIntervention && <li class="text-sm text-attenue">{t("Zone d'intervention :")} {infos.zoneIntervention}</li>}
-						</ul>
-					)}
-					{afficherCarte && <Carte embedUrl={infos.carteEmbedUrl} itineraireUrl={infos.itineraireUrl} adresse={infos.adresseComplete} class="aspect-[4/3]" />}
-				</aside>
-			)
-		}
+		<div>
+			{lieu && <Carte lieu={lieu} recherche={recherche} />}
+			<p class="mt-5 text-[0.95rem] text-attenue">{t("La carte vous guide jusqu’au quartier ; l’adresse exacte vous est envoyée à la confirmation du rendez-vous.")}</p>
+			<dl class="mt-6 grid gap-x-8 gap-y-5 text-[0.95rem] sm:grid-cols-2">
+				{infos.horaires.length > 0 && (
+					<div>
+						<dt class="font-semibold">{t("Horaires")}</dt>
+						{infos.horaires.map((h) => <dd class="mt-1">{h.jours} · {h.heures}</dd>)}
+						{infos.horairesNote && <dd class="mt-1 text-attenue">{infos.horairesNote}</dd>}
+					</div>
+				)}
+				{infos.telephone && (
+					<div>
+						<dt class="font-semibold">{t("Téléphone")}</dt>
+						<dd class="mt-1"><a href={infos.telHref} class="underline underline-offset-4 hover:text-primaire">{infos.telephone}</a></dd>
+					</div>
+				)}
+				{infos.email && (
+					<div>
+						<dt class="font-semibold">{t("E-mail")}</dt>
+						<dd class="mt-1 break-words"><a href={`mailto:${infos.email}`} class="underline underline-offset-4 hover:text-primaire">{infos.email}</a></dd>
+					</div>
+				)}
+			</dl>
+		</div>
 	</div>
 </Section>

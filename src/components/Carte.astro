@@ -1,8 +1,8 @@
 ---
 /**
- * Carte Google Maps chargée uniquement après consentement (RGPD) :
- * tant que le visiteur n'a pas accepté les contenus externes, un encart
- * propose de l'afficher ou d'ouvrir l'itinéraire dans Google Maps.
+ * Carte du quartier (jamais l'adresse exacte). Dessin aux couleurs du site ; la carte Google
+ * n'est chargée qu'après l'accord du visiteur (RGPD).
+ *   <Carte lieu="Quartier Périer / Prado, Marseille" recherche="Périer, 13008 Marseille" />
  */
 import { t } from "../lib/langue";
 import Icon from "./ui/Icon.astro";
@@ -11,30 +11,36 @@ import { moduleActif } from "../lib/modules";
 // Module « contact » éteint (forge.config.json › actifs, ou MODULE_CONTACT=false dans .env) : rien n'est affiché
 if (!moduleActif("contact")) return;
 
-interface Props {
-	embedUrl: string;
-	itineraireUrl: string;
-	adresse: string;
-	class?: string;
-}
-const { embedUrl, itineraireUrl, adresse, class: className } = Astro.props;
+interface Props { lieu: string; recherche: string; class?: string }
+const { lieu, recherche, class: className } = Astro.props;
+const q = encodeURIComponent(recherche);
+const embedUrl = `https://www.google.com/maps?q=${q}&z=14&output=embed`;
+const itineraireUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
 ---
 
-{
-	embedUrl && (
-		<div class:list={["relative overflow-hidden rounded-carte border border-bordure bg-surface", className]} data-carte data-src={embedUrl} data-titre-carte={t("Carte Google Maps")}>
-			<div class="flex h-full min-h-72 flex-col items-center justify-center gap-4 p-8 text-center text-texte" data-carte-placeholder>
-				<Icon name="pin" class="size-8 text-primaire" />
-				<p class="font-semibold">{adresse}</p>
-				<p class="max-w-sm text-sm text-attenue">{t("Afficher la carte charge un contenu de Google, qui peut déposer des cookies.")}</p>
-				<div class="flex flex-wrap justify-center gap-3">
-					<button type="button" class="rounded-bouton bg-primaire px-5 py-2.5 font-semibold text-primaire-texte hover:bg-primaire-fonce" data-carte-accept>{t("Afficher la carte")}</button>
-					<a href={itineraireUrl} target="_blank" rel="noopener noreferrer" class="rounded-bouton border border-bordure carte px-5 py-2.5 font-semibold">{t("Ouvrir dans Google Maps")}</a>
-				</div>
-			</div>
+<div class:list={["overflow-hidden rounded-[1.75rem] border border-bordure", className]}>
+	<div class="relative aspect-[8/5] bg-secondaire/30" data-carte data-src={embedUrl} data-titre-carte={t("Carte Google Maps : {lieu}", { lieu })}>
+		<div class="absolute inset-0 grid place-items-center" data-carte-placeholder>
+			<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 size-full" aria-hidden="true">
+				<ellipse cx="560" cy="250" rx="62" ry="38" fill="var(--color-secondaire)" opacity=".55" />
+				<ellipse cx="80" cy="330" rx="90" ry="60" fill="var(--color-secondaire)" opacity=".4" />
+				<g stroke="var(--color-fond)" fill="none">
+					<path d="M-10 105 650 60M-10 300 650 262M155-10 188 410M455-10 505 410" stroke-width="20" />
+					<path d="M-10 200 650 165M300-10 330 410M20 410 240 200 420-10M330 290 650 400" stroke-width="8" />
+				</g>
+				<circle cx="320" cy="180" r="66" fill="var(--color-bordeaux)" fill-opacity=".16" stroke="var(--color-bordeaux)" stroke-width="2.5" stroke-dasharray="9 7" />
+			</svg>
+			<button type="button" class="creme relative -mt-10 min-h-11 cursor-pointer rounded-bouton px-5 text-sm font-semibold shadow-md hover:text-primaire" data-carte-accept aria-describedby="carte-info">{t("Afficher la carte")}</button>
 		</div>
-	)
-}
+	</div>
+	<div class="carte flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+		<p class="flex items-center gap-2 text-sm font-semibold"><Icon name="pin" class="size-4 shrink-0 text-primaire" />{lieu}</p>
+		<a href={itineraireUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 items-center gap-2 rounded-bouton bg-primaire px-5 text-sm font-semibold text-primaire-texte hover:bg-primaire-fonce" aria-label={t("Itinéraire vers le quartier (Google Maps, nouvel onglet)")}>
+			<Icon name="route" class="size-4" />{t("Itinéraire")}
+		</a>
+	</div>
+	<p id="carte-info" class="carte px-4 pb-3 text-xs text-attenue">{t("Afficher la carte charge un contenu de Google, qui peut déposer des cookies.")}</p>
+</div>
 
 <script>
 	import { CONSENT_EVENT, hasConsent, writeConsent } from "../lib/consent";

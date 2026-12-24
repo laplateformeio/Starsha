@@ -1,0 +1,20 @@
+---
+/**
+ * Vague entre deux sections de couleurs différentes.
+ *   <Vague de="rose" vers="sauge" />            couleurs du thème (src/styles/global.css)
+ *   <Vague de="sauge" vers="fond" forme={2} />  trois formes au choix
+ */
+type Couleur = "fond" | "rose" | "surface" | "sauge" | "accent";
+interface Props { de: Couleur; vers: Couleur; forme?: 1 | 2 | 3 }
+const { de, vers, forme = 1 } = Astro.props;
+const variable = (c: Couleur) => `var(--color-${c === "sauge" ? "secondaire" : c})`;
+const formes = {
+	1: "M0 22C220 2 420 34 720 32S1240 0 1440 18V62H0Z",
+	2: "M0 30C200 44 420 38 640 30S1120 62 1240 56 1400 34 1440 30V62H0Z",
+	3: "M0 16C260 52 480 40 760 26S1240 26 1440 30V62H0Z",
+};
+---
+
+<div class="-my-px overflow-hidden leading-none" style={`background-color: ${variable(de)}`} aria-hidden="true">
+	<svg viewBox="0 0 1440 60" preserveAspectRatio="none" class="block h-8 w-full md:h-15" style={`fill: ${variable(vers)}`}><path d={formes[forme]} /></svg>
+</div>

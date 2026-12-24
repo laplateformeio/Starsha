@@ -29,7 +29,7 @@ const uid = `onglets-${Math.random().toString(36).slice(2, 8)}`;
 <div class={className} data-onglets={avecBarre ? uid : undefined}>
 	{
 		avecBarre && (
-			<div class="mb-8 flex flex-wrap gap-2" role="tablist" aria-label={libelle}>
+			<div class="mx-auto mb-10 flex w-fit gap-1 rounded-bouton border border-bordure bg-carte p-1.5" role="tablist" aria-label={libelle}>
 				{boutons.map((b, i) => (
 					<button
 						type="button"
@@ -39,7 +39,7 @@ const uid = `onglets-${Math.random().toString(36).slice(2, 8)}`;
 						aria-selected={i === 0 ? "true" : "false"}
 						tabindex={i === 0 ? 0 : -1}
 						data-valeur={b.valeur}
-						class="rounded-bouton border border-bordure px-5 py-2.5 font-semibold transition-colors hover:border-primaire aria-selected:border-primaire aria-selected:bg-primaire aria-selected:text-primaire-texte"
+						class="min-h-11 cursor-pointer rounded-bouton px-7 font-semibold text-carte-texte transition-colors hover:bg-surface aria-selected:bg-rose aria-selected:text-rose-texte"
 					>
 						{b.texte}
 					</button>

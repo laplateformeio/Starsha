@@ -1,64 +1,58 @@
 ---
 /**
- * Suite d'étapes numérotées, reliées par une ligne (« Comment se passe votre séance »).
+ * Suite d'étapes numérotées (« Comment se passe votre séance »).
  * Contenu : admin › Étapes (titre, petite description, icône, ordre).
- *   <Etapes section="accueil-etapes" titre="Comment se passe votre séance" />
+ *   <Etapes section="accueil-etapes" titre="Comment se passe *votre séance*" fond="alterne" />
  *   <Etapes parcours="formation" />      ← une autre suite d'étapes (champ « Parcours » dans l'admin)
- *   <Etapes numeros={false} />           ← sans « Étape 1, 2… » au-dessus des titres
- * Chaque étape montre son icône, ou son numéro si « Aucune ». La section disparaît s'il n'y a aucune étape.
+ * Exactement 4 étapes : cartes autour du dessin, dans le sens des aiguilles d'une montre (grand écran).
+ * Autre nombre : cartes en grille sous le dessin. La section disparaît s'il n'y a aucune étape.
  */
-import { t } from "../lib/langue";
 import { getSection } from "../lib/sections";
 import { toParagraphs } from "../lib/text";
 import { getEtapes } from "../modules/etapes/data";
 import Section from "./ui/Section.astro";
 import SectionHeader from "./ui/SectionHeader.astro";
 import IconeChoisie from "./ui/IconeChoisie.astro";
+import DessinBranche from "./DessinBranche.astro";
+import DessinVisage from "./DessinVisage.astro";
 import { moduleActif } from "../lib/modules";
 
 // Module « etapes » éteint (forge.config.json › actifs, ou MODULE_ETAPES=false dans .env) : rien n'est affiché
 if (!moduleActif("etapes")) return;
 
-interface Props { titre?: string; intro?: string; parcours?: string; numeros?: boolean; fond?: string; id?: string; section?: string }
-const { titre, intro, parcours = "principal", numeros = true, fond, id, section } = Astro.props;
+interface Props { titre?: string; surtitre?: string; intro?: string; parcours?: string; fond?: string; id?: string; section?: string }
+const { titre, surtitre, intro, parcours = "principal", fond, id, section } = Astro.props;
 const [etapes, r] = await Promise.all([getEtapes(parcours), getSection(section)]);
-// Au-delà de 4 étapes, on passe sur 2 lignes en grand écran pour garder des textes lisibles
-const colonnes = etapes.length <= 3 ? "lg:grid-cols-3" : etapes.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-5";
+const autour = etapes.length === 4;
+/** Place de chaque carte autour du dessin : haut gauche, haut droite, bas droite, bas gauche */
+const places = ["lg:col-start-1 lg:row-start-1 lg:self-start", "lg:col-start-3 lg:row-start-1 lg:self-start lg:mt-3", "lg:col-start-3 lg:row-start-2 lg:self-end lg:mb-3", "lg:col-start-1 lg:row-start-2 lg:self-end"];
 ---
 
 {
 	etapes.length > 0 && (
-		<Section fond={fond} anchor={id} reglage={r}>
-			<SectionHeader surtitre={r.surtitre} titre={r.titre ?? titre} intro={r.intro ?? intro} />
-			<ol class:list={["etapes grid gap-10 sm:grid-cols-2 lg:gap-6", colonnes]}>
-				{etapes.map((e, i) => {
-					const avecIcone = e.icone_image || (e.icone && e.icone !== "Aucune");
-					return (
-						<li class="etape relative">
-							<span class="relative z-10 grid size-14 place-items-center rounded-full bg-primaire text-xl font-bold text-primaire-texte" aria-hidden="true">
-								{avecIcone ? <IconeChoisie nom={e.icone} image={e.icone_image} class="size-7" /> : i + 1}
-							</span>
-							{numeros && <p class="mt-5 text-sm font-semibold tracking-wide text-primaire uppercase">{t("Étape {n}", { n: i + 1 })}</p>}
-							<h3 class:list={["text-xl", numeros ? "mt-1" : "mt-5"]}>{e.title}</h3>
-							{toParagraphs(e.description).map((p) => <p class="mt-2 text-attenue">{p}</p>)}
+		<Section fond={fond} anchor={id} reglage={r} class="relative isolate overflow-hidden" espacement="reduit">
+			<DessinBranche class="absolute top-0 right-2 -z-10 hidden w-28 lg:block" />
+			<SectionHeader surtitre={r.surtitre ?? surtitre} titre={r.titre ?? titre} intro={r.intro ?? intro} align="centre" />
+			<div class:list={["grid gap-5", autour && "lg:grid-cols-[1fr_1.2fr_1fr] lg:gap-x-10 lg:gap-y-6"]}>
+				<div class:list={["relative mx-auto mb-6 grid aspect-square w-[19rem] max-w-full place-items-center rounded-full border-2 border-dashed border-secondaire", autour && "lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 lg:w-[21.5rem] lg:self-center"]} aria-hidden="true">
+					{["top-0 left-1/2", "top-1/2 left-full", "top-full left-1/2", "top-1/2 left-0"].map((p) => <span class:list={["absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primaire", p]} />)}
+					<div class="grid size-[86%] place-items-center rounded-full bg-fond">
+						<div class="grid size-[79%] place-items-center rounded-full bg-rose"><DessinVisage class="w-[58%]" /></div>
+					</div>
+				</div>
+				<ol class:list={[autour ? "contents" : "grid gap-5 md:grid-cols-2 lg:grid-cols-3"]} role="list">
+					{etapes.map((e, i) => (
+						<li class:list={["creme rounded-carte p-6 shadow-[0_14px_30px_-18px] shadow-bordeaux/35", autour && places[i]]}>
+							<div class="flex items-center justify-between">
+								<span class="grid size-8.5 place-items-center rounded-full bg-rose font-titre text-lg font-bold text-bordeaux">{i + 1}</span>
+								<IconeChoisie nom={e.icone} image={e.icone_image} class="size-6 text-primaire" />
+							</div>
+							<h3 class="mt-3 text-2xl font-semibold">{e.title}</h3>
+							{toParagraphs(e.description).map((p) => <p class="mt-1.5 text-[0.95rem] text-attenue">{p}</p>)}
 						</li>
-					);
-				})}
-			</ol>
+					))}
+				</ol>
+			</div>
 		</Section>
 	)
 }
-
-<style>
-	/* Ligne qui relie les pastilles, seulement quand les étapes sont sur une seule ligne (grand écran) */
-	@media (min-width: 64rem) {
-		.etape:not(:last-child)::after {
-			content: "";
-			position: absolute;
-			top: 1.75rem;
-			left: 4.5rem;
-			right: -0.75rem;
-			border-top: 2px dashed var(--color-bordure);
-		}
-	}
-</style>

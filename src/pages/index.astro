@@ -1,43 +1,31 @@
 ---
 /**
- * Page d'accueil — composée par La Forge.
- * Ajouter / retirer / réordonner les composants ci-dessous selon le client.
- * Le contenu de chaque composant est modifiable par le client dans l'admin.
+ * Page d'accueil de Star Beauty's Ritual.
+ * Le contenu de chaque composant se modifie dans l'admin (l'en-tête de chaque composant dit où).
  */
 import { descriptionHero } from "../lib/seo";
 import { t } from "../lib/langue";
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
-import Services from "../components/Services.astro";
-import Etapes from "../components/Etapes.astro";
-import Chiffres from "../components/Chiffres.astro";
 import TexteImage from "../components/TexteImage.astro";
-import Galerie from "../components/Galerie.astro";
-import Temoignages from "../components/Temoignages.astro";
-import Partenaires from "../components/Partenaires.astro";
-import Faq from "../components/Faq.astro";
-import AppelAction from "../components/AppelAction.astro";
-import DerniersArticles from "../components/DerniersArticles.astro";
+import CarteMassages from "../components/CarteMassages.astro";
+import Etapes from "../components/Etapes.astro";
+import AppelReservation from "../components/AppelReservation.astro";
 import Reseaux from "../components/Reseaux.astro";
-import Agenda from "../components/Agenda.astro";
-import Newsletter from "../components/Newsletter.astro";
-import CompteARebours from "../components/CompteARebours.astro";
+import Contact from "../components/Contact.astro";
+import Vague from "../components/ui/Vague.astro";
 ---
 
 <Layout description={await descriptionHero("accueil")}>
-	<Hero page="accueil" />
-	<Services section="accueil-services" titre={t("Ce que nous faisons")} intro={t("Du premier croquis à la pose, un seul interlocuteur.")} accueil lienTout="/services" />
-	<CompteARebours section="accueil-offre" />
-	<Etapes section="accueil-etapes" titre={t("Votre projet, étape par étape")} />
-	<Chiffres section="accueil-chiffres" titre="" />
-	<TexteImage texte="accueil-atelier" section="accueil-atelier" />
-	<Galerie section="accueil-realisations" titre={t("Nos réalisations")} intro={t("Quelques projets récents.")} id="realisations" />
-	<Agenda section="accueil-agenda" titre={t("Prochains rendez-vous")} />
-	<Reseaux section="accueil-reseaux" titre={t("En coulisses, en vidéo")} />
-	<Temoignages section="accueil-temoignages" titre={t("Ils nous ont fait confiance")} />
-	<Partenaires section="accueil-partenaires" titre={t("Nos partenaires")} />
-	<DerniersArticles section="accueil-articles" titre={t("Nos derniers articles")} fond="alterne" />
-	<Faq section="accueil-faq" titre={t("Questions fréquentes")} rubrique="general" />
-	<Newsletter section="accueil-newsletter" />
-	<AppelAction texte="appel-devis" section="accueil-appel" />
+	<Hero page="accueil" reseaux etiquette={t("Huiles végétales bio")} />
+	<Vague de="rose" vers="sauge" forme={1} />
+	<TexteImage texte="accueil-praticienne" section="accueil-praticienne" forme="ovale" imageAGauche fond="secondaire" />
+	<Vague de="sauge" vers="fond" forme={2} />
+	<CarteMassages section="accueil-massages" surtitre={t("La carte des massages")} titre={t("Des massages pensés *pour vous*")} limite={4} />
+	<Vague de="fond" vers="surface" forme={3} />
+	<Etapes section="accueil-etapes" surtitre={t("Votre séance")} titre={t("Comment se passe *votre séance*")} intro={t("De la réservation au dernier souffle de détente, tout est pensé pour votre confort.")} fond="alterne" />
+	<AppelReservation section="accueil-reservation" />
+	<Reseaux section="accueil-reseaux" surtitre={t("Actualités")} titre={t("En coulisses, *en vidéo*")} fond="rose" />
+	<Vague de="rose" vers="fond" forme={1} />
+	<Contact section="accueil-contact" />
 </Layout>

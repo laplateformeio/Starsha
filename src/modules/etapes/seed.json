@@ -36,6 +36,7 @@
 							"Fleur",
 							"Feuille",
 							"Pousse",
+							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
 							"Soleil",
@@ -89,6 +90,7 @@
 							"Calendrier",
 							"Horloge",
 							"Téléphone",
+							"Enveloppe",
 							"Message",
 							"Globe",
 							"Lieu",
@@ -132,9 +134,9 @@
 				"slug": "etape-1",
 				"status": "published",
 				"data": {
-					"title": "Premier contact",
-					"description": "Vous nous expliquez votre projet par téléphone ou via le formulaire.",
-					"icone": "Téléphone",
+					"title": "Réservez en ligne",
+					"description": "Choisissez votre massage et votre créneau sur le site.",
+					"icone": "Calendrier",
 					"parcours": "principal",
 					"ordre": 1
 				}
@@ -144,9 +146,9 @@
 				"slug": "etape-2",
 				"status": "published",
 				"data": {
-					"title": "Visite et mesures",
-					"description": "Nous venons chez vous prendre les mesures et vous conseiller sur les matériaux.",
-					"icone": "Règle",
+					"title": "Recevez l’adresse",
+					"description": "Envoyée par e-mail dès la confirmation.",
+					"icone": "Enveloppe",
 					"parcours": "principal",
 					"ordre": 2
 				}
@@ -156,9 +158,9 @@
 				"slug": "etape-3",
 				"status": "published",
 				"data": {
-					"title": "Devis détaillé",
-					"description": "Vous recevez un devis clair, sans surprise, sous une semaine.",
-					"icone": "Coche",
+					"title": "Accueil et échange",
+					"description": "Une tisane, quelques questions : on adapte le massage à vos besoins.",
+					"icone": "Café",
 					"parcours": "principal",
 					"ordre": 3
 				}
@@ -168,23 +170,47 @@
 				"slug": "etape-4",
 				"status": "published",
 				"data": {
-					"title": "Fabrication à l'atelier",
-					"description": "Votre meuble est fabriqué sur mesure dans notre atelier.",
-					"icone": "Marteau",
+					"title": "Votre massage",
+					"description": "Un vrai moment de calme, rien que pour vous.",
+					"icone": "Fleur de lotus",
 					"parcours": "principal",
 					"ordre": 4
 				}
 			},
 			{
-				"id": "etape-5",
-				"slug": "etape-5",
+				"id": "resa-etape-1",
+				"slug": "reservation-1",
 				"status": "published",
 				"data": {
-					"title": "Pose et finitions",
-					"description": "Nous installons, ajustons et laissons tout propre derrière nous.",
-					"icone": "Maison",
-					"parcours": "principal",
-					"ordre": 5
+					"title": "Choisissez votre massage",
+					"description": "et le créneau qui vous convient, en ligne.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "resa-etape-2",
+				"slug": "reservation-2",
+				"status": "published",
+				"data": {
+					"title": "Recevez la confirmation",
+					"description": "avec l’adresse exacte, par e-mail.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "resa-etape-3",
+				"slug": "reservation-3",
+				"status": "published",
+				"data": {
+					"title": "Détendez-vous",
+					"description": "un temps d’échange, puis un vrai moment pour vous.",
+					"icone": "Aucune",
+					"parcours": "reservation",
+					"ordre": 3
 				}
 			}
 		]

@@ -47,15 +47,15 @@
 				"slug": "photo-1",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 1",
+					"title": "Flacons d’huiles et eucalyptus",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-1.jpg",
-							"alt": "Réalisation 1",
+							"alt": "Flacons d’huiles et eucalyptus",
 							"filename": "galerie-1.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 1
 				}
 			},
@@ -64,15 +64,15 @@
 				"slug": "photo-2",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 2",
+					"title": "Table de massage",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-2.jpg",
-							"alt": "Réalisation 2",
+							"alt": "Table de massage",
 							"filename": "galerie-2.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 2
 				}
 			},
@@ -81,15 +81,15 @@
 				"slug": "photo-3",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 3",
+					"title": "Moment de détente pendant un massage",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-3.jpg",
-							"alt": "Réalisation 3",
+							"alt": "Moment de détente pendant un massage",
 							"filename": "galerie-3.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour elle",
 					"ordre": 3
 				}
 			},
@@ -98,15 +98,15 @@
 				"slug": "photo-4",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 4",
+					"title": "Serviettes et huiles sur une table en bois",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-4.jpg",
-							"alt": "Réalisation 4",
+							"alt": "Serviettes et huiles sur une table en bois",
 							"filename": "galerie-4.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 4
 				}
 			},
@@ -115,15 +115,15 @@
 				"slug": "photo-5",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 5",
+					"title": "Pièce de massage lumineuse",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-5.jpg",
-							"alt": "Réalisation 5",
+							"alt": "Pièce de massage lumineuse",
 							"filename": "galerie-5.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 5
 				}
 			},
@@ -132,15 +132,15 @@
 				"slug": "photo-6",
 				"status": "published",
 				"data": {
-					"title": "Réalisation 6",
+					"title": "Massage du dos et de la nuque",
 					"image": {
 						"$media": {
 							"file": "media/galerie/galerie-6.jpg",
-							"alt": "Réalisation 6",
+							"alt": "Massage du dos et de la nuque",
 							"filename": "galerie-6.jpg"
 						}
 					},
-					"album": "",
+					"album": "Pour lui",
 					"ordre": 6
 				}
 			}

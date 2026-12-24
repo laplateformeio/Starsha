@@ -22,7 +22,7 @@
 				},
 				{
 					"slug": "titre",
-					"label": "Titre principal",
+					"label": "Titre principal — *mots entre étoiles* = en italique vert",
 					"type": "string",
 					"required": true
 				},
@@ -160,6 +160,7 @@
 							"Fleur",
 							"Feuille",
 							"Pousse",
+							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
 							"Soleil",
@@ -213,6 +214,7 @@
 							"Calendrier",
 							"Horloge",
 							"Téléphone",
+							"Enveloppe",
 							"Message",
 							"Globe",
 							"Lieu",
@@ -442,20 +444,20 @@
 				"status": "published",
 				"data": {
 					"title": "Accueil",
-					"surtitre": "Menuisier à Lyon depuis 2008",
-					"titre": "Des meubles et agencements pensés pour durer",
-					"sous_titre": "Cuisines, dressings, bibliothèques et escaliers fabriqués dans notre atelier, posés chez vous.",
+					"surtitre": "Massages bien-être · Marseille",
+					"titre": "Offrez à votre corps un moment de *relaxation* et de *bien-être*.",
+					"sous_titre": "Envie de légèreté, de détente et d’un vrai coup de boost naturel ?\n\nLa madérothérapie vous offre un massage tonique, avec des outils en bois, pour dénouer les tensions et vous sentir plus vivant·e.",
 					"image": {
 						"$media": {
 							"file": "media/sections/hero.jpg",
-							"alt": "Atelier de menuiserie",
+							"alt": "Massage du bras à l’huile dans une pièce lumineuse",
 							"filename": "hero.jpg"
 						}
 					},
-					"bouton_label": "Demander un devis",
-					"bouton_url": "/contact",
-					"bouton2_label": "Nos réalisations",
-					"bouton2_url": "/#realisations"
+					"bouton_label": "Réserver un massage",
+					"bouton_url": "/reservation",
+					"bouton2_label": "Découvrir les massages",
+					"bouton2_url": "/services"
 				}
 			},
 			{

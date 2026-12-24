@@ -644,7 +644,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 75,
-					"ordre": 1
+					"ordre": 1,
+					"image": {
+						"$media": {
+							"file": "media/reservation/relaxant.jpg",
+							"alt": "Massage relaxant du dos",
+							"filename": "relaxant.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -662,7 +669,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 80,
-					"ordre": 2
+					"ordre": 2,
+					"image": {
+						"$media": {
+							"file": "media/reservation/maderotherapie.jpg",
+							"alt": "Outils en bois de madérothérapie",
+							"filename": "maderotherapie.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -680,7 +694,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 90,
-					"ordre": 3
+					"ordre": 3,
+					"image": {
+						"$media": {
+							"file": "media/reservation/pierres-chaudes.jpg",
+							"alt": "Pierres chaudes posées sur le dos",
+							"filename": "pierres-chaudes.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -698,7 +719,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 65,
-					"ordre": 4
+					"ordre": 4,
+					"image": {
+						"$media": {
+							"file": "media/reservation/visage.jpg",
+							"alt": "Soin du visage",
+							"filename": "visage.jpg"
+						}
+					}
 				}
 			},
 			{
@@ -716,7 +744,14 @@
 					"places": 1,
 					"prix_type": "Prix fixe",
 					"prix_montant": 45,
-					"ordre": 5
+					"ordre": 5,
+					"image": {
+						"$media": {
+							"file": "media/reservation/dos-nuque.jpg",
+							"alt": "Massage du dos et de la nuque",
+							"filename": "dos-nuque.jpg"
+						}
+					}
 				}
 			},
 			{
