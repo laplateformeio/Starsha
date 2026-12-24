@@ -17,6 +17,7 @@
  */
 import { definePlugin } from "emdash";
 import { appliquerMode } from "./admin";
+import { ligneAnnulation, reglesAnnulation } from "./annulation";
 import { versUtc } from "./ics";
 import { marqueEmail } from "../../lib/emails-marques";
 import { LANGUE_DEFAUT, LANGUES, infoLangue, t } from "../../lib/langue";
@@ -127,6 +128,21 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: stri
 	const lieu = lieuPourVisiteur(reglages, d, confirmee, code);
 	const base = origine || ctx.site?.url;
 	const agenda = cle && base && /^[0-9a-f-]{36}$/i.test(cle) ? new URL(`/reservation/api/agenda/${cle}.ics`, base).href : "";
+	// Lien d'annulation : dans l'e-mail de confirmation (le rappel part à moins de 24 h)
+	const annulation =
+		confirmee && !rappel && base
+			? ligneAnnulation(
+					{
+						code: texte(d.code_annulation),
+						date: texte(d.date),
+						heure: texte(d.heure),
+						paye: estPayee(d),
+						origine: base,
+						regles: reglesAnnulation(reglages),
+					},
+					code,
+				)
+			: "";
 	const infos = reglageTraduit(reglages, "infos_pratiques", code).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 	const appel = telephone ? T(" ou appelez-nous au {tel}", { tel: telephone }) : "";
 	try {
@@ -152,6 +168,7 @@ async function prevenirVisiteur(ctx: Ctx, d: Donnees, statut: string, cle?: stri
 				...(confirmee && lieu ? [T("Lieu : {lieu}", { lieu })] : []),
 				...(confirmee ? infos : []),
 				...(confirmee && agenda ? ["", T("Ajouter à mon agenda : {lien}", { lien: agenda })] : []),
+				...(annulation ? [...(agenda ? [] : [""]), annulation] : []),
 				...(rembourse ? ["", T("Votre paiement de {montant} vous est remboursé : comptez quelques jours selon votre banque.", { montant: euros(rembourse, intl) })] : []),
 				"",
 				confirmee
@@ -454,6 +471,8 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 			{ type: "number_input", action_id: "pas", label: "Proposer un départ toutes les … minutes (30 = 9h, 9h30, 10h… ; 0 = selon la durée de chaque prestation)", min: 0, max: 240, initial_value: Number(d.pas ?? 0), condition: hors("calcom") },
 			{ type: "number_input", action_id: "delai_min", label: "Réservation au plus tard … jours avant (0 = le jour même)", min: 0, max: 365, initial_value: Number(d.delai_min ?? 0), condition: hors("calcom") },
 			{ type: "number_input", action_id: "delai_max", label: "Réservation au plus tôt … jours à l'avance", min: 1, max: 730, initial_value: Number(d.delai_max ?? 90), condition: hors("calcom") },
+			{ type: "toggle", action_id: "annulation_en_ligne", label: "Le visiteur peut annuler lui-même", description: "Un lien dans l'e-mail de confirmation. Le créneau est libéré et vous recevez un e-mail. Les rendez-vous payés en ligne ne sont pas concernés.", initial_value: reglesAnnulation(d).active, condition: hors("calcom") },
+			{ type: "number_input", action_id: "annulation_delai", label: "Annulation possible jusqu'à … heures avant le rendez-vous (0 = jusqu'au dernier moment)", min: 0, max: 720, initial_value: reglesAnnulation(d).delaiHeures, condition: hors("calcom") },
 			{ type: "toggle", action_id: "rappel", label: "Envoyer un rappel par e-mail la veille du rendez-vous", description: "Aux réservations confirmées, environ 24 h avant (une seule fois).", initial_value: coche(d.rappel, true), condition: hors("calcom") },
 			{ type: "toggle", action_id: "prenom_nom", label: "Demander le prénom et le nom séparément", initial_value: coche(d.prenom_nom), condition: hors("calcom") },
 			{ type: "text_input", action_id: "message_libelle", label: "Libellé du champ message", placeholder: "Message", initial_value: texte(d.message_libelle), condition: hors("calcom") },
@@ -653,6 +672,8 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 		if (mode === "agenda" && !(pause >= 0 && pause <= 240)) erreurs.push("pause entre deux rendez-vous : entre 0 et 240 minutes");
 		const pas = Math.round(Number(v.pas ?? 0));
 		if (!(pas === 0 || (pas >= 5 && pas <= 240))) erreurs.push("départ toutes les … minutes : 0, ou entre 5 et 240");
+		const annulationDelai = Math.round(Number(v.annulation_delai ?? 24));
+		if (!(annulationDelai >= 0 && annulationDelai <= 720)) erreurs.push("annulation : entre 0 et 720 heures avant");
 		const email = texte(v.email_notification);
 		if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) erreurs.push("e-mail qui reçoit les réservations illisible");
 		const webhook = texte(v.webhook_demande);
@@ -663,6 +684,8 @@ async function enregistrerReglages(ctx: Ctx, v: Donnees) {
 			horaires: horaires.lignes,
 			exceptions: fermetures.lignes,
 			pas,
+			annulation_en_ligne: v.annulation_en_ligne !== false,
+			annulation_delai: annulationDelai,
 			delai_min: delaiMin,
 			delai_max: delaiMax,
 			message_attente: texte(v.message_attente),
