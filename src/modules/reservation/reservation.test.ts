@@ -15,6 +15,7 @@ import { isOpenDay } from "../../components/reservation/lib/dates";
 import { icsReservation, versUtc } from "./ics";
 import { DELAI_PLACE_GARDEE_MS, euros, modePaiement, montantEnLigne } from "./paiement";
 import { placeEncoreGardee } from "./data";
+import { envoyerRappels } from "./plugin";
 import { validate, type FormValues } from "../../components/reservation/lib/validation";
 import { dateIso, ecrireFermetures, ecrireHoraires, fusionnerExceptions, heure, lienCalcom, lireFermetures, lireHoraires, versDisponibilites, versExceptions } from "./saisie";
 
@@ -285,5 +286,34 @@ describe("place gardée pendant le paiement", () => {
 	});
 	it("garde la place si la date de création est illisible (prudence)", async () => {
 		expect(await placeEncoreGardee({}, maintenant)).toBe(true);
+	});
+});
+
+describe("rappel de la veille", () => {
+	const maintenant = Date.parse("2026-12-28T10:00:00Z");
+	/** L'API des plugins renvoie les cases à cocher en 1 / 0 */
+	const envois = async (rappel_envoye: unknown, rappel: unknown = 1) => {
+		const sujets: string[] = [];
+		const reservation = {
+			id: "r1", slug: "r1", createdAt: "2026-12-01T10:00:00Z",
+			data: { statut: "Confirmée", date: "2026-12-29", heure: "09:30", nom: "Camille", email: "camille@example.com", prestation_nom: "Massage", rappel_envoye },
+		};
+		const ctx = {
+			log: { info() {}, warn() {}, error() {} },
+			site: { url: "https://exemple.fr", name: "Exemple" },
+			email: { send: async (m: { subject: string }) => void sujets.push(m.subject) },
+			content: {
+				list: async (c: string) => ({ items: c === "reservations" ? [reservation] : c === "reglages_resa" ? [{ id: "g", data: { rappel } }] : [] }),
+				get: async () => null,
+				update: async () => null,
+			},
+		};
+		await envoyerRappels(ctx as unknown as Parameters<typeof envoyerRappels>[0], maintenant);
+		return sujets.length;
+	};
+	it("part une seule fois, et jamais si le réglage est éteint", async () => {
+		expect(await envois(0)).toBe(1);
+		expect(await envois(1)).toBe(0);
+		expect(await envois(0, 0)).toBe(0);
 	});
 });

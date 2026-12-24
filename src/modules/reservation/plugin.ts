@@ -40,6 +40,8 @@ type Ctx = {
 };
 
 const texte = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+/** Case à cocher : l'API des plugins renvoie 1 / 0 (base SQLite) là où le site lit true / false */
+const coche = (v: unknown, defaut = false) => (v === undefined || v === null || v === "" ? defaut : v === true || v === 1 || v === "1");
 const FUSEAU = "Europe/Paris";
 const MODES = { agenda: "Agenda du site", demande: "Demande", calcom: "Cal.com" } as const;
 type Mode = keyof typeof MODES;
@@ -187,11 +189,11 @@ async function programmerRappels(ctx: Ctx) {
  */
 export async function envoyerRappels(ctx: Ctx, maintenant = Date.now()) {
 	const { d: reglages, mode } = await lireReglages(ctx);
-	if (mode === "calcom" || reglages.rappel === false || !ctx.content?.update) return 0;
+	if (mode === "calcom" || !coche(reglages.rappel, true) || !ctx.content?.update) return 0;
 	let envoyes = 0;
 	for (const r of await toutes(ctx, "reservations")) {
 		const d = r.data;
-		if (texte(d.statut) !== "Confirmée" || d.rappel_envoye === true) continue;
+		if (texte(d.statut) !== "Confirmée" || coche(d.rappel_envoye)) continue;
 		if (!/^\d{4}-\d{2}-\d{2}$/.test(texte(d.date)) || !/^\d{2}:\d{2}$/.test(texte(d.heure))) continue;
 		const debut = versUtc(texte(d.date), texte(d.heure)).getTime();
 		const reste = debut - maintenant;
@@ -403,7 +405,7 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 					{ label: "Cal.com — votre agenda Cal.com s'affiche, tout se gère sur Cal.com", value: "calcom" },
 				],
 			},
-			{ type: "toggle", action_id: "ouvert", label: "Réservations en ligne ouvertes", initial_value: d.ouvert !== false },
+			{ type: "toggle", action_id: "ouvert", label: "Réservations en ligne ouvertes", initial_value: coche(d.ouvert, true) },
 			{ type: "text_input", action_id: "titre_formulaire", label: "Titre du formulaire", placeholder: "Prendre rendez-vous", initial_value: texte(d.titre_formulaire) },
 
 			// Cal.com
@@ -422,8 +424,8 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 			{ type: "text_input", action_id: "calcom_bouton", label: "Texte du bouton (affichage dans une fenêtre)", placeholder: "Choisir un créneau", initial_value: texte(d.calcom_bouton), condition: seul("calcom") },
 
 			// Agenda du site et Demande
-			{ type: "toggle", action_id: "confirmation_auto", label: "Confirmer automatiquement", description: "Sinon, chaque réservation attend votre validation (onglet « À valider »).", initial_value: d.confirmation_auto === true, condition: seul("agenda") },
-			{ type: "toggle", action_id: "agenda_commun", label: "Un seul rendez-vous à la fois, toutes prestations confondues", description: "À allumer si vous travaillez seul·e : un rendez-vous pris bloque aussi les autres prestations à la même heure.", initial_value: d.agenda_commun === true, condition: seul("agenda") },
+			{ type: "toggle", action_id: "confirmation_auto", label: "Confirmer automatiquement", description: "Sinon, chaque réservation attend votre validation (onglet « À valider »).", initial_value: coche(d.confirmation_auto), condition: seul("agenda") },
+			{ type: "toggle", action_id: "agenda_commun", label: "Un seul rendez-vous à la fois, toutes prestations confondues", description: "À allumer si vous travaillez seul·e : un rendez-vous pris bloque aussi les autres prestations à la même heure.", initial_value: coche(d.agenda_commun), condition: seul("agenda") },
 			{ type: "number_input", action_id: "pause", label: "Pause entre deux rendez-vous, en minutes (0 = aucune, 60 = 1 h)", min: 0, max: 240, initial_value: Number(d.pause ?? 0), condition: seul("agenda") },
 			{
 				type: "checkbox",
@@ -451,8 +453,8 @@ function formulaireReglages(d: Donnees, mode: Mode): Bloc {
 			},
 			{ type: "number_input", action_id: "delai_min", label: "Réservation au plus tard … jours avant (0 = le jour même)", min: 0, max: 365, initial_value: Number(d.delai_min ?? 0), condition: hors("calcom") },
 			{ type: "number_input", action_id: "delai_max", label: "Réservation au plus tôt … jours à l'avance", min: 1, max: 730, initial_value: Number(d.delai_max ?? 90), condition: hors("calcom") },
-			{ type: "toggle", action_id: "rappel", label: "Envoyer un rappel par e-mail la veille du rendez-vous", description: "Aux réservations confirmées, environ 24 h avant (une seule fois).", initial_value: d.rappel !== false, condition: hors("calcom") },
-			{ type: "toggle", action_id: "prenom_nom", label: "Demander le prénom et le nom séparément", initial_value: d.prenom_nom === true, condition: hors("calcom") },
+			{ type: "toggle", action_id: "rappel", label: "Envoyer un rappel par e-mail la veille du rendez-vous", description: "Aux réservations confirmées, environ 24 h avant (une seule fois).", initial_value: coche(d.rappel, true), condition: hors("calcom") },
+			{ type: "toggle", action_id: "prenom_nom", label: "Demander le prénom et le nom séparément", initial_value: coche(d.prenom_nom), condition: hors("calcom") },
 			{ type: "text_input", action_id: "message_libelle", label: "Libellé du champ message", placeholder: "Message", initial_value: texte(d.message_libelle), condition: hors("calcom") },
 			{ type: "text_input", action_id: "message_aide", label: "Texte d'aide du champ message", placeholder: "ex. Zones sensibles, grossesse, allergies, première fois…", initial_value: texte(d.message_aide), condition: hors("calcom") },
 			{ type: "text_input", action_id: "lieu_affiche", label: "Lieu affiché dans le récapitulatif", placeholder: "ex. Quartier Périer / Prado, Marseille", initial_value: texte(d.lieu_affiche), condition: hors("calcom") },
