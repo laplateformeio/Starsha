@@ -1,5 +1,5 @@
 {
-	"client": "Démo La Forge",
+	"client": "Star Beauty's Ritual",
 	"modules": [
 		"core",
 		"multilingue",
@@ -25,19 +25,19 @@
 	],
 	"mesureAudience": false,
 	"actifs": {
-		"multilingue": true,
+		"multilingue": false,
 		"sections": true,
 		"etapes": true,
 		"galerie": true,
-		"partenaires": true,
+		"partenaires": false,
 		"contact": true,
-		"devis": true,
-		"blog": true,
+		"devis": false,
+		"blog": false,
 		"apparence": true,
 		"reseaux": true,
-		"agenda": true,
-		"newsletter": true,
-		"bandeau": true,
+		"agenda": false,
+		"newsletter": false,
+		"bandeau": false,
 		"cookies": true,
 		"reservation": true,
 		"paiement": false
