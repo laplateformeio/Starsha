@@ -3,6 +3,7 @@
  * Haut de page sur fond rose (titre principal en <h1>).
  * Contenu : admin › En-têtes de page › fiche `page` (dans le titre, *mots entre étoiles* = italique vert).
  *   <Hero page="accueil" reseaux etiquette="Huiles végétales bio" />
+ * fond="accent" : bandeau vert foncé (page de réservation), avec de la place en bas pour le formulaire.
  * Avec image : texte à gauche, photo à droite (forme="arche" ou "ovale"). Sans image : texte centré.
  */
 import { t } from "../lib/langue";
@@ -20,15 +21,16 @@ import { moduleActif } from "../lib/modules";
 // Module « sections » éteint (forge.config.json › actifs, ou MODULE_SECTIONS=false dans .env) : rien n'est affiché
 if (!moduleActif("sections")) return;
 
-interface Props { page: string; id?: string; reseaux?: boolean; etiquette?: string; forme?: "arche" | "ovale" }
-const { page, id, reseaux = false, etiquette, forme = "arche" } = Astro.props;
+interface Props { page: string; id?: string; reseaux?: boolean; etiquette?: string; forme?: "arche" | "ovale"; fond?: "rose" | "accent" }
+const { page, id, reseaux = false, etiquette, forme = "arche", fond = "rose" } = Astro.props;
 const [h, infos] = await Promise.all([getHero(page), getInfos()]);
 const suivre = reseaux && infos.reseaux.length > 0;
 ---
 
 {
 	h && (
-		<section id={id} class="fond-rose relative isolate overflow-hidden">
+		<section id={id} class:list={["relative isolate overflow-hidden", fond === "accent" ? "fond-accent pb-24 md:pb-28" : "fond-rose"]}>
+			{fond === "accent" && <span class="absolute -top-24 -left-24 -z-10 size-64 rounded-full bg-secondaire/20 lg:-left-12 lg:size-80" aria-hidden="true" />}
 			{h.image && <DessinBranche class="absolute top-1 -right-3 -z-10 w-24 lg:right-auto lg:left-4 lg:w-28" />}
 			<div class:list={["conteneur pt-10 pb-12 lg:pt-14 lg:pb-16", h.image ? "grid items-center gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-14" : "max-w-3xl text-center lg:pt-18"]}>
 				<div>

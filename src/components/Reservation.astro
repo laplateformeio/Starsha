@@ -14,6 +14,7 @@ import { getInfos } from "../modules/infos/data";
 import { getReglages, retourPaiement } from "../modules/reservation/data";
 import Section from "./ui/Section.astro";
 import Booking from "./reservation/Booking";
+import "./reservation/starsha.css";
 import type { BookingConfig } from "./reservation/types";
 import { moduleActif } from "../lib/modules";
 
@@ -25,6 +26,22 @@ const phrasesDuFormulaire = (dico: Record<string, string>) => Object.fromEntries
 // Module « reservation » éteint (forge.config.json › actifs, ou MODULE_RESERVATION=false dans .env) : rien n'est affiché
 if (!moduleActif("reservation")) return;
 
+// Starsha : on parle de « massages », et de « demande » tant que le rendez-vous n'est pas confirmé
+const MOTS = {
+	"1. Votre prestation": "1. Votre massage",
+	Prestation: "Massage",
+	"Choisissez votre prestation et votre créneau": "Choisissez votre massage et votre créneau",
+	"Choisissez une prestation, une date et une heure.": "Choisissez un massage, une date et une heure.",
+	"Choisissez d’abord une prestation pour voir les jours disponibles.": "Choisissez d’abord un massage pour voir les jours disponibles.",
+	"Chargement des prestations…": "Chargement des massages…",
+	"Aucune prestation n’est actuellement proposée.": "Aucun massage n’est proposé en ligne pour le moment.",
+	"Les jours fermés ou hors délai ne sont pas sélectionnables.": "Les jours en vert sont ouverts à la réservation.",
+	"Créneau souhaité": "Horaires disponibles",
+	"Votre réservation": "Votre demande",
+	"Nouvelle réservation": "Nouvelle demande",
+	"J’accepte que mes données soient utilisées pour traiter ma demande.": "J’accepte que mes informations soient utilisées uniquement pour gérer ma réservation.",
+};
+
 interface Props { fond?: string; id?: string }
 const { fond, id = "reservation" } = Astro.props;
 const [infos, reglages] = await Promise.all([getInfos(), getReglages()]);
@@ -35,7 +52,7 @@ const commun = {
 	privacyUrl: lien("/politique-de-confidentialite"),
 	fallback: { phone: infos.telephone || undefined, email: infos.email || undefined },
 	// Langue de la page : textes du formulaire et format des dates
-	textes: phrasesDuFormulaire(dictionnaire()),
+	textes: { ...MOTS, ...phrasesDuFormulaire(dictionnaire()) },
 	locale: locale(),
 };
 
@@ -86,7 +103,7 @@ import NoteDonnees from "./NoteDonnees.astro";
 		) : config ? (
 			<>
 				<Booking client:visible config={config} />
-				{config.provider === "payload" && <NoteDonnees pour="reservation" class="mx-auto mt-4 max-w-[1040px]" />}
+				{config.provider === "payload" && <NoteDonnees pour="reservation" class="mx-auto mt-6 max-w-2xl text-center" />}
 				<noscript><p>{t("Le formulaire de réservation a besoin de JavaScript.")} {contact}</p></noscript>
 			</>
 		) : (

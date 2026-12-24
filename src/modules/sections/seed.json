@@ -507,6 +507,17 @@
 					"titre": "Une question ? *Parlons-en*",
 					"sous_titre": "Un doute sur un soin, une carte cadeau, une précision avant de venir ? Écrivez-moi, je vous réponds sous 24 h. Et pour suivre mon quotidien, rendez-vous sur les réseaux."
 				}
+			},
+			{
+				"id": "reservation",
+				"slug": "reservation",
+				"status": "published",
+				"data": {
+					"title": "Prendre rendez-vous",
+					"surtitre": "Votre séance",
+					"titre": "Réservez en *trois instants*",
+					"sous_titre": "Choisissez votre massage et votre créneau, puis laissez vos coordonnées. Je vous confirme le rendez-vous par e-mail, avec l’adresse exacte."
+				}
 			}
 		],
 		"services": [],
