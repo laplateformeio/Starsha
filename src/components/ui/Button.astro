@@ -11,8 +11,8 @@ interface Props {
 const { href, label, variante = "primaire", class: className } = Astro.props;
 const styles = {
 	primaire: "bg-primaire text-primaire-texte hover:bg-primaire-fonce",
-	secondaire: "border border-current hover:bg-texte/5",
-	clair: "bg-fond text-texte hover:bg-surface",
+	secondaire: "border border-bordure bg-fond text-texte hover:border-primaire hover:text-primaire",
+	clair: "bg-rose text-texte hover:bg-surface",
 }[variante];
 const external = href ? /^https?:\/\//.test(href) : false;
 // Liens internes : dans la langue de la page (« /contact » → « /en/contact »)
@@ -25,7 +25,7 @@ const visible = external || cheminActif(href);
 	href && label && visible && (
 		<a
 			href={sanitizeHref(cible!)}
-			class:list={["inline-flex items-center justify-center gap-2 rounded-bouton px-6 py-3 font-semibold transition-colors", styles, className]}
+			class:list={["inline-flex items-center justify-center gap-2 rounded-bouton px-6 py-2.5 text-[0.95rem] font-semibold transition-colors", styles, className]}
 			{...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
 		>
 			{label}

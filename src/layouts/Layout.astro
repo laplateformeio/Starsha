@@ -18,11 +18,13 @@ import { enStyle } from "../lib/couleurs";
 const bandeau = Object.values(import.meta.glob("../components/BandeauUrgence.astro", { eager: true }))[0] as any;
 const Annonce = bandeau?.default ?? null;
 const apparence = import.meta.glob<{ getThemeVariables: () => Promise<Record<string, string> | null> }>("../modules/apparence/data.ts", { eager: true });
-import BoutonAppel from "../components/BoutonAppel.astro";
 import BandeauCookies from "../components/BandeauCookies.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/global.css";
+// Polices chargées tout de suite : pas de saut de texte à l'arrivée sur la page
+import policeTexte from "../assets/fonts/dm-sans.woff2?url";
+import policeTitre from "../assets/fonts/cormorant-garamond.woff2?url";
 
 interface Props {
 	/** Titre de la page (sans le nom du site) ; absent = page d'accueil */
@@ -80,6 +82,7 @@ const cheminFr = cheminFrCourant().replace(/\/$/, "") || "/";
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{fullTitle}</title>
+		{[policeTexte, policeTitre].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 		{robots && <meta name="robots" content={robots} />}
 		<meta property="og:locale" content={localeOg} />
 		<!-- description, canonical, Open Graph, Twitter et JSON-LD : générés par <EmDashHead> -->
@@ -95,12 +98,11 @@ const cheminFr = cheminFrCourant().replace(/\/$/, "") || "/";
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-fond focus:px-4 focus:py-2">{t("Aller au contenu")}</a>
 		{Annonce && <Annonce />}
-		<Header site={site} telephone={infos.telephone} telHref={infos.telHref} logo={logo} />
+		<Header site={site} nom={infos.nomCommercial} logo={logo} />
 		<main id="contenu" class="flex-1">
 			<slot />
 		</main>
 		<Footer site={site} infos={infos} />
-		<BoutonAppel infos={infos} />
 		<BandeauCookies />
 		<EmDashBodyEnd page={pageCtx} />
 	</body>

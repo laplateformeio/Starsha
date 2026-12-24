@@ -84,10 +84,10 @@
 				"data": {
 					"title": "Couleurs du site",
 					"personnaliser": false,
-					"couleur_principale": "#b4471f",
-					"couleur_secondaire": "#d8c3a5",
-					"couleur_accent": "#1f2a2e",
-					"couleur_fond": "#fffdfa",
+					"couleur_principale": "#4f6b4c",
+					"couleur_secondaire": "#a9c0a2",
+					"couleur_accent": "#4f6b4c",
+					"couleur_fond": "#faf6f1",
 					"couleur_carte": "#ffffff"
 				}
 			}

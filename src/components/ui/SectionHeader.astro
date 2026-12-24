@@ -13,8 +13,8 @@ const { surtitre, titre, intro, align = "gauche", as: Tag = "h2" } = Astro.props
 {
 	(surtitre || titre || intro) && (
 		<header class:list={["mb-10 md:mb-14", align === "centre" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"]}>
-			{surtitre && <p class="mb-3 text-sm font-semibold tracking-wider text-primaire uppercase">{surtitre}</p>}
-			{titre && <Tag class="text-3xl md:text-4xl">{titre}</Tag>}
+			{surtitre && <p class="mb-3 text-xs font-bold tracking-[0.18em] text-bordeaux uppercase">{surtitre}</p>}
+			{titre && <Tag class="text-4xl md:text-5xl">{titre}</Tag>}
 			{toParagraphs(intro).map((p) => <p class="mt-4 text-lg opacity-80">{p}</p>)}
 		</header>
 	)

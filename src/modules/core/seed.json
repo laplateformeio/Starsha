@@ -1,7 +1,7 @@
 {
 	"settings": {
-		"title": "Atelier Démo",
-		"tagline": "Menuiserie sur mesure à Lyon et alentours",
+		"title": "Star Beauty’s Ritual",
+		"tagline": "Massages bien-être sur rendez-vous, dans un cocon de calme à Marseille",
 		"seo": {
 			"titleSeparator": "—"
 		},
@@ -151,17 +151,12 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "Accueil",
-					"url": "/"
-				},
-				{
-					"type": "custom",
-					"label": "À propos",
+					"label": "La praticienne",
 					"url": "/a-propos"
 				},
 				{
 					"type": "custom",
-					"label": "Services",
+					"label": "Les massages",
 					"url": "/services"
 				},
 				{
@@ -182,7 +177,7 @@
 				},
 				{
 					"type": "custom",
-					"label": "Politique de confidentialité",
+					"label": "Confidentialité",
 					"url": "/politique-de-confidentialite"
 				}
 			]

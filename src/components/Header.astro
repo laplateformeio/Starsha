@@ -1,35 +1,51 @@
 ---
-import { alternatives, contexte, infoLangue, langue, lien, MULTILINGUE, t } from "../lib/langue";
+/**
+ * En-tête Star Beauty's Ritual : logo, menu centré, bouton « Prendre rendez-vous ».
+ *  - liens : admin › Menus › Navigation principale ;
+ *  - nom et logo : admin › Informations de l'entreprise (sans logo : la pousse + le nom) ;
+ *  - le bouton est masqué sur la page de réservation et si le module est éteint.
+ */
+import { contexte, lien, t } from "../lib/langue";
 import type { Site } from "../lib/site";
+import { moduleActif } from "../lib/modules";
 import { Image } from "emdash/ui";
-import Icon from "./ui/Icon.astro";
+import Button from "./ui/Button.astro";
+import LogoPousse from "./LogoPousse.astro";
 interface Props {
 	site: Site;
-	telephone?: string;
+	nom?: string;
 	/** Logo : objet image (Informations de l'entreprise) ou URL (Paramètres) */
 	logo?: Record<string, any> | string | null;
-	telHref?: string;
 }
-const { site, telephone, telHref, logo } = Astro.props;
-// Adresse demandée par le visiteur (ex. /en/about), pas la page française qui l'affiche
+const { site, nom, logo } = Astro.props;
+const titre = nom || site.title;
+// Adresse demandée par le visiteur, pas la page qui l'affiche
 const current = (contexte()?.chemin ?? Astro.url.pathname).replace(/\/$/, "") || "/";
-const autres = MULTILINGUE ? Object.entries(alternatives()) : [];
-const ici = langue();
 const isCurrent = (url: string) => {
 	const cible = url.replace(/\/$/, "") || "/";
-	// La rubrique reste active sur ses sous-pages (ex. « Blog » sur /blog/mon-article)
+	// La rubrique reste active sur ses sous-pages
 	return cible === current || (cible !== "/" && !cible.includes("#") && current.startsWith(cible + "/"));
 };
+const reserver = moduleActif("reservation") && !isCurrent(lien("/reservation"));
 ---
 
-<header class="sticky top-0 z-40 border-b border-bordure bg-fond/90 backdrop-blur">
-	<div class="conteneur flex h-16 items-center justify-between gap-6 md:h-20">
-		<a href={lien("/")} class="flex items-center gap-3 font-titre text-xl font-semibold">
-			{logo ? <Image image={logo as any} alt={site.title} class="h-10 w-auto object-contain" loading="eager" /> : site.title}
+<header class="sticky top-0 z-40 border-b border-bordure bg-fond" data-entete>
+	<div class="mx-auto grid h-[4.5rem] max-w-[80rem] grid-cols-[1fr_auto] items-center gap-6 px-6 lg:h-19 lg:grid-cols-[1fr_auto_1fr] lg:px-9">
+		<a href={lien("/")} class="flex items-center gap-3 justify-self-start font-titre text-[1.4rem] leading-none font-semibold whitespace-nowrap lg:text-[1.6rem]" aria-label={t("{nom}, accueil", { nom: titre })}>
+			{
+				logo ? (
+					<Image image={logo as any} alt="" class="h-10 w-auto object-contain" loading="eager" />
+				) : (
+					<>
+						<LogoPousse class="h-6 w-auto shrink-0 text-primaire" />
+						<span>{titre}</span>
+					</>
+				)
+			}
 		</a>
 
-		<nav aria-label={t("Navigation principale")} class="hidden md:block">
-			<ul class="flex items-center gap-7">
+		<nav aria-label={t("Navigation principale")} class="hidden lg:block">
+			<ul class="flex items-center gap-8">
 				{
 					site.menu.map((item) => (
 						<li>
@@ -37,7 +53,7 @@ const isCurrent = (url: string) => {
 								href={lien(item.url)}
 								target={item.target}
 								aria-current={isCurrent(lien(item.url)) ? "page" : undefined}
-								class="font-medium text-attenue transition-colors hover:text-texte aria-[current=page]:text-primaire"
+								class="py-2 text-[0.95rem] font-medium whitespace-nowrap decoration-[1.5px] underline-offset-4 transition-colors hover:text-primaire aria-[current=page]:font-bold aria-[current=page]:text-primaire aria-[current=page]:underline"
 							>
 								{item.label}
 							</a>
@@ -47,64 +63,56 @@ const isCurrent = (url: string) => {
 			</ul>
 		</nav>
 
-		<div class="flex items-center gap-3">
-			{
-				autres.length > 1 && (
-					<ul class="hidden items-center gap-1 text-sm font-semibold md:flex" aria-label={t("Langue du site")}>
-						{autres.map(([code, url]) => (
-							<li>
-								<a href={url} hreflang={code} lang={code} aria-current={code === ici ? "true" : undefined} title={infoLangue(code).nom} class="rounded px-2 py-1 text-attenue hover:text-texte aria-[current=true]:bg-surface aria-[current=true]:text-texte">
-									{infoLangue(code).court}
-								</a>
-							</li>
-						))}
-					</ul>
-				)
-			}
-			{
-				telephone && telHref && (
-					<a href={telHref} class="hidden items-center gap-2 rounded-bouton bg-primaire px-5 py-2.5 font-semibold text-primaire-texte hover:bg-primaire-fonce lg:inline-flex">
-						<Icon name="phone" class="size-4" />
-						{telephone}
-					</a>
-				)
-			}
-			<button type="button" class="p-2 md:hidden" aria-controls="menu-mobile" aria-expanded="false" data-menu-toggle>
-				<Icon name="menu" class="size-6" label={t("Ouvrir le menu")} />
+		<div class="flex items-center justify-self-end">
+			{reserver && <div class="hidden lg:block"><Button href="/reservation" label={t("Prendre rendez-vous")} class="whitespace-nowrap" /></div>}
+			<button type="button" class="-mr-2.5 grid size-11 place-items-center lg:hidden" aria-controls="menu-mobile" aria-expanded="false" aria-label={t("Menu")} data-menu-toggle>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-6" aria-hidden="true">
+					<path d="M4 7h16M4 12h16M4 17h10" data-icone="ouvrir" />
+					<path d="M6 6l12 12M18 6L6 18" class="hidden" data-icone="fermer" />
+				</svg>
 			</button>
 		</div>
 	</div>
 
-	<nav id="menu-mobile" aria-label={t("Navigation principale")} class="hidden border-t border-bordure md:hidden" data-menu>
-		<ul class="conteneur flex flex-col py-4">
+	<nav id="menu-mobile" aria-label={t("Navigation principale")} class="absolute inset-x-0 top-full hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y border-bordure bg-fond px-6 pt-2 pb-6 shadow-lg lg:hidden" data-menu>
+		<ul>
 			{
 				site.menu.map((item) => (
-					<li>
-						<a href={lien(item.url)} target={item.target} aria-current={isCurrent(lien(item.url)) ? "page" : undefined} class="block py-3 text-lg font-medium aria-[current=page]:text-primaire">
+					<li class="border-b border-bordure">
+						<a href={lien(item.url)} target={item.target} aria-current={isCurrent(lien(item.url)) ? "page" : undefined} class="block py-4 font-titre text-2xl font-medium aria-[current=page]:text-primaire aria-[current=page]:italic">
 							{item.label}
 						</a>
 					</li>
 				))
 			}
-			{autres.length > 1 && (
-				<li class="mt-2 flex gap-2 border-t border-bordure pt-4">
-					{autres.map(([code, url]) => (
-						<a href={url} hreflang={code} lang={code} aria-current={code === ici ? "true" : undefined} class="rounded-bouton border border-bordure px-4 py-2 font-semibold aria-[current=true]:bg-surface">
-							{infoLangue(code).nom}
-						</a>
-					))}
-				</li>
-			)}
 		</ul>
+		{reserver && <Button href="/reservation" label={t("Prendre rendez-vous")} class="mt-6 w-full" />}
 	</nav>
 </header>
 
 <script>
-	const btn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-	const menu = document.querySelector<HTMLElement>("[data-menu]");
-	btn?.addEventListener("click", () => {
-		const open = btn.getAttribute("aria-expanded") === "true";
-		btn.setAttribute("aria-expanded", String(!open));
-		menu?.classList.toggle("hidden", open);
+	const entete = document.querySelector<HTMLElement>("[data-entete]");
+	const btn = entete?.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+	const menu = entete?.querySelector<HTMLElement>("[data-menu]");
+	const ouvrir = (ouvert: boolean) => {
+		btn?.setAttribute("aria-expanded", String(ouvert));
+		menu?.classList.toggle("hidden", !ouvert);
+		btn?.querySelector("[data-icone=ouvrir]")?.classList.toggle("hidden", ouvert);
+		btn?.querySelector("[data-icone=fermer]")?.classList.toggle("hidden", !ouvert);
+	};
+	const estOuvert = () => btn?.getAttribute("aria-expanded") === "true";
+	btn?.addEventListener("click", () => ouvrir(!estOuvert()));
+	// Échap, clic à côté ou sur un lien : le menu se referme
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && estOuvert()) {
+			ouvrir(false);
+			btn?.focus();
+		}
+	});
+	document.addEventListener("click", (e) => {
+		if (estOuvert() && !entete?.contains(e.target as Node)) ouvrir(false);
+	});
+	menu?.addEventListener("click", (e) => {
+		if ((e.target as Element).closest("a")) ouvrir(false);
 	});
 </script>

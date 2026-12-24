@@ -1,96 +1,44 @@
 ---
+/**
+ * Pied de page Star Beauty's Ritual : nom, phrase, réseaux, mention et liens légaux.
+ *  - nom, slogan et réseaux : admin › Informations de l'entreprise ;
+ *  - liens légaux : admin › Menus › Pied de page.
+ * L'adresse n'est volontairement pas affichée : elle est envoyée à la confirmation du rendez-vous.
+ */
 import { lien, t } from "../lib/langue";
 import type { Site } from "../lib/site";
 import type { Infos } from "../modules/infos/data";
-import { hasModule } from "../lib/modules";
-import Icon from "./ui/Icon.astro";
+import { moduleActif } from "../lib/modules";
+import LiensReseaux from "./LiensReseaux.astro";
 interface Props {
 	site: Site;
 	infos: Infos | null;
 }
 const { site, infos } = Astro.props;
-const year = new Date().getFullYear();
+const phrase = infos?.slogan || site.tagline;
 ---
 
 <footer class="fond-accent">
-	<div class="conteneur grid gap-10 py-14 md:grid-cols-3">
-		<div>
-			<p class="font-titre text-2xl">{infos?.nomCommercial || site.title}</p>
-			{site.tagline && <p class="mt-3 opacity-75">{site.tagline}</p>}
-			{
-				infos && infos.reseaux.length > 0 && (
-					<ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2">
-						{infos.reseaux.map((r) => (
-							<li>
-								<a href={r.url} target="_blank" rel="noopener noreferrer" class="underline-offset-4 opacity-80 hover:underline hover:opacity-100">
-									{r.label}
-								</a>
-							</li>
-						))}
-					</ul>
-				)
-			}
+	<div class="conteneur pt-14 pb-10 md:pt-15 md:pb-8">
+		<div class="flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
+			<div>
+				<p class="font-titre text-[1.65rem] leading-tight font-semibold text-sauge-claire">{infos?.nomCommercial || site.title}</p>
+				{phrase && <p class="mt-2 max-w-xl">{phrase}</p>}
+			</div>
+			{infos && <LiensReseaux reseaux={infos.reseaux} class="shrink-0" />}
 		</div>
 
-		{
-			infos && (
-				<address class="space-y-3 not-italic opacity-90">
-					{infos.adresseComplete && (
-						<p class="flex gap-3">
-							<Icon name="pin" class="mt-0.5 size-5 shrink-0" />
-							<span>
-								{infos.adresse}
-								<br />
-								{infos.codePostal} {infos.ville}
-							</span>
-						</p>
-					)}
-					{infos.telephone && (
-						<p class="flex gap-3">
-							<Icon name="phone" class="size-5 shrink-0" />
-							<a href={infos.telHref} class="hover:underline">{infos.telephone}</a>
-						</p>
-					)}
-					{infos.email && (
-						<p class="flex gap-3">
-							<Icon name="mail" class="size-5 shrink-0" />
-							<a href={`mailto:${infos.email}`} class="hover:underline">{infos.email}</a>
-						</p>
-					)}
-				</address>
-			)
-		}
-
-		{
-			infos && infos.horaires.length > 0 && (
-				<div>
-					<p class="mb-3 flex items-center gap-2 font-semibold">
-						<Icon name="clock" class="size-5" /> {t("Horaires")}
-					</p>
-					<dl class="space-y-1 opacity-90">
-						{infos.horaires.map((h) => (
-							<div class="flex justify-between gap-4">
-								<dt>{h.jours}</dt>
-								<dd>{h.heures}</dd>
-							</div>
-						))}
-					</dl>
-				</div>
-			)
-		}
-	</div>
-
-	<div class="border-t border-accent-texte/15">
-		<div class="conteneur flex flex-col gap-3 py-6 text-sm opacity-75 md:flex-row md:items-center md:justify-between">
-			<p>© {year} {infos?.nomCommercial || site.title}</p>
-			<ul class="flex flex-wrap gap-x-5 gap-y-1">
-				{site.footerMenu.map((item) => <li><a href={lien(item.url)} class="hover:underline">{item.label}</a></li>)}
-				{hasModule("cookies") && (
-					<li>
-						<button type="button" class="hover:underline" data-consent-open>{t("Gérer les cookies")}</button>
-					</li>
-				)}
-				<li>{t("Site réalisé par")} <a href="mailto:adrien.sergent@airskill.fr" class="hover:underline">La Forge</a></li>
+		<div class="mt-8 flex flex-col gap-3 border-t border-accent-texte/25 pt-5 text-sm md:flex-row md:items-center md:justify-between">
+			<p>{t("Massages de bien-être non thérapeutiques")}</p>
+			<ul class="flex flex-wrap gap-x-6 gap-y-1" role="list">
+				{site.footerMenu.map((item) => <li><a href={lien(item.url)} class="inline-block py-1 underline-offset-4 hover:underline">{item.label}</a></li>)}
+				{
+					moduleActif("cookies") && (
+						<li>
+							<button type="button" class="cursor-pointer py-1 underline-offset-4 hover:underline" data-consent-open>{t("Gérer les cookies")}</button>
+						</li>
+					)
+				}
 			</ul>
 		</div>
 	</div>
