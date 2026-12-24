@@ -8,8 +8,8 @@
 		"author": "La Forge"
 	},
 	"settings": {
-		"title": "Atelier Démo",
-		"tagline": "Menuiserie sur mesure à Lyon et alentours",
+		"title": "Star Beauty’s Ritual",
+		"tagline": "Massages bien-être sur rendez-vous, dans un cocon de calme à Marseille",
 		"seo": {
 			"titleSeparator": "—"
 		},
@@ -2370,7 +2370,7 @@
 				},
 				{
 					"slug": "pas",
-					"label": "Proposer un départ toutes les … minutes (0 = selon la durée de chaque prestation) · commun à toutes les langues",
+					"label": "Proposer un départ toutes les … minutes (0 = selon la durée de chaque prestation)",
 					"type": "integer",
 					"defaultValue": 0,
 					"translatable": false,
@@ -2835,17 +2835,12 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "Accueil",
-					"url": "/"
-				},
-				{
-					"type": "custom",
-					"label": "À propos",
+					"label": "La praticienne",
 					"url": "/a-propos"
 				},
 				{
 					"type": "custom",
-					"label": "Services",
+					"label": "Les massages",
 					"url": "/services"
 				},
 				{
@@ -2881,7 +2876,7 @@
 				},
 				{
 					"type": "custom",
-					"label": "Politique de confidentialité",
+					"label": "Confidentialité",
 					"url": "/politique-de-confidentialite"
 				}
 			]
@@ -3023,63 +3018,45 @@
 				"status": "published",
 				"data": {
 					"title": "Coordonnées",
-					"nom_commercial": "Atelier Démo",
-					"logo": {
-						"$media": {
-							"file": "media/infos/logo.png",
-							"alt": "Atelier Démo",
-							"filename": "logo.png"
-						}
-					},
-					"favicon": {
-						"$media": {
-							"file": "media/infos/favicon.png",
-							"alt": "Atelier Démo",
-							"filename": "favicon.png"
-						}
-					},
-					"telephone": "04 78 00 00 00",
-					"email": "contact@atelier-demo.fr",
+					"nom_commercial": "Star Beauty’s Ritual",
+					"telephone": "",
+					"email": "",
 					"whatsapp": "",
-					"adresse": "12 rue des Artisans",
-					"code_postal": "69100",
-					"ville": "Villeurbanne",
-					"zone_intervention": "Lyon et tout le Rhône",
+					"adresse": "",
+					"code_postal": "13008",
+					"ville": "Marseille",
+					"zone_intervention": "",
 					"horaires": [
 						{
-							"jours": "Lundi – Vendredi",
-							"heures": "8h–12h / 13h30–18h"
-						},
-						{
-							"jours": "Samedi",
-							"heures": "Sur rendez-vous"
-						},
-						{
-							"jours": "Dimanche",
-							"heures": "Fermé"
+							"jours": "Mardi – Samedi",
+							"heures": "9h30–19h30"
 						}
 					],
-					"horaires_note": "Atelier fermé la première quinzaine d'août.",
+					"horaires_note": "Sur rendez-vous uniquement",
 					"reseaux": [
 						{
-							"reseau": "facebook",
-							"url": "https://www.facebook.com/"
+							"reseau": "instagram",
+							"url": "https://www.instagram.com/starbeautysritual"
 						},
 						{
-							"reseau": "instagram",
-							"url": "https://www.instagram.com/"
+							"reseau": "tiktok",
+							"url": "https://www.tiktok.com/@starbeautysritual"
+						},
+						{
+							"reseau": "snapchat",
+							"url": "https://www.snapchat.com/add/starbeautysritual"
 						}
 					],
-					"raison_sociale": "Atelier Démo SARL",
-					"forme_juridique": "SARL",
-					"capital": "10 000 €",
-					"siret": "000 000 000 00000",
-					"rcs": "RCS Lyon 000 000 000",
+					"raison_sociale": "",
+					"forme_juridique": "",
+					"capital": "",
+					"siret": "",
+					"rcs": "",
 					"tva": "",
-					"directeur_publication": "Paul Martin",
-					"hebergeur": "Site hébergé par La Forge pour le compte du client, sur l'infrastructure de Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, États-Unis.",
-					"type_activite": "Artisan, bâtiment, rénovation",
-					"slogan": "Menuiserie sur mesure à Lyon et alentours"
+					"directeur_publication": "",
+					"hebergeur": "",
+					"type_activite": "Beauté, bien-être, massage, coiffure",
+					"slogan": "Massages bien-être sur rendez-vous, dans un cocon de calme à Marseille"
 				}
 			}
 		],
@@ -3927,10 +3904,10 @@
 				"data": {
 					"title": "Couleurs du site",
 					"personnaliser": false,
-					"couleur_principale": "#b4471f",
-					"couleur_secondaire": "#d8c3a5",
-					"couleur_accent": "#1f2a2e",
-					"couleur_fond": "#fffdfa",
+					"couleur_principale": "#4f6b4c",
+					"couleur_secondaire": "#a9c0a2",
+					"couleur_accent": "#4f6b4c",
+					"couleur_fond": "#faf6f1",
 					"couleur_carte": "#ffffff"
 				}
 			}
@@ -4360,7 +4337,8 @@
 					"agenda_commun": true,
 					"pause": 60,
 					"message_libelle": "Une précision utile pour votre confort ?",
-					"message_aide": "Première fois, préférence de pression, question…"
+					"message_aide": "Première fois, préférence de pression, question…",
+					"pas": 30
 				}
 			}
 		],
