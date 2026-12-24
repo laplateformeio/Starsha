@@ -59,10 +59,16 @@ function loadModules() {
 }
 
 // ─── build-seed ────────────────────────────────────────────────────
-/** Langues du site (module multilingue) ; sans le module : français seulement */
+/**
+ * Langues du site (module multilingue) ; sans le module : français seulement.
+ * Module éteint : langue principale seulement (sinon les fiches traduites, créées dans la base,
+ * s'afficheraient à la place des françaises : sans multilingue, EmDash ne trie pas par langue).
+ */
 function langues() {
 	const f = join(ROOT, "src/modules/multilingue/langues.json");
-	return existsSync(f) ? readJson(f).ordre : ["fr"];
+	if (!existsSync(f)) return ["fr"];
+	const { ordre } = readJson(f);
+	return actif("multilingue") ? ordre : ordre.slice(0, 1);
 }
 
 /**
