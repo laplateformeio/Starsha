@@ -36,6 +36,10 @@
 							"Fleur",
 							"Feuille",
 							"Pousse",
+							"Oreille (écoute)",
+							"Curseurs (sur mesure)",
+							"Vagues (douceur)",
+							"Table chauffée",
 							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
@@ -110,7 +114,7 @@
 				},
 				{
 					"slug": "parcours",
-					"label": "Parcours (laisser « principal » — à changer seulement si le site a plusieurs suites d'étapes)",
+					"label": "Parcours — où s'affiche ce bloc : « principal » (Comment se passe votre séance), « reservation » (Réservez en trois instants), « ecoute » et « table » (page La praticienne)",
 					"type": "string",
 					"defaultValue": "principal",
 					"translatable": false
@@ -211,6 +215,90 @@
 					"icone": "Aucune",
 					"parcours": "reservation",
 					"ordre": 3
+				}
+			},
+			{
+				"id": "ecoute-1",
+				"slug": "ecoute-1",
+				"status": "published",
+				"data": {
+					"title": "Un temps d’écoute",
+					"description": "Quelques minutes d’échange pour parler de vos tensions, de vos envies et de ce que vous préférez éviter.",
+					"icone": "Oreille (écoute)",
+					"parcours": "ecoute",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "ecoute-2",
+				"slug": "ecoute-2",
+				"status": "published",
+				"data": {
+					"title": "Un massage sur mesure",
+					"description": "La pression, le rythme et les huiles s’adaptent à vous, pas l’inverse.",
+					"icone": "Curseurs (sur mesure)",
+					"parcours": "ecoute",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "ecoute-3",
+				"slug": "ecoute-3",
+				"status": "published",
+				"data": {
+					"title": "Une présence bienveillante",
+					"description": "Aucun jugement, aucune obligation de parler : ici, vous avancez à votre rythme.",
+					"icone": "Cœur",
+					"parcours": "ecoute",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "table-1",
+				"slug": "table-1",
+				"status": "published",
+				"data": {
+					"title": "Une table chauffée",
+					"description": "Une chaleur douce sous vous, pour que les muscles se relâchent plus vite, même en plein hiver.",
+					"icone": "Table chauffée",
+					"parcours": "table",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "table-2",
+				"slug": "table-2",
+				"status": "published",
+				"data": {
+					"title": "Du linge en coton doux",
+					"description": "Draps et serviettes propres pour chaque séance, agréables au toucher.",
+					"icone": "Vagues (douceur)",
+					"parcours": "table",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "table-3",
+				"slug": "table-3",
+				"status": "published",
+				"data": {
+					"title": "Des huiles végétales bio",
+					"description": "Choisies avec vous en début de séance, selon votre peau et vos envies du jour.",
+					"icone": "Goutte",
+					"parcours": "table",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "table-4",
+				"slug": "table-4",
+				"status": "published",
+				"data": {
+					"title": "Un calme préservé",
+					"description": "Une pièce réservée au massage, une lumière tamisée et une seule personne reçue à la fois.",
+					"icone": "Lune",
+					"parcours": "table",
+					"ordre": 4
 				}
 			}
 		]

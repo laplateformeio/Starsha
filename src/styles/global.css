@@ -86,6 +86,7 @@
 	:root {
 		/* Texte sur le fond du site, gardé même dans une section colorée (classe « creme ») */
 		--color-texte-origine: var(--color-texte);
+		--color-bordeaux-origine: var(--color-bordeaux);
 	}
 	:focus-visible {
 		@apply outline-2 outline-offset-2 outline-primaire;
@@ -121,6 +122,7 @@
 	.creme {
 		background-color: var(--color-fond);
 		color: var(--color-texte-origine);
+		--color-bordeaux: var(--color-bordeaux-origine);
 		--color-texte: var(--color-texte-origine);
 		--color-attenue: color-mix(in srgb, var(--color-texte-origine) 80%, var(--color-fond));
 	}
@@ -134,6 +136,7 @@
 	.carte {
 		background-color: var(--color-carte);
 		color: var(--color-carte-texte);
+		--color-bordeaux: var(--color-bordeaux-origine);
 		--color-texte: var(--color-carte-texte);
 		--color-attenue: var(--color-carte-attenue);
 	}

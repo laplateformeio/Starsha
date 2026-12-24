@@ -3,7 +3,7 @@
  * Haut de page sur fond rose (titre principal en <h1>).
  * Contenu : admin › En-têtes de page › fiche `page` (dans le titre, *mots entre étoiles* = italique vert).
  *   <Hero page="accueil" reseaux etiquette="Huiles végétales bio" />
- * Avec image : texte à gauche, photo en arche à droite. Sans image : texte centré.
+ * Avec image : texte à gauche, photo à droite (forme="arche" ou "ovale"). Sans image : texte centré.
  */
 import { t } from "../lib/langue";
 import { Image } from "emdash/ui";
@@ -20,8 +20,8 @@ import { moduleActif } from "../lib/modules";
 // Module « sections » éteint (forge.config.json › actifs, ou MODULE_SECTIONS=false dans .env) : rien n'est affiché
 if (!moduleActif("sections")) return;
 
-interface Props { page: string; id?: string; reseaux?: boolean; etiquette?: string }
-const { page, id, reseaux = false, etiquette } = Astro.props;
+interface Props { page: string; id?: string; reseaux?: boolean; etiquette?: string; forme?: "arche" | "ovale" }
+const { page, id, reseaux = false, etiquette, forme = "arche" } = Astro.props;
 const [h, infos] = await Promise.all([getHero(page), getInfos()]);
 const suivre = reseaux && infos.reseaux.length > 0;
 ---
@@ -37,7 +37,7 @@ const suivre = reseaux && infos.reseaux.length > 0;
 					{toParagraphs(h.sous_titre).map((p) => <p class:list={["mt-6 leading-relaxed text-attenue lg:text-[1.05rem]", !h.image && "mx-auto max-w-xl"]}>{p}</p>)}
 					{(h.bouton_label || h.bouton2_label) && (
 						<div class:list={["mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap", !h.image && "sm:justify-center"]}>
-							<Button href={h.bouton_url} label={h.bouton_label} icone={h.bouton_url === "/reservation" ? "Fleur de lotus" : undefined} class="min-h-12" />
+							<Button href={h.bouton_url} label={h.bouton_label} icone="Fleur de lotus" class="min-h-12" />
 							<Button href={h.bouton2_url} label={h.bouton2_label} variante="secondaire" class="min-h-12" />
 						</div>
 					)}
@@ -48,7 +48,12 @@ const suivre = reseaux && infos.reseaux.length > 0;
 						</div>
 					)}
 				</div>
-				{h.image && (
+				{h.image && forme === "ovale" && (
+					<div class="mx-auto w-full max-w-[17.5rem] rounded-[9rem] bg-fond/70 p-3 lg:max-w-[24rem] lg:rounded-[12rem] lg:p-4">
+						<Image image={h.image} class="aspect-[3/4] w-full rounded-[8.25rem] object-cover lg:rounded-[11rem]" loading="eager" fetchpriority="high" />
+					</div>
+				)}
+				{h.image && forme === "arche" && (
 					<div class="relative mx-auto w-full max-w-[21rem] lg:max-w-none">
 						<span class="absolute -top-6 -right-6 -z-10 aspect-square w-[66%] rounded-full bg-secondaire/60 lg:-right-10" aria-hidden="true" />
 						<span class="absolute -bottom-3 -left-7 -z-10 aspect-square w-[52%] rounded-full bg-fond/50" aria-hidden="true" />

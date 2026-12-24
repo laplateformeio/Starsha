@@ -24,7 +24,7 @@
 				},
 				{
 					"slug": "album",
-					"label": "Album (ex. realisations — laisser vide pour l'album principal)",
+					"label": "Album — où s'affiche la photo : « Pour elle », « Pour lui » (accueil) ou « Le lieu » (page La praticienne)",
 					"type": "string",
 					"translatable": false
 				},
@@ -142,6 +142,40 @@
 					},
 					"album": "Pour lui",
 					"ordre": 6
+				}
+			},
+			{
+				"id": "lieu-1",
+				"slug": "lieu-1",
+				"status": "published",
+				"data": {
+					"title": "La pièce de massage, avec la table et une grande plante",
+					"image": {
+						"$media": {
+							"file": "media/galerie/lieu-1.jpg",
+							"alt": "La pièce de massage, avec la table et une grande plante",
+							"filename": "lieu-1.jpg"
+						}
+					},
+					"album": "Le lieu",
+					"ordre": 11
+				}
+			},
+			{
+				"id": "lieu-2",
+				"slug": "lieu-2",
+				"status": "published",
+				"data": {
+					"title": "Serviettes, huiles et fleurs séchées",
+					"image": {
+						"$media": {
+							"file": "media/galerie/lieu-2.jpg",
+							"alt": "Serviettes, huiles et fleurs séchées",
+							"filename": "lieu-2.jpg"
+						}
+					},
+					"album": "Le lieu",
+					"ordre": 12
 				}
 			}
 		]

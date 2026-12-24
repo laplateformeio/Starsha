@@ -152,7 +152,7 @@
 				{
 					"type": "custom",
 					"label": "La praticienne",
-					"url": "/a-propos"
+					"url": "/la-praticienne"
 				},
 				{
 					"type": "custom",
@@ -325,22 +325,13 @@
 				}
 			},
 			{
-				"id": "contact-intro",
-				"slug": "contact-intro",
+				"id": "praticienne-lieu",
+				"slug": "praticienne-lieu",
 				"status": "published",
 				"data": {
-					"title": "Contact — Écrire à Starsha",
-					"surtitre": "Contact",
-					"titre": "Écrire à Starsha"
-				}
-			},
-			{
-				"id": "a-propos-histoire",
-				"slug": "a-propos-histoire",
-				"status": "published",
-				"data": {
-					"title": "À propos — Notre histoire",
-					"titre": "Notre histoire",
+					"title": "La praticienne — Le lieu",
+					"surtitre": "Le lieu",
+					"titre": "Un cocon chez moi, *rien que pour vous*",
 					"contenu": [
 						{
 							"_type": "block",
@@ -348,21 +339,73 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Fondé en 2008 par Paul Martin, l'atelier a commencé par la restauration de meubles anciens avant de se tourner vers l'agencement sur mesure."
+									"text": "J’ai choisi de vous recevoir chez moi, dans une pièce entièrement dédiée au massage. Loin de l’agitation des instituts, pas d’enchaînement minuté ni de cabine voisine : juste le calme, une lumière douce et tout le temps qu’il faut."
 								}
 							]
-						},
+						}
+					]
+				}
+			},
+			{
+				"id": "praticienne-table",
+				"slug": "praticienne-table",
+				"status": "published",
+				"data": {
+					"title": "La praticienne — La table de massage",
+					"surtitre": "La table de massage",
+					"titre": "Allongez-vous, *tout est prêt*",
+					"contenu": [
 						{
 							"_type": "block",
 							"style": "normal",
 							"children": [
 								{
 									"_type": "span",
-									"text": "Aujourd'hui, nous accompagnons particuliers et professionnels dans tous leurs projets de menuiserie intérieure."
+									"text": "Le confort de la table compte autant que les mains qui massent. Avant votre arrivée, tout est préparé pour que vous puissiez lâcher prise dès la première minute."
 								}
 							]
 						}
-					]
+					],
+					"image": {
+						"$media": {
+							"file": "media/core/table.jpg",
+							"alt": "Table de massage préparée avec un drap en coton",
+							"filename": "table.jpg"
+						}
+					}
+				}
+			},
+			{
+				"id": "praticienne-appel",
+				"slug": "praticienne-appel",
+				"status": "published",
+				"data": {
+					"title": "La praticienne — Appel à réserver",
+					"titre": "Envie d’une *vraie pause* ?",
+					"contenu": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Choisissez votre massage et votre créneau : je vous confirme le rendez-vous par e-mail."
+								}
+							]
+						}
+					],
+					"bouton_label": "Réserver un massage",
+					"bouton_url": "/reservation"
+				}
+			},
+			{
+				"id": "contact-intro",
+				"slug": "contact-intro",
+				"status": "published",
+				"data": {
+					"title": "Contact — Écrire à Starsha",
+					"surtitre": "Contact",
+					"titre": "Écrire à Starsha"
 				}
 			},
 			{

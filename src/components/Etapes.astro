@@ -4,6 +4,7 @@
  * Contenu : admin › Étapes (titre, petite description, icône, ordre).
  *   <Etapes section="accueil-etapes" titre="Comment se passe *votre séance*" fond="alterne" />
  *   <Etapes parcours="formation" />      ← une autre suite d'étapes (champ « Parcours » dans l'admin)
+ *   <Etapes branche={false} />           ← sans la branche décorative en haut à droite
  * Exactement 4 étapes : cartes autour du dessin, dans le sens des aiguilles d'une montre (grand écran).
  * Autre nombre : cartes en grille sous le dessin. La section disparaît s'il n'y a aucune étape.
  */
@@ -20,8 +21,8 @@ import { moduleActif } from "../lib/modules";
 // Module « etapes » éteint (forge.config.json › actifs, ou MODULE_ETAPES=false dans .env) : rien n'est affiché
 if (!moduleActif("etapes")) return;
 
-interface Props { titre?: string; surtitre?: string; intro?: string; parcours?: string; fond?: string; id?: string; section?: string }
-const { titre, surtitre, intro, parcours = "principal", fond, id, section } = Astro.props;
+interface Props { titre?: string; surtitre?: string; intro?: string; parcours?: string; branche?: boolean; fond?: string; id?: string; section?: string }
+const { titre, surtitre, intro, parcours = "principal", branche = true, fond, id, section } = Astro.props;
 const [etapes, r] = await Promise.all([getEtapes(parcours), getSection(section)]);
 const autour = etapes.length === 4;
 /** Place de chaque carte autour du dessin : haut gauche, haut droite, bas droite, bas gauche */
@@ -31,7 +32,7 @@ const places = ["lg:col-start-1 lg:row-start-1 lg:self-start", "lg:col-start-3 l
 {
 	etapes.length > 0 && (
 		<Section fond={fond} anchor={id} reglage={r} class="relative isolate overflow-hidden" espacement="reduit">
-			<DessinBranche class="absolute top-0 right-2 -z-10 hidden w-28 lg:block" />
+			{branche && <DessinBranche class="absolute top-0 right-2 -z-10 hidden w-28 lg:block" />}
 			<SectionHeader surtitre={r.surtitre ?? surtitre} titre={r.titre ?? titre} intro={r.intro ?? intro} align="centre" />
 			<div class:list={["grid gap-5", autour && "lg:grid-cols-[1fr_1.2fr_1fr] lg:gap-x-10 lg:gap-y-6"]}>
 				<div class:list={["relative mx-auto mb-6 grid aspect-square w-[19rem] max-w-full place-items-center rounded-full border-2 border-dashed border-secondaire", autour && "lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 lg:w-[21.5rem] lg:self-center"]} aria-hidden="true">

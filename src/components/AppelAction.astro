@@ -1,32 +1,30 @@
 ---
 /**
- * Bandeau d'appel à l'action.
- * Contenu : admin › Textes de page › fiche `texte` (titre, texte, boutons).
- *   <AppelAction texte="appel-devis" />
+ * Appel à l'action centré, en bas de page (titre, texte, un ou deux boutons).
+ * Contenu : admin › Textes de page › fiche `texte`.
+ *   <AppelAction texte="praticienne-appel" section="praticienne-appel" />
  */
 import { getSection } from "../lib/sections";
+import { titreRiche } from "../lib/titre";
 import { PortableText } from "emdash/ui";
 import { getTexte } from "../modules/core/data";
 import Section from "./ui/Section.astro";
 import Button from "./ui/Button.astro";
 interface Props { texte: string; fond?: string; id?: string; section?: string }
-const { texte, fond = "accent", id, section } = Astro.props;
+const { texte, fond, id, section } = Astro.props;
 const t = await getTexte(texte);
 const r = await getSection(section);
-
 ---
 
 {
 	t && (
 		<Section fond={fond} anchor={id} espacement="reduit" reglage={r}>
-			<div class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-				<div class="max-w-2xl">
-					{(r.titre ?? t.titre) && <h2 class="text-3xl md:text-4xl">{r.titre ?? t.titre}</h2>}
-					{t.contenu && <div class="mt-3 text-lg opacity-85"><PortableText value={t.contenu} /></div>}
-				</div>
-				<div class="flex flex-wrap gap-4">
-					<Button href={t.bouton_url} label={t.bouton_label} />
-					<Button href={t.bouton2_url} label={t.bouton2_label} variante={fond === "accent" ? "clair" : "secondaire"} />
+			<div class="mx-auto max-w-xl text-center">
+				{(r.titre ?? t.titre) && <h2 class="text-4xl md:text-5xl" set:html={titreRiche(r.titre ?? t.titre)} />}
+				{t.contenu && <div class="prose-forge mt-4 text-base!"><PortableText value={t.contenu} /></div>}
+				<div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+					<Button href={t.bouton_url} label={t.bouton_label} icone="Fleur de lotus" class="min-h-12" />
+					<Button href={t.bouton2_url} label={t.bouton2_label} variante="clair" class="min-h-12" />
 				</div>
 			</div>
 		</Section>

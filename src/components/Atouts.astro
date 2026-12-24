@@ -1,0 +1,49 @@
+---
+/**
+ * Petits blocs « icône, titre, texte ».
+ * Contenu : admin › Étapes, avec le même « Parcours » pour tous les blocs d'une liste (ordre, icône, titre, texte).
+ *   <Atouts parcours="ecoute" />                   cartes blanches
+ *   <Atouts parcours="table" variante="liste" />   icônes simples, sur 2 colonnes
+ */
+import { toParagraphs } from "../lib/text";
+import { getEtapes } from "../modules/etapes/data";
+import IconeChoisie from "./ui/IconeChoisie.astro";
+import { moduleActif } from "../lib/modules";
+
+if (!moduleActif("etapes")) return;
+
+interface Props { parcours: string; variante?: "cartes" | "liste"; class?: string }
+const { parcours, variante = "cartes", class: className } = Astro.props;
+const blocs = await getEtapes(parcours);
+---
+
+{
+	blocs.length > 0 && variante === "cartes" && (
+		<ul class:list={["grid gap-4 md:gap-5 lg:grid-cols-3", className]} role="list">
+			{blocs.map((b) => (
+				<li class="carte rounded-carte p-6 md:p-7">
+					<div class="flex items-center gap-4">
+						<span class="grid size-13 shrink-0 place-items-center rounded-full bg-rose text-bordeaux"><IconeChoisie nom={b.icone} image={b.icone_image} class="size-6" /></span>
+						<h3 class="text-2xl font-semibold">{b.title}</h3>
+					</div>
+					{toParagraphs(b.description).map((p) => <p class="mt-4 text-attenue">{p}</p>)}
+				</li>
+			))}
+		</ul>
+	)
+}
+{
+	blocs.length > 0 && variante === "liste" && (
+		<ul class:list={["mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2", className]} role="list">
+			{blocs.map((b) => (
+				<li class="max-sm:flex max-sm:gap-4">
+					<IconeChoisie nom={b.icone} image={b.icone_image} class="size-6 shrink-0 text-primaire" />
+					<div>
+						<h3 class="text-[1.4rem] font-semibold sm:mt-2">{b.title}</h3>
+						{toParagraphs(b.description).map((p) => <p class="mt-1 text-[0.95rem] text-attenue">{p}</p>)}
+					</div>
+				</li>
+			))}
+		</ul>
+	)
+}
