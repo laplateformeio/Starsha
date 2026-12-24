@@ -95,6 +95,8 @@ export async function getReglages() {
 		agendaCommun: d.agenda_commun === true,
 		/** Minutes libres gardées entre deux rendez-vous (mode Agenda du site) */
 		pause: entier(d.pause, 0, 0, 240),
+		/** Un départ possible toutes les X minutes (0 = la durée de la prestation) */
+		pas: entier(d.pas, 0, 0, 240),
 		lieux: lieux as AppointmentMode[],
 		horaires: d.horaires,
 		exceptions: versExceptions(d.exceptions),
@@ -300,6 +302,7 @@ function creneauxLibres(p: Prestation, date: string, reservations: PayloadBookin
 		exceptions: p.exceptions,
 		reservations,
 		timeZone: FUSEAU,
+		stepMinutes: reglages.pas,
 		...reglesAgenda(p, reglages),
 	});
 }
