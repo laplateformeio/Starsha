@@ -1,0 +1,16 @@
+{
+	"id": "paiement",
+	"label": "Paiement en ligne et boutique",
+	"description": "Paiement Stripe sur le compte du client (clés dans .env) : boutique (/boutique) avec produits à paiement unique ou abonnement mensuel/annuel — service ou bon cadeau, objet à livrer (adresse et frais de port), fichier à télécharger —, acomptes des réservations, rubrique Paiements (remboursement, résiliation, export). Éteint par défaut.",
+	"dependsOn": [
+		"core",
+		"infos"
+	],
+	"components": [
+		"Boutique.astro"
+	],
+	"pages": [
+		"boutique",
+		"paiement"
+	]
+}

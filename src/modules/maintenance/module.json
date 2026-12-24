@@ -1,7 +1,7 @@
 {
 	"id": "maintenance",
 	"label": "Demande de maintenance",
-	"description": "Entrée « Demander une maintenance » dans l'admin et encadré sur le tableau de bord : le client décrit son besoin (type, urgence, page, description, téléphone), La Forge reçoit un e-mail et le client une copie. Adresse de La Forge : forge.config.json › maintenance.email (ou FORGE_EMAIL_MAINTENANCE dans .env).",
+	"description": "Entrée « Demander une maintenance » dans l'admin et encadré sur le tableau de bord : le client décrit son besoin (type, urgence, page, description, téléphone), La Forge reçoit un e-mail et le client une copie. Adresse de La Forge : FORGE_EMAIL_MAINTENANCE dans le .env du site (jamais dans le code).",
 	"required": true,
 	"dependsOn": ["core"],
 	"components": []

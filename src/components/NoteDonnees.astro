@@ -1,0 +1,30 @@
+---
+/**
+ * Note d'information RGPD sous un formulaire (module donnees) : à quoi servent les données,
+ * combien de temps elles sont gardées, lien vers la politique de confidentialité.
+ * La CNIL demande cette information au moment de la collecte, en plus de la politique complète.
+ *   <NoteDonnees pour="contact" />   contact | devis | reservation | newsletter | boutique
+ */
+import { lien, t } from "../lib/langue";
+import { lireReglagesDonnees, dureesFormulaires } from "../modules/donnees/serveur";
+
+interface Props { pour: "contact" | "devis" | "reservation" | "newsletter" | "boutique"; class?: string }
+const { pour, class: classe } = Astro.props;
+const { durees } = await lireReglagesDonnees();
+const formulaires = pour === "contact" || pour === "devis" ? await dureesFormulaires() : [];
+const jours = formulaires.find((f) => f.slug === pour)?.jours || 1095;
+const annees = (mois: number) => (mois % 12 === 0 ? (mois === 12 ? t("1 an") : t("{n} ans", { n: mois / 12 })) : t("{n} mois", { n: mois }));
+const enMois = (j: number) => Math.max(1, Math.round(j / 30.4));
+
+const textes = {
+	contact: t("Vos informations servent uniquement à répondre à votre message. Elles sont gardées {duree}, puis supprimées.", { duree: annees(enMois(jours)) }),
+	devis: t("Vos informations servent uniquement à établir votre devis. Elles sont gardées {duree}, puis supprimées.", { duree: annees(enMois(jours)) }),
+	reservation: t("Vos informations servent uniquement à organiser votre rendez-vous. Elles sont supprimées {duree} après sa date.", { duree: annees(durees.reservations) }),
+	newsletter: t("Votre adresse sert uniquement à vous envoyer la newsletter. Désinscription en un clic dans chaque e-mail."),
+	boutique: t("Vos informations servent à traiter et livrer votre commande, puis sont gardées {duree} pour la comptabilité (obligation légale).", { duree: annees(durees.paiements) }),
+};
+---
+
+<p class:list={["note-donnees text-sm text-attenue", classe]}>
+	{textes[pour]} {t("Vos droits :")} <a href={lien("/politique-de-confidentialite")} class="underline">{t("politique de confidentialité")}</a>.
+</p>

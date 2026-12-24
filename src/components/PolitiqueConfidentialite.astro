@@ -1,0 +1,42 @@
+---
+/**
+ * Politique de confidentialité générée (module donnees) : selon les modules allumés, les fournisseurs
+ * du .env et les durées de conservation — voir src/modules/donnees/politique.ts.
+ * Ce que le client ajoute dans Pages du site › Textes de page › « politique-confidentialite »
+ * s'affiche à la fin (« Informations complémentaires »).
+ */
+import { PortableText } from "emdash/ui";
+import { lien, t } from "../lib/langue";
+import { getTexte } from "../modules/core/data";
+import { getPolitique } from "../modules/donnees/politique";
+import Section from "./ui/Section.astro";
+
+const { rubriques } = await getPolitique();
+const complement = await getTexte("politique-confidentialite");
+const blocs = (Array.isArray(complement?.contenu) ? complement.contenu : []) as { children?: { text?: string }[] }[];
+const aComplement = blocs.some((b) => (b.children ?? []).some((c) => (c.text ?? "").trim()));
+---
+
+<Section largeur="etroit">
+	<div class="prose-forge">
+		<p>{t("Cette page explique quelles données personnelles nous collectons sur ce site, pourquoi, combien de temps nous les gardons et comment exercer vos droits.")}</p>
+		{
+			rubriques.map((r) => (
+				<>
+					<h2>{r.titre}</h2>
+					{r.paragraphes?.map((p) => <p>{p}</p>)}
+					{r.liste && r.liste.length > 0 && <ul>{r.liste.map((l) => <li>{l}</li>)}</ul>}
+				</>
+			))
+		}
+		{
+			aComplement && (
+				<>
+					<h2>{complement?.titre || t("Informations complémentaires")}</h2>
+					<PortableText value={complement?.contenu} />
+				</>
+			)
+		}
+		<p>{t("Voir aussi les")} <a href={lien("/mentions-legales")}>{t("mentions légales")}</a>.</p>
+	</div>
+</Section>

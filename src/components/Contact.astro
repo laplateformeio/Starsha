@@ -12,6 +12,7 @@ import { formulaireLangue, t } from "../lib/langue";
 import { getSection } from "../lib/sections";
 import { PortableText } from "emdash/ui";
 import { Form } from "@emdash-cms/plugin-forms/ui";
+import NoteDonnees from "./NoteDonnees.astro";
 import { getTexte } from "../modules/core/data";
 import { getInfos } from "../modules/infos/data";
 import Section from "./ui/Section.astro";
@@ -37,6 +38,7 @@ const r = await getSection(section);
 			{(r.titre ?? txt?.titre) && <h2 class="text-3xl md:text-4xl">{r.titre ?? txt?.titre}</h2>}
 			{txt?.contenu && <div class="mt-4 text-lg opacity-80"><PortableText value={txt.contenu} /></div>}
 			<div class:list={["forge-form mt-8", import.meta.env.DEV && "forge-form-dev"]}><Form id={formulaireLangue(formulaire)} /></div>
+			<NoteDonnees pour="contact" class="mt-4" />
 		</div>
 
 		{

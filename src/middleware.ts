@@ -35,16 +35,24 @@ function traiter(ctx: APIContext, next: MiddlewareNext) {
 	const demandee = ctx.url.searchParams.get("langue");
 	const code = trouve?.langue ?? (demandee && LANGUES.includes(demandee) ? demandee : LANGUE_DEFAUT);
 
+	// Adresse française (/en/booking/api/… → /reservation/api/…)
+	const cheminFr = trouve?.cheminFr ?? chemin;
+
 	return avecContexte({ langue: code, chemin }, async () => {
 		// Page d'un module éteint : page introuvable
-		if (!cheminActif(trouve?.cheminFr ?? chemin)) {
+		if (!cheminActif(cheminFr)) {
 			const introuvable = await next("/404");
 			return new Response(introuvable.body, { status: 404, headers: introuvable.headers });
 		}
-		if (ctx.request.method === "POST") {
-			if (!origineAutorisee(ctx.request, ctx.url)) return page(t("Ce formulaire doit être envoyé depuis le site."), 403, code);
+		// Notifications de Stripe (module paiement) : signature vérifiée par la route, pas de limite
+		const webhook = cheminFr === "/paiement/webhook";
+		if (ctx.request.method === "POST" && !webhook) {
+			// Formulaire en JavaScript (réservation) : refus en JSON, affiché dans le formulaire
+			const refus = (message: string, statut: number) =>
+				cheminFr.startsWith("/reservation/api/") ? Response.json({ error: message }, { status: statut }) : page(message, statut, code);
+			if (!origineAutorisee(ctx.request, ctx.url)) return refus(t("Ce formulaire doit être envoyé depuis le site."), 403);
 			if (limiteAtteinte(adresseIp(ctx.request, () => ctx.clientAddress), chemin))
-				return page(t("Trop de demandes en peu de temps. Merci de réessayer dans quelques minutes."), 429, code);
+				return refus(t("Trop de demandes en peu de temps. Merci de réessayer dans quelques minutes."), 429);
 		}
 		return trouve ? next(trouve.cheminFr + ctx.url.search) : next();
 	});

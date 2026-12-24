@@ -15,8 +15,12 @@
 			"devis": "quote",
 			"mentions-legales": "legal-notice",
 			"politique-de-confidentialite": "privacy-policy",
+			"reservation": "booking",
 			"icones": "icons",
-			"newsletter/desinscription": "newsletter/unsubscribe"
+			"newsletter/desinscription": "newsletter/unsubscribe",
+			"boutique/merci": "shop/thank-you",
+			"boutique": "shop",
+			"paiement": "payment"
 		}
 	}
 }

@@ -1,0 +1,137 @@
+{
+	"collections": [
+		{
+			"slug": "reglages_emails",
+			"label": "E-mails",
+			"labelSingular": "E-mails",
+			"supports": [],
+			"sortOrder": 3,
+			"icon": "envelope-simple",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Titre interne",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "logo",
+					"label": "Logo en haut des e-mails (vide = logo de « Informations de l'entreprise »)",
+					"type": "image",
+					"translatable": false
+				},
+				{
+					"slug": "couleur",
+					"label": "Couleur du bandeau et des boutons, ex. #b4471f (vide = couleur principale du site)",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "signature",
+					"label": "Signature, à la fin des e-mails aux clients (ex. « À très vite, Starsha ») — vide = nom de l'entreprise",
+					"type": "text"
+				},
+				{
+					"slug": "pied",
+					"label": "Texte en bas de chaque e-mail, au-dessus des coordonnées (facultatif : horaires, slogan…)",
+					"type": "text"
+				},
+				{
+					"slug": "intro_reservation_recue",
+					"label": "Petit mot ajouté — Réservation en attente de confirmation (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "intro_reservation_confirmee",
+					"label": "Petit mot ajouté — Réservation confirmée (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "intro_reservation_rappel",
+					"label": "Petit mot ajouté — Rappel de rendez-vous (la veille) (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "intro_reservation_annulee",
+					"label": "Petit mot ajouté — Réservation annulée (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "intro_commande",
+					"label": "Petit mot ajouté — Commande payée (boutique) (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "intro_abonnement",
+					"label": "Petit mot ajouté — Abonnement souscrit (boutique) (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "intro_commande_envoyee",
+					"label": "Petit mot ajouté — Commande envoyée (boutique) (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "intro_inscription_agenda",
+					"label": "Petit mot ajouté — Inscription à un événement (agenda) (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				},
+				{
+					"slug": "intro_newsletter_bienvenue",
+					"label": "Petit mot ajouté — Bienvenue newsletter (facultatif)",
+					"type": "text",
+					"validation": {
+						"maxLength": 600
+					}
+				}
+			]
+		}
+	],
+	"content": {
+		"reglages_emails": [
+			{
+				"id": "emails-reglages",
+				"slug": "reglages",
+				"status": "published",
+				"data": {
+					"title": "Mise en forme des e-mails",
+					"signature": "",
+					"pied": "",
+					"intro_reservation_recue": "Merci pour votre demande, nous revenons vers vous très vite.",
+					"intro_reservation_confirmee": "Nous avons hâte de vous accueillir !",
+					"intro_reservation_rappel": "",
+					"intro_reservation_annulee": "",
+					"intro_commande": "Merci pour votre confiance !",
+					"intro_abonnement": "",
+					"intro_commande_envoyee": "",
+					"intro_inscription_agenda": "",
+					"intro_newsletter_bienvenue": ""
+				}
+			}
+		]
+	}
+}

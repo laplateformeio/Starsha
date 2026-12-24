@@ -1,0 +1,88 @@
+{
+	"collections": [
+		{
+			"slug": "reglages_donnees",
+			"label": "Durées de conservation",
+			"labelSingular": "Durées de conservation",
+			"supports": [],
+			"sortOrder": 90,
+			"icon": "shield-check",
+			"group": "Données personnelles",
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Titre interne",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "email_droits",
+					"label": "E-mail pour exercer ses droits (affiché dans la politique de confidentialité ; vide = e-mail de l'entreprise)",
+					"type": "string",
+					"translatable": false
+				},
+				{
+					"slug": "duree_reservations",
+					"label": "Réservations : supprimées … mois après le rendez-vous (CNIL : 36)",
+					"type": "integer",
+					"defaultValue": 36,
+					"translatable": false,
+					"validation": {
+						"min": 1,
+						"max": 120
+					}
+				},
+				{
+					"slug": "duree_inscriptions",
+					"label": "Inscriptions aux événements : supprimées … mois après l'événement (CNIL : 36)",
+					"type": "integer",
+					"defaultValue": 36,
+					"translatable": false,
+					"validation": {
+						"min": 1,
+						"max": 120
+					}
+				},
+				{
+					"slug": "duree_paiements",
+					"label": "Paiements : supprimés … mois après le paiement (10 ans minimum, obligation comptable : 120)",
+					"type": "integer",
+					"defaultValue": 120,
+					"translatable": false,
+					"validation": {
+						"min": 120,
+						"max": 240
+					}
+				},
+				{
+					"slug": "duree_desinscrits",
+					"label": "Désinscrits de la newsletter : supprimés … jours après la désinscription (0 = la nuit suivante)",
+					"type": "integer",
+					"defaultValue": 0,
+					"translatable": false,
+					"validation": {
+						"min": 0,
+						"max": 365
+					}
+				}
+			]
+		}
+	],
+	"content": {
+		"reglages_donnees": [
+			{
+				"id": "donnees-reglages",
+				"slug": "reglages",
+				"status": "published",
+				"data": {
+					"title": "Durées de conservation (RGPD)",
+					"email_droits": "",
+					"duree_reservations": 36,
+					"duree_inscriptions": 36,
+					"duree_paiements": 120,
+					"duree_desinscrits": 0
+				}
+			}
+		]
+	}
+}
