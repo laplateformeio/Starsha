@@ -15,6 +15,7 @@
 			"devis": "quote",
 			"mentions-legales": "legal-notice",
 			"politique-de-confidentialite": "privacy-policy",
+			"reservation/annulation": "booking/cancel",
 			"reservation": "booking",
 			"icones": "icons",
 			"newsletter/desinscription": "newsletter/unsubscribe",

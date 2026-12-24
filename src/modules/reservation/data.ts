@@ -45,6 +45,7 @@ import type {
 	PayloadBookingException,
 	PayloadBookingReservation,
 } from "./logique/types";
+import { CODE_ANNULATION, etatAnnulation, ligneAnnulation, reglesAnnulation, type EtatAnnulation } from "./annulation";
 import { icsReservation } from "./ics";
 import { DELAI_PLACE_GARDEE_MS, DUREE_PAIEMENT_S, euros, modePaiement, montantEnLigne, paiementActif, stripe, stripeConfigure, type ModePaiement } from "./paiement";
 import { enregistrerPaiement } from "../../lib/paiements";
@@ -97,6 +98,8 @@ export async function getReglages() {
 		pause: entier(d.pause, 0, 0, 240),
 		/** Un départ possible toutes les X minutes (0 = la durée de la prestation) */
 		pas: entier(d.pas, 0, 0, 240),
+		/** Annulation par le visiteur (lien dans l'e-mail de confirmation), jusqu'à X heures avant */
+		annulation: reglesAnnulation(d),
 		lieux: lieux as AppointmentMode[],
 		horaires: d.horaires,
 		exceptions: versExceptions(d.exceptions),
@@ -317,6 +320,9 @@ function enFile<T>(travail: () => Promise<T>): Promise<T> {
 	return suite;
 }
 
+/** Code secret du lien d'annulation d'une réservation */
+const nouveauCode = () => randomBytes(24).toString("base64url");
+
 type Reponse = { statut: number; corps: Record<string, unknown> };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIBELLES_LIEUX = APPOINTMENT_MODE_LABELS;
@@ -414,6 +420,7 @@ export async function reserver(locals: { emdash?: any }, corps: Data, origine: s
 				message: valeurs.message,
 				prestation: prestation.id,
 				duree: prestation.duree,
+				code_annulation: nouveauCode(),
 				place,
 			},
 		});
@@ -793,6 +800,7 @@ export async function demander(locals: { emdash?: any }, corps: Data, origine: s
 				message: valeurs.message,
 				prestation: prestation.id,
 				duree: prestation.duree,
+				code_annulation: nouveauCode(),
 			},
 		});
 		if (!res?.success) {
@@ -859,6 +867,61 @@ export async function envoyerWebhook(adresse: string, cle: string, contenu: Reco
 		console.error("[reservation] demande non transmise au webhook :", (err as Error)?.message ?? err);
 		return false;
 	}
+}
+
+// ── Annulation par le visiteur ───────────────────────────────────────────────
+
+const annulationsFaites = new Set<string>();
+
+/** Rendez-vous d'un lien d'annulation, et ce que le visiteur peut faire */
+export async function rendezVousAAnnuler(code: string) {
+	const reglages = await getReglages();
+	const rien = { etat: "introuvable" as EtatAnnulation, fiche: null, delaiHeures: reglages.annulation.delaiHeures };
+	if (!CODE_ANNULATION.test(code)) return rien;
+	const { entries } = await getCollectionSysteme("reservations", { status: "published", limit: 1, where: { code_annulation: code } });
+	const e = (entries as any[])[0];
+	const d: Data = e?.data ?? {};
+	// Vérifié aussi ici : jamais la réservation de quelqu'un d'autre si le filtre changeait
+	if (!e || str(d.code_annulation) !== code) return rien;
+	const etat = etatAnnulation({ statut: str(d.statut), date: str(d.date), heure: str(d.heure), paye: Number(d.montant_paye) > 0 && str(d.paiement) !== "Remboursé" }, reglages.annulation);
+	return { ...rien, etat, fiche: etat === "introuvable" ? null : { id: String(d.id ?? e.id), prestation: str(d.prestation_nom), date: str(d.date), heure: str(d.heure), nom: str(d.nom), email: str(d.email), telephone: str(d.telephone) } };
+}
+
+/**
+ * Annulation confirmée par le visiteur : le créneau est libéré, l'entreprise reçoit un e-mail.
+ * Le visiteur reçoit le sien par le plugin (changement de statut), comme pour une annulation dans l'admin.
+ */
+export async function annulerParVisiteur(locals: { emdash?: any }, code: string, origine: string): Promise<EtatAnnulation> {
+	return enFile(async () => {
+		// Double clic : déjà fait par ce serveur (la lecture de la fiche peut dater du début de la requête)
+		if (annulationsFaites.has(code)) return "annulee" as const;
+		const { etat, fiche } = await rendezVousAAnnuler(code);
+		if (etat !== "possible" || !fiche) return etat;
+		const res = await emdashServeur(locals).handleContentUpdate("reservations", fiche.id, { data: { statut: STATUTS.annulee } });
+		if (!res?.success) throw new Error(`annulation non enregistrée : ${JSON.stringify(res?.error ?? "")}`);
+		annulationsFaites.add(code);
+		const [infos, reglages] = await Promise.all([getInfos(), getReglages()]);
+		const destinataire = reglages.emailNotification || infos.email;
+		const quand = `${dateLongue(fiche.date, "fr-FR")} à ${fiche.heure.replace(":", "h")}`;
+		if (destinataire)
+			await envoyer(locals, {
+				to: destinataire,
+				replyTo: fiche.email || undefined,
+				subject: `Rendez-vous annulé par le client : ${fiche.prestation}, ${quand}`,
+				text: [
+					"Ce rendez-vous vient d'être annulé par le client, avec le lien de son e-mail. Le créneau est de nouveau libre sur le site.",
+					"",
+					`${fiche.prestation} — ${quand}`,
+					"",
+					fiche.nom,
+					fiche.email,
+					fiche.telephone,
+					"",
+					`Gestion des réservations : ${new URL("/_emdash/admin/plugins/forge-reservation/", origine).href}`,
+				].join("\n"),
+			});
+		return "annulee" as const;
+	});
 }
 
 // ── Lieu et agenda ───────────────────────────────────────────────────────────
@@ -959,6 +1022,8 @@ async function prevenir(
 	const agenda = new URL(cheminAgenda(r.cle), r.origine).href;
 
 	const h = locale().startsWith("fr") ? r.heure.replace(":", "h") : r.heure;
+	const code = confirmee ? str((await ficheReservation(r.cle))?.d.code_annulation) : "";
+	const annulation = code ? ligneAnnulation({ code, date: r.date, heure: r.heure, paye: Boolean(r.paye), origine: r.origine, regles: r.reglages.annulation }) : "";
 	await envoyer(locals, {
 		to: r.valeurs.email,
 		replyTo: infos.email || undefined,
@@ -981,6 +1046,7 @@ async function prevenir(
 				: []),
 			...r.reglages.infosPratiques,
 			...(confirmee ? ["", t("Ajouter à mon agenda : {lien}", { lien: agenda })] : []),
+			...(annulation ? [annulation] : []),
 			"",
 			infos.telephone
 				? t("Pour modifier ou annuler, répondez simplement à cet e-mail ou appelez-nous au {tel}.", { tel: infos.telephone })
