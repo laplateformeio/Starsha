@@ -16,6 +16,8 @@ export const ICONES: Record<string, string> = {
 	"Curseurs (sur mesure)": "<path d=\"M10 5H3\" /> <path d=\"M12 19H3\" /> <path d=\"M14 3v4\" /> <path d=\"M16 17v4\" /> <path d=\"M21 12h-9\" /> <path d=\"M21 19h-5\" /> <path d=\"M21 5h-7\" /> <path d=\"M8 10v4\" /> <path d=\"M8 12H3\" />",
 	"Vagues (douceur)": "<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" />",
 	"Table chauffée": "<path d=\"M3 14h18\" /> <path d=\"M6 14v5\" /> <path d=\"M18 14v5\" /> <path d=\"M8 10c-1-1.2 1-2.3 0-3.5\" /> <path d=\"M12 10c-1-1.2 1-2.3 0-3.5\" /> <path d=\"M16 10c-1-1.2 1-2.3 0-3.5\" />",
+	"Métro, train": "<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" />",
+	"Carte bancaire": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /> <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" /> <path d=\"M6 14h2\" />",
 	"Fleur de lotus": "<path d=\"M12 5v11\" /> <path d=\"M12 20c-4.6 0-8.5-3.4-8.5-8.5 4 0 6.7 1.6 8.5 4.8 1.8-3.2 4.5-4.8 8.5-4.8 0 5.1-3.9 8.5-8.5 8.5z\" />",
 	"Enveloppe": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /> <path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" />",
 	"Goutte": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />",

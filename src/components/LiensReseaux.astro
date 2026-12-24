@@ -6,12 +6,10 @@
  * Icônes : simple-icons (src/assets/reseaux) ; réseau sans icône = son nom.
  */
 import { t } from "../lib/langue";
+import { iconeReseau } from "../lib/reseaux";
 import type { Infos } from "../modules/infos/data";
 interface Props { reseaux: Infos["reseaux"]; variante?: "contour" | "plein"; class?: string }
 const { reseaux, variante = "contour", class: className } = Astro.props;
-const fichiers = import.meta.glob<string>("../assets/reseaux/*.svg", { query: "?raw", import: "default", eager: true });
-/** Dessin seul (le nom du réseau est donné par le lien) */
-const icone = (nom: string) => fichiers[`../assets/reseaux/${nom}.svg`]?.replace(/<title>.*?<\/title>/, "").replace("<svg role=\"img\"", '<svg aria-hidden="true" fill="currentColor" width="18" height="18"');
 const style = { contour: "border-[1.5px] border-current hover:bg-accent-texte hover:text-accent", plein: "bg-fond text-primaire hover:bg-primaire hover:text-primaire-texte" }[variante];
 ---
 
@@ -21,7 +19,7 @@ const style = { contour: "border-[1.5px] border-current hover:bg-accent-texte ho
 			{reseaux.map((r) => (
 				<li>
 					<a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={t("{reseau} (nouvel onglet)", { reseau: r.label })} class:list={["grid h-11 min-w-11 place-items-center rounded-full transition-colors", style]}>
-						{icone(r.reseau) ? <Fragment set:html={icone(r.reseau)} /> : <span class="px-4 text-sm font-semibold">{r.label}</span>}
+						{iconeReseau(r.reseau) ? <Fragment set:html={iconeReseau(r.reseau)} /> : <span class="px-4 text-sm font-semibold">{r.label}</span>}
 					</a>
 				</li>
 			))}

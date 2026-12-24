@@ -8,12 +8,12 @@ import { getSection } from "../lib/sections";
 import Section from "./ui/Section.astro";
 import SectionHeader from "./ui/SectionHeader.astro";
 import Atouts from "./Atouts.astro";
-interface Props { parcours: string; titre?: string; surtitre?: string; intro?: string; align?: "gauche" | "centre"; fond?: string; id?: string; section?: string }
-const { parcours, titre, surtitre, intro, align, fond, id, section } = Astro.props;
+interface Props { parcours: string; variante?: "cartes" | "liste" | "colonnes"; titre?: string; surtitre?: string; intro?: string; align?: "gauche" | "centre"; fond?: string; id?: string; section?: string }
+const { parcours, variante, titre, surtitre, intro, align, fond, id, section } = Astro.props;
 const r = await getSection(section);
 ---
 
 <Section fond={fond} anchor={id} reglage={r} espacement="reduit">
 	<div class="-mb-3 md:-mb-5"><SectionHeader surtitre={r.surtitre ?? surtitre} titre={r.titre ?? titre} intro={r.intro ?? intro} align={align} /></div>
-	<Atouts parcours={parcours} />
+	<Atouts parcours={parcours} variante={variante} />
 </Section>

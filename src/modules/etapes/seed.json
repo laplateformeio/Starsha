@@ -40,6 +40,8 @@
 							"Curseurs (sur mesure)",
 							"Vagues (douceur)",
 							"Table chauffée",
+							"Métro, train",
+							"Carte bancaire",
 							"Fleur de lotus",
 							"Goutte",
 							"Flamme",
@@ -114,7 +116,7 @@
 				},
 				{
 					"slug": "parcours",
-					"label": "Parcours — où s'affiche ce bloc : « principal » (Comment se passe votre séance), « reservation » (Réservez en trois instants), « ecoute » et « table » (page La praticienne), « produits » (page Les massages)",
+					"label": "Parcours — où s'affiche ce bloc : « principal » (Comment se passe votre séance), « reservation » (Réservez en trois instants), « ecoute » et « table » (page La praticienne), « produits » (page Les massages), « venue » et « reseaux » (page Contact)",
 					"type": "string",
 					"defaultValue": "principal",
 					"translatable": false
@@ -334,6 +336,90 @@
 					"description": "Peau sensible, envie d’un parfum ou au contraire d’un soin neutre : on choisit ensemble.",
 					"icone": "Cœur",
 					"parcours": "produits",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "venue-1",
+				"slug": "venue-1",
+				"status": "published",
+				"data": {
+					"title": "Accès",
+					"description": "Métro Périer ou Rond-Point du Prado, à 5 min à pied. Stationnement facile à proximité.",
+					"icone": "Métro, train",
+					"parcours": "venue",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "venue-2",
+				"slug": "venue-2",
+				"status": "published",
+				"data": {
+					"title": "Arrivée",
+					"description": "Prévoyez d’arriver à l’heure : le temps d’échange fait partie de la séance.",
+					"icone": "Horloge",
+					"parcours": "venue",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "venue-3",
+				"slug": "venue-3",
+				"status": "published",
+				"data": {
+					"title": "Annulation",
+					"description": "Merci de prévenir au moins 24 h à l’avance en cas d’empêchement.",
+					"icone": "Calendrier",
+					"parcours": "venue",
+					"ordre": 3
+				}
+			},
+			{
+				"id": "venue-4",
+				"slug": "venue-4",
+				"status": "published",
+				"data": {
+					"title": "Paiement",
+					"description": "Sur place : espèces, carte bancaire ou virement. Cartes cadeaux sur demande.",
+					"icone": "Carte bancaire",
+					"parcours": "venue",
+					"ordre": 4
+				}
+			},
+			{
+				"id": "reseaux-1",
+				"slug": "reseaux-1",
+				"status": "published",
+				"data": {
+					"title": "Instagram",
+					"description": "Les photos du lieu, les soins en images et les annonces importantes.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
+					"ordre": 1
+				}
+			},
+			{
+				"id": "reseaux-2",
+				"slug": "reseaux-2",
+				"status": "published",
+				"data": {
+					"title": "TikTok",
+					"description": "Des vidéos courtes pour découvrir les gestes, les outils et l’ambiance des séances.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
+					"ordre": 2
+				}
+			},
+			{
+				"id": "reseaux-3",
+				"slug": "reseaux-3",
+				"status": "published",
+				"data": {
+					"title": "Snapchat",
+					"description": "Les coulisses au quotidien et les disponibilités de dernière minute.",
+					"icone": "Aucune",
+					"parcours": "reseaux",
 					"ordre": 3
 				}
 			}

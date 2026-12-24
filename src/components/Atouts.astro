@@ -4,6 +4,7 @@
  * Contenu : admin › Étapes, avec le même « Parcours » pour tous les blocs d'une liste (ordre, icône, titre, texte).
  *   <Atouts parcours="ecoute" />                   cartes blanches
  *   <Atouts parcours="table" variante="liste" />   icônes simples, sur 2 colonnes
+ *   <Atouts parcours="venue" variante="colonnes" />  petites cartes crème, 4 par ligne
  */
 import { toParagraphs } from "../lib/text";
 import { getEtapes } from "../modules/etapes/data";
@@ -12,7 +13,7 @@ import { moduleActif } from "../lib/modules";
 
 if (!moduleActif("etapes")) return;
 
-interface Props { parcours: string; variante?: "cartes" | "liste"; class?: string }
+interface Props { parcours: string; variante?: "cartes" | "liste" | "colonnes"; class?: string }
 const { parcours, variante = "cartes", class: className } = Astro.props;
 const blocs = await getEtapes(parcours);
 ---
@@ -27,6 +28,19 @@ const blocs = await getEtapes(parcours);
 						<h3 class="text-2xl font-semibold">{b.title}</h3>
 					</div>
 					{toParagraphs(b.description).map((p) => <p class="mt-4 text-attenue">{p}</p>)}
+				</li>
+			))}
+		</ul>
+	)
+}
+{
+	blocs.length > 0 && variante === "colonnes" && (
+		<ul class:list={["grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5", className]} role="list">
+			{blocs.map((b) => (
+				<li class="creme rounded-carte p-6">
+					<IconeChoisie nom={b.icone} image={b.icone_image} class="size-6 text-primaire" />
+					<h3 class="mt-3 text-2xl font-semibold">{b.title}</h3>
+					{toParagraphs(b.description).map((p) => <p class="mt-2 text-[0.95rem] text-attenue">{p}</p>)}
 				</li>
 			))}
 		</ul>
